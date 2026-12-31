@@ -1,0 +1,70 @@
+task_id: E-01
+status: verified-local
+summary: >
+  Dissentra speaks MCP stdio to the official local Irys Blackboard 1.1.0
+  six-tool implementation. The adapter records evidence, lineage, claims,
+  council artifacts, challenges, decision closure and human review. It replays
+  acknowledged events by stable idempotency key and archives immutable packets.
+files_created:
+  - dissentra/blackboard.py
+  - scripts/install_blackboard.py
+  - scripts/test_blackboard.py
+  - scripts/test_irys_recovery.py
+  - engineering/packets/blackboard.yaml
+  - engineering/handoffs/blackboard.yaml
+  - evidence/blackboard-mcp.json
+  - evidence/blackboard-app-recovery.json
+  - evidence/blackboard-live-reopen.json
+  - evidence/blackboard-live-discrepancy.json
+  - evidence/blackboard-synthetic-report.html
+files_modified: []
+interfaces_implemented:
+  - async inspect reports negotiated protocol, version and six input schemas.
+  - async sync returns reproducible record IDs, revision, packet digest and aggregate grounding.
+  - async snapshot obtains the current full immutable packet from a distinct process.
+  - async export returns generated HTML and receipts as data without local paths.
+  - async challenge creates or replays a dispute against an existing closure-basis record.
+  - async reconcile_revision creates scoped challenges against prior closure evidence when newly supplied primary evidence fails a prior hard limit.
+tests_executed:
+  - python scripts/install_blackboard.py
+  - python -m scripts.test_blackboard --receipt evidence/blackboard-mcp.json --html evidence/blackboard-synthetic-report.html
+  - python -m scripts.test_irys_recovery --receipt evidence/blackboard-app-recovery.json
+test_results:
+  - Nine adapter checks cover actual local MCP with synthetic input on Node 24.21.0 and Python MCP 2.4.1.
+  - An independent process-restart test reconciles both dossier and human-review acknowledgements using the live loopback API and real SQLite and MCP state.
+  - The restarted app and fresh Blackboard stdio processes reopened two dossiers produced by real model calls. Both packet digests matched the application checkpoint and export receipt.
+  - The final procurement run used 12 successful model calls. Both its fresh packet and export matched the application checkpoint, and its stored measurement-scope objection links all three exact passages.
+live_integrations_verified:
+  - initialize and tools/list, bb_open, bb_record, bb_links, bb_check, bb_packet, bb_export
+  - Process restart, exact-corpus grounding, lost-ack reconciliation, challenge/reopen, escaped export
+  - Scope-unresolved discrepancies persist as linked review objections. Exact primary and distinct reported passages remain visible without invalidating the recommendation.
+assumptions:
+  - One local coordinator owns publication and versions. External tools do not write to the same board.
+  - The app persists the frozen run and pending sync checkpoint before calling the adapter.
+  - New app run versions use separate boards and reference their parent board.
+known_limitations:
+  - npm 0.2.4 publishes a legacy fourteen-tool server. The adapter uses the newer official source bundle.
+  - The app crash test seeds completed inference checkpoints from the synthetic dossier. It does not dispatch paid or live models.
+  - Blackboard corroboration counts per-file grounding. Canonical origin independence and semantic support are computed by Quorum.
+  - A successor dossier references its parent. Automatic reopening is scoped to a new primary measurement that fails an unchanged hard limit.
+  - Each measurement objection links source-role observations, which have one MCP grounding receipt apiece. Extra exact passages from the same source remain as structured evidence, up to the application collection bound.
+security_considerations:
+  - Upstream bundle is pinned to commit 4015f9b56a351e6428232879f20391ea8e6c4ecb and verified by SHA-256.
+  - The bundle is local stdio with no tool exposure to provider models or direct client-supplied MCP calls.
+  - Upstream lockfile Zod 3.25.76 falls within GHSA-mrhx-c7xc-m3w5. Adapter request size and array caps plus a Node heap cap bound the local dependency.
+  - Upstream HTML escaping was tested with synthetic markup. Serve any downloadable report with attachment handling.
+remaining_work:
+  - Verify the public revision workflow on the integrated live-provider candidate separately from the adapter's synthetic local check.
+integration_instructions:
+  - Run python scripts/install_blackboard.py once in the standalone repository.
+  - Instantiate Blackboard with the same application data directory on every restart.
+  - Preserve a failed sync as explicitly pending and retry the same frozen run.
+  - Store the returned packet digest and compare it with the export receipt.
+evidence_locations:
+  - evidence/blackboard-mcp.json
+  - evidence/blackboard-app-recovery.json
+  - evidence/blackboard-live-reopen.json
+  - evidence/blackboard-live-discrepancy.json
+  - evidence/blackboard-synthetic-report.html
+  - https://github.com/dl1683/irys-stateful-swarms/tree/4015f9b56a351e6428232879f20391ea8e6c4ecb/packages/blackboard-mcp
+  - https://github.com/advisories/GHSA-mrhx-c7xc-m3w5

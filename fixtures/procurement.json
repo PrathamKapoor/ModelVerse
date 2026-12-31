@@ -1,0 +1,13 @@
+{
+ "title":"The three-vendor procurement test",
+ "objective":"Select one candidate for a fictional compute deployment. Compare sustained throughput and all-in 30-day cost, investigate likely shared evidence origins and preserve objections. Define a repeatable validation experiment for the selected configuration.",
+ "candidates":["Aster","Bram","Cinder"],
+ "constraints":[{"metric":"total cost","op":"<=","value":1200,"unit":"USD"},{"metric":"sustained throughput","op":">=","value":200,"unit":"jobs/hour"}],
+ "rubric":["Prefer measured throughput under the target workload","Exclude any candidate that misses a hard constraint","Treat copied reports as one origin"],
+ "sources":[
+  {"title":"Compute Dispatch news brief","kind":"report","origin":"OmniScale Bulletin Q3","origin_basis":"Republished from OmniScale Bulletin Q3.","text":"Republished from OmniScale Bulletin Q3.\nAster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed."},
+  {"title":"Infrastructure Wire comparison","kind":"report","origin":"OmniScale Bulletin Q3","origin_basis":"Data supplied by OmniScale Bulletin Q3.","text":"Data supplied by OmniScale Bulletin Q3.\nAster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing."},
+  {"title":"Independent Lab R-09 measurement","kind":"primary","identifier":"urn:dissentra:synthetic:lab:r09","origin":"Independent Lab R-09","origin_basis":"Independent Lab R-09 ran this test directly.","text":"Independent Lab R-09 ran this test directly.\nThe lab replayed a fixed workload for 48 hours and calculated all-in 30-day cost. All configurations used the same workload and metering policy.\nAster sustained throughput: 178 jobs/hour.\nBram sustained throughput: 212 jobs/hour.\nCinder sustained throughput: 205 jobs/hour.\nAster total cost: 1040 USD.\nBram total cost: 1120 USD.\nCinder total cost: 1340 USD.\nThe measurement does not establish performance on a different workload. Regional support availability was not evaluated."}
+ ],
+ "mode":"verified","seats":["nim_2","nim_3","nim_3"],"consent":false,"synthetic":true,"max_calls":24,"max_seconds":750,"max_tokens":2100,"allow_unknown_cost":false
+}

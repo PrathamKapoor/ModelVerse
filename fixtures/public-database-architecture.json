@@ -1,0 +1,14 @@
+{
+ "title":"Two-host database architecture",
+ "objective":"Choose a database architecture for an internal inventory app with clients on two hosts. Compare directly shared SQLite WAL, host-local SQLite behind a proxy, and PostgreSQL. Prefer a documented network client/server design without an app-specific database proxy. Separate architectural compatibility from latency and operating-cost claims.",
+ "domain":"Application architecture",
+ "candidates":["Shared SQLite WAL","SQLite with proxy","PostgreSQL"],
+ "rubric":["Document cross-host compatibility","Avoid an app-specific database proxy","State what performance testing remains"],
+ "sources":[
+  {"title":"SQLite documentation: Write-Ahead Logging","kind":"primary","identifier":"https://sqlite.org/wal.html","text":"All processes using a database must be on the same host computer; WAL does not work over a network filesystem.","retrieved_at":"2027-01-01"},
+  {"title":"SQLite documentation: SQLite Over a Network","kind":"primary","identifier":"https://sqlite.org/useovernet.html","text":"Implement a proxy that runs on the database machine that relays read/write requests from remote machines.","retrieved_at":"2027-01-01"},
+  {"title":"PostgreSQL 19: Architectural Fundamentals","kind":"primary","identifier":"https://www.postgresql.org/docs/19/tutorial-arch.html","text":"the client and the server can be on different hosts. In that case they communicate over a TCP/IP network connection.","retrieved_at":"2027-01-01"}
+ ],
+ "mode":"verified","seats":["nim_2","nim_3","nim_3"],"consent":false,
+ "max_calls":18,"max_seconds":600,"max_tokens":2100,"allow_unknown_cost":false
+}

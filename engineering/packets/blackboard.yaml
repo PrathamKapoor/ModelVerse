@@ -1,0 +1,63 @@
+task_id: E-01
+department: Irys and persistence
+objective: Persist a verified Dissentra dossier using the genuine six-tool Irys Blackboard MCP interface.
+reason_for_task: Versioned records and independent process recovery are core release gates.
+priority: P0
+assigned_worker: blackboard
+dependencies:
+  - Frozen run, verification, evidence and decision contracts
+  - Python MCP 2.4.1 and Node.js 18 or later
+authoritative_documents:
+  - ../../02-Dissentra-System-Architecture.md
+  - ../../05-Dissentra-Verification-and-Acceptance.md
+  - engineering/contracts.md
+relevant_sections: Architecture sections 4, 6, 8 and acceptance T20 through T25
+owned_files:
+  - dissentra/blackboard.py
+  - scripts/install_blackboard.py
+  - scripts/test_blackboard.py
+  - scripts/test_irys_recovery.py
+  - engineering/packets/blackboard.yaml
+  - engineering/handoffs/blackboard.yaml
+  - evidence/blackboard-mcp.json
+  - evidence/blackboard-app-recovery.json
+  - evidence/blackboard-synthetic-report.html
+read_only_files:
+  - fixtures/procurement.json
+  - dissentra/quorum.py
+  - dissentra/store.py
+required_interfaces:
+  - Blackboard(data_dir).inspect()
+  - Blackboard(data_dir).sync(run)
+  - Blackboard(data_dir).snapshot(run_id)
+  - Blackboard(data_dir).export(run_id)
+  - Blackboard(data_dir).challenge(run_id, record_id, content, evidence_refs)
+  - Blackboard(data_dir).reconcile_revision(parent, current)
+deliverables:
+  - Checksum-pinned upstream bootstrap
+  - Actual stdio adapter and redacted discovery evidence
+  - Synthetic local replay, restart, challenge and export verification
+acceptance_criteria:
+  - Six exact tool contracts and upstream version identified by protocol
+  - Corpus quotes measured by MCP and source-origin and claim links preserved
+  - A dropped acknowledgement can replay without a second event
+  - A distinct process obtains an identical historical packet
+  - Challenge reopens an affected closure-basis decision
+  - An in-scope added primary measurement can challenge the preceding dossier without overwriting it
+  - Upstream escaped export matches the archived revision digest
+verification_commands:
+  - python scripts/install_blackboard.py
+  - python -m scripts.test_blackboard --receipt evidence/blackboard-mcp.json --html evidence/blackboard-synthetic-report.html
+  - python -m scripts.test_irys_recovery --receipt evidence/blackboard-app-recovery.json
+security_constraints:
+  - Keep credentials out of child process, records, corpus state and receipts
+  - Launch only the exact checksum-pinned upstream bundle
+  - Derive all paths from stable hashes and use bounded stdio request data
+  - Keep application and Blackboard state local
+time_budget: First runnable vertical slice within the initial implementation phase
+inference_budget: No inference calls
+stop_conditions:
+  - Accepted tool contract and live check receipts
+  - Report incompatible or missing upstream distribution with exact evidence
+handoff_requirements:
+  - Record runtime versions, setup, exact commands, evidence and unresolved checks

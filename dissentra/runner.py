@@ -1,0 +1,351 @@
+"""Durable phase runner with isolated model dispatch and auditable call reservations."""
+import asyncio
+from collections import Counter
+from decimal import Decimal
+import random
+
+from .intelligence import instruction_for, parse_output
+from .providers import ProviderError
+from .quorum import audit, decide
+from .store import canonical, digest, event, now, timestamp
+
+
+ACTIVE = {"queued", "running", "waiting"}
+ROLES = ("Architect", "Skeptic", "Feasibility analyst", "Scientific reviewer", "User impact analyst")
+
+
+class Pause(Exception):
+    def __init__(self, code, message, status="blocked"):
+        self.code, self.message, self.status = code, message, status
+
+
+def public_corpus(sources):
+    return [{key: source.get(key) for key in ("id", "title", "access", "kind", "identifier", "origin",
+             "origin_basis", "publisher", "publication_year", "passages")} for source in sources]
+
+
+class Runner:
+    def __init__(self, store, providers, blackboard):
+        self.store = store
+        self.providers = providers
+        self.blackboard = blackboard
+        self.tasks = {}
+        self.active = {}
+        self.worker = asyncio.Lock()
+        self.capacity = asyncio.Semaphore(2)
+
+    def start(self, run):
+        key = run["id"]
+        if key in self.tasks:
+            return
+        self.active[key] = run
+        task = asyncio.create_task(self.execute(run), name="run:" + key)
+        self.tasks[key] = task
+        task.add_done_callback(lambda _: (self.tasks.pop(key, None), self.active.pop(key, None)))
+
+    def restore(self):
+        for run in self.store.all(10000):
+            if run["status"] not in ACTIVE:
+                continue
+            if run["status"] == "queued":
+                self.start(run)
+                continue
+            for invocation in run["invocations"]:
+                if invocation["status"] == "pending":
+                    invocation["status"] = "unknown"
+                    invocation["ended_at"] = now()
+            run["status"] = "partial"
+            interrupted_sync = run["phase"] in {"irys", "decision"} and run["decision"] and run["irys"]["status"] == "pending"
+            run["error"] = ({"code": "irys_pending", "message": "Blackboard acknowledgement interrupted. Resume reconciles the saved dossier."}
+                            if interrupted_sync else
+                            {"code": "interrupted", "message": "Run interrupted. Resume uses completed checkpoints. Pending provider usage may be unknown."})
+            event(run, run["phase"], run["error"]["message"])
+            self.store.save(run)
+
+    async def shutdown(self):
+        for task in list(self.tasks.values()):
+            task.cancel()
+        await asyncio.gather(*list(self.tasks.values()), return_exceptions=True)
+
+    async def cancel(self, run):
+        key = run["id"]
+        run = self.active.get(key, run)
+        if run["status"] not in ACTIVE:
+            return run
+        run["cancel_requested"] = True
+        run["status"] = "cancelled"
+        for invocation in run["invocations"]:
+            if invocation["status"] == "pending":
+                invocation["status"] = "unknown"
+                invocation["ended_at"] = now()
+        event(run, run["phase"], "Cancelled. An in-flight request may still count toward provider usage.")
+        self.store.save(run)
+        if key in self.tasks:
+            task = self.tasks[key]
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        return run
+
+    def phase(self, run, phase, message):
+        if run["phase"] != phase or run["status"] == "queued":
+            run["phase"] = phase
+            event(run, phase, message)
+        run["status"] = "running"
+        self.store.save(run)
+
+    def artifact(self, run, name, data):
+        if name in run["artifacts"]:
+            return
+        run["artifacts"][name] = data
+        run["artifact_digests"][name] = digest(data)
+        event(run, run["phase"], f"Saved {name} checkpoint.")
+        self.store.save(run)
+
+    async def call(self, run, key, stage, slot, payload):
+        if key in run["checkpoints"]:
+            return run["checkpoints"][key]
+        instruction = instruction_for(stage)
+        for retry in range(2):
+            try:
+                result = await self.dispatch(run, key, slot, stage, instruction, payload)
+                if result is not None:
+                    return result
+                instruction += "\nThe previous response did not validate. Keep prose brief (one sentence per string) and use only the exact JSON types required."
+            except ProviderError as error:
+                if error.code not in {"rate_limit", "provider_unavailable"} or retry:
+                    return None
+                delay = max(2, error.retry_after or 0)
+                if delay > 15 or timestamp() + delay >= run["deadline"]:
+                    return None
+                await asyncio.sleep(delay)
+        return None
+
+    async def dispatch(self, run, key, slot, stage, instruction, payload):
+        async with self.capacity:
+            request = run["request"]
+            remaining = run["deadline"] - timestamp()
+            if remaining <= 0 or len(run["invocations"]) >= request["max_calls"]:
+                event(run, stage, "Dispatch withheld by the recorded attempt or elapsed-time cap.")
+                self.store.save(run)
+                raise ProviderError("budget_exhausted", "The call or elapsed-time cap is exhausted.")
+            try:
+                route = self.providers.admit(slot, request["allow_unknown_cost"])
+            except ProviderError as error:
+                event(run, stage, f"{slot}: {error}")
+                self.store.save(run)
+                raise
+            estimated_input = len(instruction.encode()) + len(canonical(payload).encode()) + 512
+            max_output = request["max_tokens"]
+            tokens_reserved = estimated_input + max_output
+            charged_tokens = sum(item["charged_tokens"] for item in run["invocations"])
+            cost = self.providers.estimated_cost(route, estimated_input, max_output)
+            used = sum(Decimal(item["charged_credits"]) for item in run["invocations"])
+            if charged_tokens + tokens_reserved > request["max_total_tokens"] or used + cost > Decimal(request["spend_cap_credits"]):
+                event(run, stage, "Dispatch withheld because the remaining token or credit cap is too low.")
+                self.store.save(run)
+                raise ProviderError("budget_exhausted", "Token or credit cap exhausted.")
+            attempt = {"key": key, "stage": stage, "slot": slot, "status": "pending", "started_at": now(),
+                       "requested_model": route.model, "provider": route.provider, "skill_version": "1.0.0",
+                       "context_digest": digest({"instruction": instruction, "payload": payload}),
+                       "charged_tokens": tokens_reserved, "charged_credits": str(cost)}
+            run["invocations"].append(attempt)
+            event(run, stage, f"Dispatched {key} to {slot}.")
+            self.store.save(run)
+            try:
+                timeout = min(75, remaining)
+                async with asyncio.timeout(timeout):
+                    result = await self.providers.invoke(slot, instruction, payload, max_output, timeout,
+                                                         allow_unknown_cost=request["allow_unknown_cost"])
+            except TimeoutError:
+                error = ProviderError("timeout", "Provider did not return within the allotted time.")
+                attempt.update(status="unknown", error=error.to_dict(), ended_at=now())
+                self.store.save(run)
+                raise error from None
+            except ProviderError as error:
+                attempt.update(status="unknown" if error.code in {"timeout", "network_error"} else "failed",
+                               error=error.to_dict(), ended_at=now())
+                event(run, stage, f"{key}: {error}")
+                self.store.save(run)
+                raise
+            body, validation = parse_output(stage, result.pop("output_text"))
+            attempt.update(result)
+            usage = result["usage"]
+            if all(type(value) is int for value in usage.values()):
+                attempt["charged_tokens"] = sum(usage.values())
+            if result.get("cost_credits") is not None:
+                attempt["charged_credits"] = result["cost_credits"]
+            attempt.update(status="succeeded" if body else "invalid_output", ended_at=now())
+            if validation:
+                attempt["validation"] = validation
+            if body:
+                run["checkpoints"][key] = body
+            event(run, stage, f"{key}: {'validated output' if body else 'invalid structured output'}.")
+            self.store.save(run)
+            return body
+
+    async def execute(self, run):
+        try:
+            async with self.worker:
+                await self.pipeline(run)
+        except asyncio.CancelledError:
+            raise
+        except Pause as exc:
+            run.update(status=exc.status, error={"code": exc.code, "message": exc.message})
+            event(run, run["phase"], exc.message)
+            self.store.save(run)
+        except Exception as exc:
+            run.update(status="failed", error={"code": "internal_error", "message": type(exc).__name__})
+            event(run, run["phase"], "Unexpected run failure. Saved checkpoints remain available.")
+            self.store.save(run)
+
+    async def pipeline(self, run):
+        spec = run["request"]
+        mode = run["mode"]
+        sources = public_corpus(run["sources"])
+        artifacts = run["artifacts"]
+        if not spec["consent"]:
+            raise Pause("consent_required", "Remote inference consent is required before sending the corpus.")
+        if mode == "verified" and not run["sources"]:
+            raise Pause("corpus_required", "Add sources before running evidence verification.")
+        if mode == "vote" and not spec["candidates"]:
+            raise Pause("candidates_required", "Supply finite candidates before running a majority vote.")
+        try:
+            for slot in spec["seats"]:
+                self.providers.admit(slot, spec["allow_unknown_cost"])
+        except ProviderError as exc:
+            raise Pause(exc.code, str(exc)) from None
+
+        self.phase(run, "research", "Framing the investigation and indexing supplied sources.")
+        brief = run["brief"]
+        if mode == "verified" and "research" not in artifacts:
+            research = await self.call(run, "research", "research", spec["seats"][0], {"brief": brief, "corpus": sources})
+            if research is None:
+                raise Pause("research_unavailable", "Problem framing did not produce a valid result.", "partial")
+            queries = list(dict.fromkeys(source["retrieval_query"] for source in run["sources"]
+                                        if source.get("retrieval_query")))
+            research.update(coverage="Supplied corpus and selected bibliographic results" if queries else "Supplied corpus only",
+                            search_queries=queries, sources=[source["id"] for source in sources],
+                            weights={"novelty evidence":25,"problem fit":25,"feasibility":20,"validation":20,"impact":10})
+            self.artifact(run, "research", research)
+        research = artifacts.get("research", {})
+        if research.get("clarification") and not spec["constraints"] and not spec["candidates"]:
+            raise Pause("material_ambiguity", research["clarification"])
+        candidates = list(dict.fromkeys(spec["candidates"] or research.get("candidates", [])))
+        shared = {"brief": brief, "corpus": sources, "permitted_candidates": candidates}
+        seats = [(f"seat-{index + 1}", role, slot) for index, (role, slot) in enumerate(zip(ROLES, spec["seats"]))]
+        self.phase(run, "openings", "Collecting independent opening positions.")
+        if "openings" not in artifacts:
+            outputs = await asyncio.gather(*(self.call(run, seat + "-opening", "opening", slot, {**shared, "role": role})
+                                             for seat, role, slot in seats))
+            if not all(outputs):
+                raise Pause("opening_threshold", "Independent opening threshold was not met. Successful openings are saved.", "partial")
+            openings = []
+            for (seat, role, slot), opening in zip(seats, outputs):
+                attempt = next(row for row in reversed(run["invocations"]) if row["key"] == seat + "-opening")
+                openings.append({**opening, "seat": seat, "role": role, "slot": slot, "model": attempt.get("effective_model"),
+                                 "provider": attempt.get("effective_provider"), "context_digest": attempt["context_digest"]})
+            self.artifact(run, "openings", openings)
+        openings = artifacts["openings"]
+        if not candidates:
+            candidates = list(dict.fromkeys(row["position"] for row in openings if row["position"]))
+        positions = openings
+        if mode in {"council", "verified"}:
+            self.phase(run, "review", "Reviewing anonymized peer arguments.")
+            shuffle = random.Random(run["id"])
+            shuffled = list(openings)
+            shuffle.shuffle(shuffled)
+            anonymous = [{"alias": f"Position {index + 1}", **{field: row[field] for field in
+                          ("position", "reason", "assumptions", "claims")}} for index, row in enumerate(shuffled)]
+            mapping = {row["seat"]: anonymous[index]["alias"] for index, row in enumerate(shuffled)}
+            if "reviews" not in artifacts:
+                result = await asyncio.gather(*(self.call(run, seat + "-review", "review", slot, {**shared,
+                    "own_argument": next(row for row in anonymous if row["alias"] == mapping[seat]),
+                    "peer_arguments": [row for row in anonymous if row["alias"] != mapping[seat]]})
+                                                for seat, _, slot in seats))
+                if not all(result):
+                    raise Pause("review_incomplete", "One or more peer reviews are incomplete.", "partial")
+                self.artifact(run, "reviews", [{**row, "seat": seat} for row, (seat, _, _) in zip(result, seats)])
+                self.artifact(run, "review_aliases", mapping)
+            self.phase(run, "revision", "Recording revisions and retained dissent.")
+            if "revisions" not in artifacts:
+                result = await asyncio.gather(*(self.call(run, seat + "-revision", "revision", slot, {**shared,
+                    "own_argument": next(row for row in anonymous if row["alias"] == mapping[seat]),
+                    "anonymous_reviews": [{k: v for k, v in row.items() if k != "seat"} for row in artifacts["reviews"]]})
+                                                for seat, _, slot in seats))
+                if not all(result):
+                    raise Pause("revision_incomplete", "One or more revisions are incomplete.", "partial")
+                self.artifact(run, "revisions", [{**row, "seat": seat} for row, (seat, _, _) in zip(result, seats)])
+            positions = artifacts["revisions"]
+
+        if mode == "verified" and "verification" not in artifacts:
+            self.phase(run, "verify", "Checking claim meaning, evidence origins and hard constraints.")
+            claims = []
+            seen = set()
+            for opening in openings:
+                for claim in opening["claims"]:
+                    key = (claim["statement"].casefold(), claim["candidate"])
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    claims.append({**claim, "id": f"C{len(claims)+1}", "seat": opening["seat"],
+                                   "model": opening["model"], "provider": opening["provider"]})
+            verifier = spec["seats"][-1]
+            assessments = []
+            for index in range(0, len(claims), 5):
+                result = await self.call(run, f"semantic-{index//5+1}", "verify", verifier,
+                    {"claims": claims[index:index+5], "corpus": sources, "brief": brief})
+                if result is None:
+                    raise Pause("verification_incomplete", "Semantic verification did not complete.", "partial")
+                assessments.extend(result["assessments"])
+            verified = audit(run["sources"], candidates, spec["constraints"], claims, assessments)
+            verified["reviewer"] = {"resource": verifier, "method": "isolated model-assisted classification plus exact quote checks"}
+            self.artifact(run, "verification", verified)
+
+        if run["decision"] is None:
+            self.phase(run, "synthesize", "Assembling the advisory decision dossier.")
+            if mode == "verified":
+                decision = decide(artifacts["verification"], positions, research, run["version"])
+                decision["peer_objections"] = artifacts["reviews"]
+            else:
+                counts = Counter(row["position"] for row in positions if row["position"] and row["position"] in candidates)
+                selected, votes = counts.most_common(1)[0] if counts else (None, 0)
+                if votes <= len(positions) / 2:
+                    selected = None
+                decision = {"verdict":"qualified" if selected else "blocked","selected":selected,
+                            "recommendation": f"{selected} leads this baseline." if selected else "Baseline abstained.",
+                            "alternatives": candidates, "dissent": [row for row in positions if row["position"] != selected],
+                            "uncertainties": ["Baseline output has no Quorum evidence gate."],
+                            "experiments": [], "version": run["version"], "approval_required": True}
+            decision["digest"] = digest(decision)
+            run["decision"] = decision
+            run["verdict"] = decision["verdict"]
+            self.artifact(run, "decision", decision)
+
+        if mode == "verified" and run["irys"]["status"] != "synced":
+            self.phase(run, "irys", "Synchronizing the evidence dossier to Blackboard.")
+            run["irys"] = {"status": "pending", "outbox_key": digest({"run": run["id"], "dossier": run["decision"]["digest"]})}
+            self.store.save(run)
+            try:
+                async with asyncio.timeout(min(90, max(1, run["deadline"] - timestamp()))):
+                    receipt = await self.blackboard.sync(run)
+                    if run["parent_id"] and receipt.get("status") == "synced":
+                        parent = self.store.get(run["parent_id"])
+                        if parent:
+                            receipt["parent_reconciliation"] = await self.blackboard.reconcile_revision(
+                                parent, {**run, "irys": receipt})
+                    run["irys"] = receipt
+            except Exception as error:
+                run["irys"].update(status="pending", error=getattr(error, "code", type(error).__name__))
+                self.store.save(run)
+                raise Pause("irys_pending", "Dossier is saved locally. Blackboard acknowledgement is pending.", "partial") from None
+            if run["irys"]["status"] != "synced":
+                raise Pause("irys_pending", "Blackboard did not acknowledge the dossier.", "partial")
+            event(run, "irys", f"Blackboard revision {run['irys'].get('revision')} acknowledged.")
+        if run["review"]:
+            run.update(status="completed", phase="decision", error=None)
+        elif run["decision"]["verdict"] == "blocked":
+            run.update(status="blocked", phase="decision")
+        else:
+            run.update(status="awaiting_review", phase="decision")
+        event(run, "decision", "Advisory dossier ready for human review.")
+        self.store.save(run)

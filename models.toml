@@ -1,0 +1,9 @@
+# Provider inventory for Dissentra. Empty slots are disabled.
+
+[models]
+nim_1 = "z-ai/glm-5.3-flash"
+nim_2 = "nvidia/nemotron-3-ultra-550b-a55b"
+nim_3 = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+nim_4 = "thinkingmachines/inkling-2-small"
+adaption_1 = "glm-5.2"
+adaption_2 = "deepseek-v4.1-flash-1017"

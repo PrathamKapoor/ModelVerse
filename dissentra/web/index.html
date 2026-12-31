@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181b2f">
+<title>Dissentra | Decision workbench</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="shell">
+  <aside class="sidebar" aria-label="Workspace navigation">
+    <a class="brand" href="#/"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Dissentra</a>
+    <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="navigation">Menu</button>
+    <nav id="navigation" aria-label="Primary">
+      <a href="#/" data-nav="history"><span class="nav-icon" aria-hidden="true">▤</span> Investigations</a>
+      <a href="#/evaluation" data-nav="evaluation"><span class="nav-icon" aria-hidden="true">◫</span> Evaluation</a>
+      <a href="#/connections" data-nav="connections"><span class="nav-icon" aria-hidden="true">◎</span> Connections</a>
+    </nav>
+    <span class="sidebar-foot"><span class="local-dot"></span> Local workspace</span>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span id="breadcrumb">Workspace</span><a class="top-action" href="#/new"><b aria-hidden="true">+</b> New investigation</a></header>
+    <div id="banner" role="status" aria-live="polite"></div>
+    <div id="run-announcement" class="sr" aria-live="polite" aria-atomic="true"></div>
+    <main id="main" tabindex="-1"><p class="empty">Loading workspace…</p></main>
+  </div>
+</div>
+<noscript>This workspace requires JavaScript.</noscript>
+</body>
+</html>
