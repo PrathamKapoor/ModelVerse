@@ -1,0 +1,44 @@
+{
+  "dataset": "modelverse-rc4-oracle-100-v1",
+  "dataset_sha256": "e4758e30cd3e6c15277a280122d7879ec1b9e9655170090da3eff12eb3785c17",
+  "case_count": 100,
+  "holdout_count": 33,
+  "human_annotated_count": 0,
+  "honest_disclosure": "Programmatic independent Decimal oracle on synthetic cases across 3 domains. No human annotation claims and no live paid LLM sweep extrapolated.",
+  "strategies": {
+    "deterministic_quorum": {
+      "total": 100,
+      "abstained": 60,
+      "correct_abstention": 60,
+      "oracle_exact_outcome": 100,
+      "feasible_selected": 40
+    },
+    "simulated_plurality": {
+      "total": 100,
+      "feasible_selected": 53,
+      "false_approval": 47,
+      "oracle_exact_outcome": 33
+    },
+    "always_abstain": {
+      "total": 100,
+      "abstained": 100,
+      "correct_abstention": 60,
+      "oracle_exact_outcome": 60,
+      "false_rejection": 40
+    }
+  },
+  "by_domain": {
+    "procurement": {
+      "total": 34,
+      "quorum_exact": 34
+    },
+    "event_vendors": {
+      "total": 33,
+      "quorum_exact": 33
+    },
+    "technical_specs": {
+      "total": 33,
+      "quorum_exact": 33
+    }
+  }
+}

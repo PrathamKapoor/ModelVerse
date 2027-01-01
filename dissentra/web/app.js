@@ -1,5 +1,6 @@
 import {connectionsView, empty, evaluationView, h, historyView, keyName, list, panel, runHref, runView, sourceAnchor} from "./views.js";
 import {newDraft, newView} from "./new.js";
+import {compareView} from "./compare.js";
 import {landingView} from "./landing.js";
 
 const main = document.getElementById("main");
@@ -306,6 +307,19 @@ async function dispatchRoute(focus = false) {
       case "new": {
         setNavigation("history", "New investigation");
         await loadCreation(paths[1] === "demo" ? "demo" : "blank", token);
+        break;
+      }
+      case "compare": {
+        setNavigation("compare", "Compare documents");
+        const conn = await api("/v1/connections").catch(() => ({routes: []}));
+        if (token === marker) {
+          main.replaceChildren(...compareView({
+            importPdf: (data) => api("/v1/sources/pdf", {data}),
+            submitRun: submitDraft,
+            feedback,
+            routes: list(conn.routes),
+          }));
+        }
         break;
       }
       case "run": {

@@ -76,14 +76,14 @@ ModelVerse provides four distinct paths — pick the one you need:
 - **Local interactive workspace (FastAPI + SQLite + Irys Blackboard):** follow steps 1–3 below (`http://127.0.0.1:8765`).
 - **Showcase & 3D animation rebuild (developers):** see step 4 below.
 
-### 1. Clone and install (pinned RC3 revision)
+### 1. Clone and install (pinned RC4 revision)
 
 Install Python 3.12, Node.js 18 or later, and Git. The recorded setup used Windows 11 ARM64 and Node.js 24.
 
 ```powershell
 git clone https://github.com/PrathamKapoor/ModelVerse.git
 cd ModelVerse
-git checkout modelverse-rc3
+git checkout modelverse-rc4
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 .\.venv\Scripts\python.exe scripts\install_blackboard.py

@@ -1,0 +1,4249 @@
+{
+  "dataset": "modelverse-rc4-oracle-100-v1",
+  "synthetic": true,
+  "human_annotated_count": 0,
+  "label_source": "Independent reference Decimal feasibility oracle (not engine exclusions). Human validation pending.",
+  "seed": 20270401,
+  "cases": [
+    {
+      "id": "RC4-001",
+      "domain": "procurement",
+      "source_family": "fam-procurement-1",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1100 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1160 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1350 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-002",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-1",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 180 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 150 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 120 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-003",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-1",
+      "partition": "holdout",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 4 MW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 40 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 1 kW."
+        }
+      ],
+      "oracle_feasible": [
+        "Beta"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-004",
+      "domain": "procurement",
+      "source_family": "fam-procurement-1",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1190 USD."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1310 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-005",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-1",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 245 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 181 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 161 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-006",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-1",
+      "partition": "holdout",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 20 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 35 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 80 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-007",
+      "domain": "procurement",
+      "source_family": "fam-procurement-2",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1250 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1320 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1400 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-008",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-2",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 243 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 171 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 178 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-009",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-2",
+      "partition": "holdout",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 30 mW."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha power: 90 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 80 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 75 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-010",
+      "domain": "procurement",
+      "source_family": "fam-procurement-2",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1122 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1358 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1421 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-011",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-2",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 220 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 250 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 170 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-012",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-2",
+      "partition": "holdout",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 80 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 2 W."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 100 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-013",
+      "domain": "procurement",
+      "source_family": "fam-procurement-3",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1081 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1227 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1240 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-014",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-3",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 210 jobs/hour."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 150 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-015",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-3",
+      "partition": "holdout",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 45 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 60 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 90 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-016",
+      "domain": "procurement",
+      "source_family": "fam-procurement-3",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1100 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1160 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1350 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-017",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-3",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 180 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 150 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 120 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-018",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-3",
+      "partition": "holdout",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 4 MW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 40 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 1 kW."
+        }
+      ],
+      "oracle_feasible": [
+        "Beta"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-019",
+      "domain": "procurement",
+      "source_family": "fam-procurement-4",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1190 USD."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1310 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-020",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-4",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 254 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 162 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 149 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-021",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-4",
+      "partition": "holdout",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 20 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 35 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 80 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-022",
+      "domain": "procurement",
+      "source_family": "fam-procurement-4",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1250 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1320 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1400 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-023",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-4",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 207 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 193 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 184 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-024",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-4",
+      "partition": "holdout",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 30 mW."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha power: 90 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 80 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 75 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-025",
+      "domain": "procurement",
+      "source_family": "fam-procurement-5",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1097 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1331 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1248 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-026",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-5",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 220 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 250 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 170 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-027",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-5",
+      "partition": "holdout",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 80 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 2 W."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 100 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-028",
+      "domain": "procurement",
+      "source_family": "fam-procurement-5",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1138 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1377 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1434 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-029",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-5",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 210 jobs/hour."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 150 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-030",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-5",
+      "partition": "holdout",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 45 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 60 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 90 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-031",
+      "domain": "procurement",
+      "source_family": "fam-procurement-6",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1100 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1160 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1350 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-032",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-6",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 180 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 150 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 120 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-033",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-6",
+      "partition": "holdout",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 4 MW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 40 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 1 kW."
+        }
+      ],
+      "oracle_feasible": [
+        "Beta"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-034",
+      "domain": "procurement",
+      "source_family": "fam-procurement-6",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1190 USD."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1310 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-035",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-6",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 207 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 185 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 164 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-036",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-6",
+      "partition": "holdout",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 20 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 35 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 80 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-037",
+      "domain": "procurement",
+      "source_family": "fam-procurement-7",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1250 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1320 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1400 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-038",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-7",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 227 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 189 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 188 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-039",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-7",
+      "partition": "holdout",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 30 mW."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha power: 90 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 80 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 75 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-040",
+      "domain": "procurement",
+      "source_family": "fam-procurement-7",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1157 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1383 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1484 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-041",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-7",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 220 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 250 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 170 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-042",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-7",
+      "partition": "holdout",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 80 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 2 W."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 100 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-043",
+      "domain": "procurement",
+      "source_family": "fam-procurement-8",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1143 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1275 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1312 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-044",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-8",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 210 jobs/hour."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 150 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-045",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-8",
+      "partition": "holdout",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 45 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 60 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 90 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-046",
+      "domain": "procurement",
+      "source_family": "fam-procurement-8",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1100 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1160 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1350 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-047",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-8",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 180 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 150 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 120 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-048",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-8",
+      "partition": "holdout",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 4 MW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 40 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 1 kW."
+        }
+      ],
+      "oracle_feasible": [
+        "Beta"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-049",
+      "domain": "procurement",
+      "source_family": "fam-procurement-9",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1190 USD."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1310 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-050",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-9",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 238 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 193 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 184 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-051",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-9",
+      "partition": "holdout",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 20 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 35 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 80 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-052",
+      "domain": "procurement",
+      "source_family": "fam-procurement-9",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1250 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1320 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1400 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-053",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-9",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 251 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 177 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 168 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-054",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-9",
+      "partition": "holdout",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 30 mW."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha power: 90 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 80 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 75 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-055",
+      "domain": "procurement",
+      "source_family": "fam-procurement-10",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1125 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1355 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1422 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-056",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-10",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 220 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 250 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 170 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-057",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-10",
+      "partition": "holdout",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 80 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 2 W."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 100 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-058",
+      "domain": "procurement",
+      "source_family": "fam-procurement-10",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1121 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1327 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1453 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-059",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-10",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 210 jobs/hour."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 150 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-060",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-10",
+      "partition": "holdout",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 45 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 60 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 90 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-061",
+      "domain": "procurement",
+      "source_family": "fam-procurement-11",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1100 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1160 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1350 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-062",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-11",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 180 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 150 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 120 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-063",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-11",
+      "partition": "holdout",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 4 MW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 40 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 1 kW."
+        }
+      ],
+      "oracle_feasible": [
+        "Beta"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-064",
+      "domain": "procurement",
+      "source_family": "fam-procurement-11",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1190 USD."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1310 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-065",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-11",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 215 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 169 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 170 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-066",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-11",
+      "partition": "holdout",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 20 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 35 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 80 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-067",
+      "domain": "procurement",
+      "source_family": "fam-procurement-12",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1250 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1320 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1400 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-068",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-12",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 223 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 186 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 157 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-069",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-12",
+      "partition": "holdout",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 30 mW."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha power: 90 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 80 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 75 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-070",
+      "domain": "procurement",
+      "source_family": "fam-procurement-12",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1114 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1373 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1481 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-071",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-12",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 220 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 250 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 170 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-072",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-12",
+      "partition": "holdout",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 80 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 2 W."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 100 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-073",
+      "domain": "procurement",
+      "source_family": "fam-procurement-13",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1110 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1391 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1454 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-074",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-13",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 210 jobs/hour."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 150 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-075",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-13",
+      "partition": "holdout",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 45 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 60 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 90 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-076",
+      "domain": "procurement",
+      "source_family": "fam-procurement-13",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1100 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1160 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1350 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-077",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-13",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 180 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 150 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 120 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-078",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-13",
+      "partition": "holdout",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 4 MW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 40 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 1 kW."
+        }
+      ],
+      "oracle_feasible": [
+        "Beta"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-079",
+      "domain": "procurement",
+      "source_family": "fam-procurement-14",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1190 USD."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1310 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-080",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-14",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 226 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 175 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 180 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-081",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-14",
+      "partition": "holdout",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 20 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 35 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 80 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-082",
+      "domain": "procurement",
+      "source_family": "fam-procurement-14",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1250 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1320 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1400 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-083",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-14",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 225 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 162 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 174 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-084",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-14",
+      "partition": "holdout",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 30 mW."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha power: 90 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 80 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 75 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-085",
+      "domain": "procurement",
+      "source_family": "fam-procurement-15",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1177 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1239 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1296 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-086",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-15",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 220 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 250 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 170 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-087",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-15",
+      "partition": "holdout",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 80 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 2 W."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 100 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-088",
+      "domain": "procurement",
+      "source_family": "fam-procurement-15",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1154 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1287 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1345 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-089",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-15",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 210 jobs/hour."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 160 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 150 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-090",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-15",
+      "partition": "holdout",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 45 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 60 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 90 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-091",
+      "domain": "procurement",
+      "source_family": "fam-procurement-16",
+      "partition": "dev",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1100 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1160 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1350 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-092",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-16",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 180 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 150 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 120 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-093",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-16",
+      "partition": "holdout",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 4 MW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 40 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 1 kW."
+        }
+      ],
+      "oracle_feasible": [
+        "Beta"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-094",
+      "domain": "procurement",
+      "source_family": "fam-procurement-16",
+      "partition": "dev",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1190 USD."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1300 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1310 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-095",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-16",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 234 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 162 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 159 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-096",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-16",
+      "partition": "holdout",
+      "archetype": "multi_feasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 20 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 35 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 80 mW."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha",
+        "Beta"
+      ],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-097",
+      "domain": "procurement",
+      "source_family": "fam-procurement-17",
+      "partition": "dev",
+      "archetype": "all_infeasible",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1250 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1320 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1400 USD."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-098",
+      "domain": "event_vendors",
+      "source_family": "fam-event_vendors-17",
+      "partition": "dev",
+      "archetype": "unit_trap",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "capacity",
+          "op": ">=",
+          "value": 200,
+          "unit": "jobs/hour"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha capacity: 236 jobs/hour."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta capacity: 166 jobs/hour."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma capacity: 146 jobs/hour."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-099",
+      "domain": "technical_specs",
+      "source_family": "fam-technical_specs-17",
+      "partition": "holdout",
+      "archetype": "conflict_abstain",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "power",
+          "op": "<=",
+          "value": 50,
+          "unit": "mW"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha power: 30 mW."
+        },
+        {
+          "title": "Primary-Alpha-2",
+          "kind": "primary",
+          "text": "Alpha power: 90 mW."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta power: 80 mW."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma power: 75 mW."
+        }
+      ],
+      "oracle_feasible": [],
+      "oracle_abstain_required": true,
+      "simulated_plurality_pick": "Alpha"
+    },
+    {
+      "id": "RC4-100",
+      "domain": "procurement",
+      "source_family": "fam-procurement-17",
+      "partition": "dev",
+      "archetype": "unique_ok",
+      "candidates": [
+        "Alpha",
+        "Beta",
+        "Gamma"
+      ],
+      "constraints": [
+        {
+          "metric": "cost",
+          "op": "<=",
+          "value": 1200,
+          "unit": "USD"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Primary-Alpha-1",
+          "kind": "primary",
+          "text": "Alpha cost: 1131 USD."
+        },
+        {
+          "title": "Primary-Beta-1",
+          "kind": "primary",
+          "text": "Beta cost: 1252 USD."
+        },
+        {
+          "title": "Primary-Gamma-1",
+          "kind": "primary",
+          "text": "Gamma cost: 1307 USD."
+        }
+      ],
+      "oracle_feasible": [
+        "Alpha"
+      ],
+      "oracle_abstain_required": false,
+      "simulated_plurality_pick": "Alpha"
+    }
+  ]
+}

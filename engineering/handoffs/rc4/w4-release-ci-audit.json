@@ -1,0 +1,22 @@
+{
+  "task_id": "RC4-W4-RELEASE-CI-AUDIT",
+  "packet": "w4-release-ci-audit",
+  "slot": "nim_4",
+  "account_ref": "NIM_4_API_KEY",
+  "requested_model": "thinkingmachines/inkling-2-small",
+  "effective_model": "thinkingmachines/inkling-2-small",
+  "started_at": "2027-01-01T12:57:49.234713+00:00",
+  "completed_at": "2027-01-01T12:58:14.930107+00:00",
+  "latency_seconds": 25.7,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 377,
+  "output_tokens": 1087,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "b18b55c7a788647c0e8e22b6b6a1914e853cefeb9840fb6584b4c6a2b4182eca",
+  "output_sha256": "472a9a1009c53f5c075cfd61ff35b4ddf2675cf535517359d6f199f255fc4770",
+  "image_count": 0,
+  "output": "{\n  \"rebuild_checks\": [\n    \"Clean temp rebuild at af17bd244c160218ec1225319b29f87de4efe4fe succeeds via scripts/build_static_replay.py with no dirty-tree dependence.\",\n    \"Output staged under /ModelVerse/ keeps relative links/assets valid and free of root-only absolute paths.\",\n    \"file:// open of the built page loads replay assets with no missing-file or mixed-origin console errors.\",\n    \"qualification.yml gates packaging on clean rebuild and verifies CI MCP recovery/retry fails closed with clear logs.\"\n  ],\n  \"tamper_controls\": [\n    \"SHA256SUMS is generated from the final staged bundle, not before build/copy steps.\",\n    \"Checksum verification rejects a flipped byte, missing file, extra file, or renamed bundle member.\",\n    \"Release manifest records base_sha, workflow run id, MCP recovery outcome, and sums verification result.\"\n  ],\n  \"bundle_files\": [\n    \"index.html\",\n    \"replay_manifest.json\",\n    \"qualification.log\",\n    \"SHA256SUMS\",\n    \"release_notes.md\"\n  ],\n  \"portal_caveat\": \"file:// and temp-root rebuild checks cannot certify the hosted portal's CDN, auth, TLS, or cache behavior, so those must be verified post-upload in the target environment.\"\n}"
+}

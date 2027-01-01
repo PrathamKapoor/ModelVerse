@@ -1,0 +1,22 @@
+{
+  "task_id": "RC4-W5-ORACLE-COMPARABILITY",
+  "packet": "w5-oracle-comparability",
+  "slot": "adaption_1",
+  "account_ref": "ADAPTION_1_API_KEY",
+  "requested_model": "glm-5.2",
+  "effective_model": "glm-5.2",
+  "started_at": "2027-01-01T12:57:49.234713+00:00",
+  "completed_at": "2027-01-01T12:58:19.880703+00:00",
+  "latency_seconds": 30.64,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 321,
+  "output_tokens": 773,
+  "provider_reported_usd": "0.0038506",
+  "estimated_tariff_usd": "0.0038506",
+  "context_sha256": "4ffdfdab65d1cadb88fc38799cdbef19f0d3086774500a06030e6f6e56d54914",
+  "output_sha256": "f14af4eec1a4303984a5cc5a8afd65afde1ce85000078533f0ec6b64477d8319",
+  "image_count": 0,
+  "output": "{\n  \"invariants\": [\n    \"Every oracle comparison requires both operands to declare matching unit class (cost, energy, power, duration) or be rejected as incomparable.\",\n    \"Magnitude comparison is only valid when both operands share identical tax basis, period basis, and load profile basis tags.\",\n    \"Currency-bearing magnitudes must carry an explicit currency token; cross-currency comparison requires an FX normalization record or is rejected.\",\n    \"Malformed magnitudes (None, NaN, negative cost, non-finite, non-numeric) cause operand rejection before any ordering is evaluated.\",\n    \"Engine-reported exclusion or infeasibility must not be treated by the oracle as an ordering verdict; the oracle emits INCOMPARABLE rather than LT/GT.\",\n    \"Oracle ordering results must be consistent under deterministic re-evaluation of the same operand pair, with no dependence on engine-internal tolerances.\"\n  ],\n  \"incomparability_rules\": [\n    {\n      \"pair\": \"tax_incl_magnitude vs tax_excl_magnitude\",\n      \"expected_status\": \"INCOMPARABLE\",\n      \"reason\": \"Tax basis differs and no tax normalization factor is part of the oracle contract; direct ordering would conflate inclusive and exclusive semantics.\"\n    },\n    {\n      \"pair\": \"annual_magnitude vs monthly_magnitude\",\n      \"expected_status\": \"INCOMPARABLE\",\n      \"reason\": \"Period basis differs; annual/monthly are not order-comparable without an explicit period normalization, which the oracle does not apply.\"\n    },\n    {\n      \"pair\": \"peak_magnitude vs sustained_magnitude\",\n      \"expected_status\": \"INCOMPARABLE\",\n      \"reason\": \"Load profile basis differs; peak and sustained encode different aggregation semantics and cannot be ordered as scalars.\"\n    },\n    {\n      \"pair\": \"INR_magnitude vs USD_magnitude\",\n      \"expected_status\": \"INCOMPARABLE\",\n      \"reason\": \"Currency tokens differ and no FX normalization record is supplied; cross-currency ordering is undefined under the oracle contract.\"\n    },\n    {\n      \"pair\": \"well_formed_magnitude vs malformed_magnitude\",\n      \"expected_status\": \"REJECT\",\n      \"reason\": \"Malformed operand (None, NaN, negative cost, non-finite, or non-numeric) fails the precondition check and cannot participate in any ordering relation.\"\n    }\n  ],\n  \"domain_split_note\": \"Oracle feasibility is determined solely by operand well-formedness and basis-tag compatibility; any engine-side exclusion, solver failure, or reported infeasibility maps to INCOMPARABLE and must never define or constrain the oracle's ordering verdicts.\"\n}"
+}

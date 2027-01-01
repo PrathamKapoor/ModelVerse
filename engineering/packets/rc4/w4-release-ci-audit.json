@@ -1,0 +1,23 @@
+{
+  "task_id": "RC4-W4-RELEASE-CI-AUDIT",
+  "assigned_worker": "nim_4",
+  "base_sha": "af17bd244c160218ec1225319b29f87de4efe4fe",
+  "requirement_ids": ["F11", "F13", "F15", "G6", "G9"],
+  "goal": "List concise acceptance checks for clean temp rebuild under root and /ModelVerse/ + file://, CI MCP recovery integration, and SHA256SUMS release packaging.",
+  "constraints": [
+    "No shell execution. Return valid JSON only matching output_schema.",
+    "Keep response brief and concrete."
+  ],
+  "allowed_files": ["scripts/build_static_replay.py", ".github/workflows/qualification.yml"],
+  "read_only_files": [],
+  "output_schema": {
+    "rebuild_checks": "array of 4 short strings",
+    "tamper_controls": "array of 3 short strings",
+    "bundle_files": "array of 5 filenames",
+    "portal_caveat": "one sentence"
+  },
+  "inference_budget": 2000,
+  "time_budget": 90,
+  "disable_thinking": true,
+  "acceptance_gate": "Valid concise JSON"
+}

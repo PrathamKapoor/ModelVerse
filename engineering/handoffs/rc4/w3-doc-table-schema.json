@@ -1,0 +1,22 @@
+{
+  "task_id": "RC4-W3-DOC-TABLE-SCHEMA",
+  "packet": "w3-doc-table-schema",
+  "slot": "nim_3",
+  "account_ref": "NIM_3_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T12:57:49.043149+00:00",
+  "completed_at": "2027-01-01T12:57:52.527489+00:00",
+  "latency_seconds": 3.48,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 352,
+  "output_tokens": 370,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "dc4877c53fc1bd4ece6ae63b0bf44b2c6c12f94d43f0b0c6b2c85828ee46531c",
+  "output_sha256": "29928aa739ebec659bd1025b3229ae700dcc519d8c90994f3972368fdfe8824a",
+  "image_count": 0,
+  "output": "{\n  \"row_fields\": {\n    \"currency\": \"string: ISO 4217 currency code or NULL\",\n    \"tax_inclusion\": \"boolean: true if tax included, false if excluded, NULL if unknown\",\n    \"period\": \"string: ISO 8601 interval or NULL\",\n    \"test_scope\": \"string: delimited list of test identifiers or NULL\",\n    \"extraction_confidence\": \"float 0.0-1.0: model-assessed reliability of this row's extraction\",\n    \"confirmation\": \"string: source section/page citation confirming the row\",\n    \"attribution\": \"string: document title and version identifier\"\n  },\n  \"comparability_guards\": [\n    \"No row-level value coercion: preserve raw text alongside normalized fields\",\n    \"Currency normalization does not imply tax or period compatibility\",\n    \"extraction_confidence must never substitute for factual support or constraint compliance\",\n    \"Missing confirmation fields flag row for manual review rather than inferring\",\n    \"test_scope lists must be compared as sets, not strings\"\n  ],\n  \"security_limits\": [\n    \"pdfplumber table extraction: max 200 pages per document\",\n    \"Bbox coordinate validation: reject values outside [0, 10000] normalized units\",\n    \"Cell text max length 50,000 characters per cell\",\n    \"Max 500 tables per document extraction batch\",\n    \"OCR fallback only on explicit user opt-in with sandboxed tesseract invocation\"\n  ],\n  \"ocr_fallback_behavior\": \"On pdfplumber extraction failure, return empty tables with extraction_confidence 0.0, record failure reason in confirmation, and require explicit opt-in before any OCR attempt\"\n}"
+}

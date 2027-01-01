@@ -1,0 +1,23 @@
+{
+  "task_id": "RC4-W3-DOC-TABLE-SCHEMA",
+  "assigned_worker": "nim_3",
+  "base_sha": "af17bd244c160218ec1225319b29f87de4efe4fe",
+  "requirement_ids": ["G3", "F01", "F05"],
+  "goal": "Design the backward-compatible structured evidence extraction schema and pdfplumber table/bbox safety limits (currency, tax_inclusion, period, test_scope, extraction_confidence, confirmation, attribution).",
+  "constraints": [
+    "No shell execution. Return valid JSON only matching output_schema.",
+    "Never conflate extraction confidence with factual support or constraint compliance."
+  ],
+  "allowed_files": ["dissentra/ingestion.py", "dissentra/schemas.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "row_fields": "object mapping field name to short type and meaning",
+    "comparability_guards": "array of 5 strings",
+    "security_limits": "array of 5 strings",
+    "ocr_fallback_behavior": "concise string"
+  },
+  "inference_budget": 1400,
+  "time_budget": 90,
+  "disable_thinking": true,
+  "acceptance_gate": "Valid JSON covering provenance, comparability, and safe OCR fallback"
+}

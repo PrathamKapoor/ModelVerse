@@ -1,0 +1,21 @@
+{
+  "task_id": "RC4-W5-ORACLE-COMPARABILITY",
+  "assigned_worker": "adaption_1",
+  "base_sha": "af17bd244c160218ec1225319b29f87de4efe4fe",
+  "requirement_ids": ["F01", "F05", "F06", "F12"],
+  "goal": "Specify Hypothesis property invariants and comparability rejection rules (tax_incl vs tax_excl, annual vs monthly, peak vs sustained, INR vs USD, malformed magnitudes) for the independent F12 oracle.",
+  "constraints": [
+    "No shell execution. Return valid JSON only matching output_schema.",
+    "Never allow engine exclusions to define oracle feasibility."
+  ],
+  "allowed_files": ["tests/test_rc4_properties.py", "scripts/eval_rc4_benchmark.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "invariants": "array of 5 short strings",
+    "incomparability_rules": "array of 5 objects {pair, expected_status, reason}",
+    "domain_split_note": "one sentence"
+  },
+  "inference_budget": 2800,
+  "time_budget": 120,
+  "acceptance_gate": "Valid concise JSON with zero speculative claims"
+}

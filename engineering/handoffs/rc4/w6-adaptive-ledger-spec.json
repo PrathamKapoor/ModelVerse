@@ -1,0 +1,22 @@
+{
+  "task_id": "RC4-W6-ADAPTIVE-LEDGER-SPEC",
+  "packet": "w6-adaptive-ledger-spec",
+  "slot": "adaption_2",
+  "account_ref": "ADAPTION_2_API_KEY",
+  "requested_model": "deepseek-v4.1-flash-1017",
+  "effective_model": "deepseek-v4.1-flash-1017",
+  "started_at": "2027-01-01T12:57:49.238401+00:00",
+  "completed_at": "2027-01-01T12:58:19.076840+00:00",
+  "latency_seconds": 29.84,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 351,
+  "output_tokens": 1322,
+  "provider_reported_usd": "0.0016917",
+  "estimated_tariff_usd": "0.0016917",
+  "context_sha256": "1b0cda94483c7f2b4d59c4b95a2379a5c90d961b27bc20b9434b810ecbc5f0aa",
+  "output_sha256": "b8cb4c4cd1c6db9075c98f5a322b8d0cf8fb85f4a1cf6ffd24288a5f33b43f7b",
+  "image_count": 0,
+  "output": "{\"routing_table\":[{\"condition\":\"structured inputs complete and valid\",\"action\":\"deterministic_route\",\"max_llm_calls\":0,\"reason_code\":\"DET_STRUCTURED_OK\"},{\"condition\":\"structured inputs missing only safe defaults\",\"action\":\"apply_deterministic_defaults_then_route\",\"max_llm_calls\":0,\"reason_code\":\"DET_DEFAULTS_OK\"},{\"condition\":\"structured routing key ambiguous or conflicting\",\"action\":\"bounded_single_llm_adjudication\",\"max_llm_calls\":1,\"reason_code\":\"ESC_AMBIGUITY\"},{\"condition\":\"structured inputs invalid or schema/enum violation\",\"action\":\"reject_to_validation_no_route\",\"max_llm_calls\":0,\"reason_code\":\"INVALID_STRUCTURED\"},{\"condition\":\"metered reservation state unknown or paid reservation unsettled\",\"action\":\"fail_closed_require_reconciliation\",\"max_llm_calls\":0,\"reason_code\":\"UNKNOWN_METERED_STATE\"}],\"reservation_states\":[\"CREATED\",\"RESERVED\",\"IN_USE\",\"SETTLED\",\"RELEASED\",\"UNKNOWN\"],\"forbidden_transitions\":[\"UNKNOWN -> RESERVED via auto-retry\",\"FREE_SIBLING -> SETTLED for paid reservation\",\"SETTLED -> IN_USE\",\"UNKNOWN -> RELEASED without reconciliation\"]}"
+}

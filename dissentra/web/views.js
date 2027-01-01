@@ -124,6 +124,7 @@ export function historyView(runs) {
 }
 
 export const modes = {
+  adaptive: ["Adaptive (deterministic-first)", "Runs exact Quorum checks with zero LLM calls when structured evidence suffices; escalates only on ambiguity or conflict."],
   verified: ["Verified council", "Research, independent openings, review, claim verification and Irys persistence."],
   deep: ["Deep verification", "Verified council plus one more bounded verifier pass on unresolved material claims."],
   council: ["Adversarial council", "Independent openings, anonymous peer review and synthesis."],
@@ -276,10 +277,14 @@ function sourceEntry(record, index, origins) {
     h("summary", {}, `${sourceId} ${record.title || "Source"}`, origin ? pill(origin.status || "unknown") : null),
     origin ? h("p", {class: "callout small-text"}, `Origin ${words(origin.status === "known" && record.origin || origin.group || origin.root)}${origin.basis ? ` · ${origin.basis}` : ""}`) : null,
     record.extraction_note ? h("p", {class: "callout small-text"}, record.extraction_note) : null,
-    facts(record, ["text", "content", "full_text", "passages", "title", "id", "source_id", "pdf_page_starts", "extraction_note"]),
+    facts(record, ["text", "content", "full_text", "passages", "title", "id", "source_id", "pdf_page_starts", "pdf_tables", "extraction_note"]),
     record.pdf_page_starts?.length ? h("details", {}, h("summary", {}, "PDF pages"),
       h("ul", {class: "records"}, record.pdf_page_starts.map((line, index) =>
         h("li", {}, `Page ${index + 1} starts at line ${line}`)))) : null,
+    exists(record.pdf_tables) ? h("details", {}, h("summary", {}, `Extracted tables (${list(record.pdf_tables).length})`),
+      list(record.pdf_tables).map((tbl) => h("div", {class: "route-row stack"},
+        h("div", {class: "mono small-text"}, `Page ${tbl.page} · Table ${tbl.table_index} · ${tbl.extraction_method || "table"}${tbl.bbox ? ` · bbox [${tbl.bbox.join(", ")}]` : ""}`),
+        h("ul", {class: "records"}, list(tbl.rows).map((r) => h("li", {class: "mono small-text"}, `R${r.row_index}: ${list(r.cells).join(" | ")}`)))))) : null,
     text ? h("pre", {class: "source-text", tabindex: 0}, text) : null,
     exists(record.passages) ? h("details", {}, h("summary", {}, "Passages"), valueNode(record.passages)) : null);
 }

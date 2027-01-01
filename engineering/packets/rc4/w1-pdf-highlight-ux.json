@@ -1,0 +1,23 @@
+{
+  "task_id": "RC4-W1-PDF-HIGHLIGHT-UX",
+  "assigned_worker": "nim_1",
+  "base_sha": "af17bd244c160218ec1225319b29f87de4efe4fe",
+  "requirement_ids": ["F09", "F10", "F14", "G3", "G8"],
+  "goal": "Return a concise JSON design spec for the local Compare Documents workflow UI (Steps A-E) and public replay version-bound export control + accessible native dialog focus assertions.",
+  "constraints": [
+    "No shell execution. Return valid JSON only matching output_schema.",
+    "Preserve porcelain #E2E2E2, surface #F5F5F5, ink #171717, deep violet #7350C2 palette."
+  ],
+  "allowed_files": ["dissentra/web/new.js", "dissentra/web/views.js", "web-rc2/src/components/RecordedReplay.tsx"],
+  "read_only_files": ["web-rc2/src/components/SourceDrawer.tsx"],
+  "max_ref_chars_per_file": 3000,
+  "output_schema": {
+    "compare_steps": "array of 5 objects {step, title, key_controls, empty_or_error_state}",
+    "export_controls": "array of 2 objects {format, label, binding_rule}",
+    "focus_assertions": "array of 4 short strings"
+  },
+  "inference_budget": 1400,
+  "time_budget": 90,
+  "disable_thinking": true,
+  "acceptance_gate": "JSON matches output_schema with <=5 lines per item"
+}

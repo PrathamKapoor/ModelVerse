@@ -37,3 +37,11 @@
 - Tightened `.hero-copy-cell` padding and headline scale after live CLS telemetry caught `0.2605` (font swap expanding hero column past the `16:9` video height), lowering CLS to `0.0568`.
 - Kept `F12` honest: separated `constraint_compliance` from `expected_candidate` in `scripts/benchmark.py` and added `independent_feasible_selected` in `scripts/quorum_benchmark.py`, while explicitly disclosing that the single recorded comparison chose Bram across all four strategies and an independent 100-case human-labeled benchmark remains open future work.
 - Kept `F13` pending owner deployment and **G7** (public multi-user live inference) on **HOLD**.
+
+## ModelVerse 1.0 RC4 (Real Documents, Durable State, Adaptive Routing & Submission Package)
+
+- Branched `modelverse-rc4` from `af17bd244c160218ec1225319b29f87de4efe4fe` while keeping `modelverse-rc3` (Vercel `dpl_9zenAKRUwi5yYBUiEzVUMjwaQF5V`), `modelverse-rc2`, `modelverse-v1`, `main`, and GitHub Pages (`0c98401a`) completely untouched.
+- Replaced reliance on in-process `asyncio.Lock` alone with additive SQLite `runs.generation` transactional CAS (`save_if_generation`), `modelverse_outbox`, and durable `modelverse_admissions` states (`reserved`/`dispatched`/`failed_known`/`uncertain`/`settled`).
+- Added `pdfplumber 0.11.11` bounded table + bounding-box extraction inside the isolated PDF subprocess (`pypdf 7.4.2` fallback), `StructuredRow` schema, and the local `#/compare` workflow with comparability warnings (`tax_basis`, `period`, `test_scope`, `currency`) and explicit `HTTP 422` OCR refusal.
+- Uninstalled `hypothesis 6.179.0` because Windows ARM64 Smart App Control blocked its unsigned `_native` DLL; replaced with deterministic seeded pure-Python property tests (`250` SI boundary + `50` DOI alias invariants).
+- Added deterministic-first `mode="adaptive"` (`0` LLM calls when structured constraints suffice or `consent=false`, recording `routing_trace`), version-bound public replay exports, frozen 100-case independent Decimal oracle benchmark (`human_annotated_count=0`), real PPTX/PDF pitch deck, Playwright walkthrough MP4s, offline & submission ZIPs, and `SHA256SUMS.txt`.

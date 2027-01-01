@@ -6,11 +6,35 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator,
 
 
 Slot = str
-Mode = Literal["single", "vote", "council", "verified", "deep"]
+Mode = Literal["single", "vote", "council", "verified", "deep", "adaptive"]
 VERIFIED_MODES = {"verified", "deep"}
 
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class StructuredRow(Input):
+    """Typed, backward-compatible structured evidence row (RC4 real-document workflow)."""
+    row_id: str = Field(min_length=1, max_length=64)
+    candidate: str = Field(min_length=1, max_length=120)
+    metric: str = Field(min_length=1, max_length=100)
+    raw_value: str = Field(min_length=1, max_length=80)
+    raw_unit: str = Field(default="", max_length=40)
+    currency: str = Field(default="", max_length=12)
+    tax_basis: Literal["inclusive", "exclusive", "unknown", "not_applicable"] = "unknown"
+    period: Literal["one_time", "monthly", "annual", "hourly", "unknown", "not_applicable"] = "unknown"
+    test_scope: Literal["sustained", "peak", "nominal", "unspecified"] = "unspecified"
+    source_id: str = Field(min_length=1, max_length=32)
+    locator: str = Field(default="", max_length=64)
+    quote: str = Field(default="", max_length=1000)
+    bbox: list[float] | None = Field(default=None, max_length=4)
+    extraction_method: Literal["text", "table", "ocr", "manual"] = "manual"
+    confidence: FiniteFloat | None = Field(default=None, ge=0.0, le=1.0)
+    confirmed: bool = False
+    original_value: str = Field(default="", max_length=80)
+    correction_reason: str = Field(default="", max_length=400)
+    corrected_by: str = Field(default="", max_length=80)
+    corrected_at: str = Field(default="", max_length=45)
 
 
 class Source(Input):
@@ -28,6 +52,7 @@ class Source(Input):
     retrieved_at: str = Field(default="", max_length=45)
     document_sha256: str = Field(default="", pattern=r"^(?:[0-9a-f]{64})?$")
     pdf_page_starts: list[int] = Field(default_factory=list, max_length=20)
+    pdf_tables: list[dict] = Field(default_factory=list, max_length=20)
     extraction_note: str = Field(default="", max_length=1000)
 
     @model_validator(mode="after")
@@ -55,6 +80,7 @@ class RunInput(Input):
     desired_output: str = Field(default="", max_length=500)
     constraints: list[Constraint] = Field(default_factory=list, max_length=8)
     sources: list[Source] = Field(default_factory=list, max_length=12)
+    structured_evidence: list[StructuredRow] = Field(default_factory=list, max_length=64)
     candidates: list[str] = Field(default_factory=list, max_length=8)
     rubric: list[str] = Field(default_factory=list, max_length=10)
     mode: Mode = "verified"
@@ -80,7 +106,7 @@ class RunInput(Input):
     def validate_scope(self):
         if sum(len(source.text.encode()) for source in self.sources) > 52000:
             raise ValueError("Corpus is limited to 52,000 UTF-8 bytes per run.")
-        if len(self.seats) < (1 if self.mode == "single" else 3):
+        if self.mode in {"council", "vote", "verified", "deep"} and len(self.seats) < 3:
             raise ValueError("Council and vote modes require at least three seats.")
         if self.mode == "single" and len(self.seats) != 1:
             raise ValueError("Single mode takes one seat.")

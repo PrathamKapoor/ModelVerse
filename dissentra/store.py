@@ -42,7 +42,8 @@ class Store:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS runs (
-                    id TEXT PRIMARY KEY, created TEXT NOT NULL, payload TEXT NOT NULL
+                    id TEXT PRIMARY KEY, created TEXT NOT NULL, payload TEXT NOT NULL,
+                    generation INTEGER NOT NULL DEFAULT 1
                 );
                 CREATE TABLE IF NOT EXISTS requests (
                     request_key TEXT PRIMARY KEY, digest TEXT NOT NULL,
@@ -52,7 +53,24 @@ class Store:
                     parent_id TEXT PRIMARY KEY REFERENCES runs(id),
                     child_id TEXT NOT NULL REFERENCES runs(id)
                 );
+                CREATE TABLE IF NOT EXISTS modelverse_outbox (
+                    op_id TEXT PRIMARY KEY,
+                    run_id TEXT NOT NULL REFERENCES runs(id),
+                    op_type TEXT NOT NULL,
+                    payload_digest TEXT NOT NULL,
+                    state TEXT NOT NULL,
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    last_error TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS modelverse_outbox_state
+                    ON modelverse_outbox(state, run_id);
             """)
+            # Additive migration for existing RC1/RC2/RC3 databases lacking generation column.
+            cols = {row[1] for row in db.execute("PRAGMA table_info(runs)").fetchall()}
+            if "generation" not in cols:
+                db.execute("ALTER TABLE runs ADD COLUMN generation INTEGER NOT NULL DEFAULT 1")
 
     @contextmanager
     def connection(self, write=False):
@@ -100,7 +118,8 @@ class Store:
             }
             run["brief"]["digest"] = digest(run["brief"])
             event(run, "preflight", "Investigation queued and brief frozen.")
-            db.execute("INSERT INTO runs VALUES(?,?,?)", (run["id"], run["created_at"], canonical(run)))
+            db.execute("INSERT INTO runs(id, created, payload, generation) VALUES(?,?,?,?)",
+                       (run["id"], run["created_at"], canonical(run), 1))
             if key:
                 db.execute("INSERT INTO requests VALUES(?,?,?)", (key, fingerprint, run["id"]))
             if parent:
@@ -116,12 +135,21 @@ class Store:
         return json.loads(result[0]) if result else None
 
     @staticmethod
+    def _load_with_gen(db, run_id):
+        result = db.execute("SELECT payload, generation FROM runs WHERE id=?", (run_id,)).fetchone()
+        return (json.loads(result[0]), int(result[1])) if result else (None, None)
+
+    @staticmethod
     def _write(db, run):
-        db.execute("UPDATE runs SET payload=? WHERE id=?", (canonical(run), run["id"]))
+        db.execute("UPDATE runs SET payload=?, generation=generation+1 WHERE id=?", (canonical(run), run["id"]))
 
     def get(self, run_id):
         with self.connection() as db:
             return self._load(db, run_id)
+
+    def get_with_generation(self, run_id):
+        with self.connection() as db:
+            return self._load_with_gen(db, run_id)
 
     def all(self, limit=100):
         with self.connection() as db:
@@ -130,3 +158,57 @@ class Store:
     def save(self, run):
         with self.connection(write=True) as db:
             self._write(db, run)
+
+    def save_if_generation(self, run, expected_generation: int, *, require_unreviewed=False, require_unsuperseded=False, expected_decision_digest=None) -> int:
+        """Transactional SQL-level CAS across independent connections/processes (F04)."""
+        with self.connection(write=True) as db:
+            current, gen = self._load_with_gen(db, run["id"])
+            if current is None or gen != expected_generation:
+                raise Conflict("The dossier changed concurrently (generation mismatch).")
+            if require_unreviewed and current.get("review"):
+                raise Conflict("A review has already been recorded for this version.")
+            if require_unsuperseded and current.get("superseded_by"):
+                raise Conflict("This dossier has already been superseded by a newer revision.")
+            if expected_decision_digest and (current.get("decision") or {}).get("digest") != expected_decision_digest:
+                raise Conflict("The decision digest changed concurrently.")
+            cur = db.execute(
+                "UPDATE runs SET payload=?, generation=generation+1 WHERE id=? AND generation=?",
+                (canonical(run), run["id"], expected_generation),
+            )
+            if cur.rowcount != 1:
+                raise Conflict("Concurrent update conflict during commit.")
+            return expected_generation + 1
+
+    def enqueue_outbox(self, op_id: str, run_id: str, op_type: str, payload_digest: str) -> None:
+        stamp = now()
+        with self.connection(write=True) as db:
+            db.execute(
+                "INSERT OR IGNORE INTO modelverse_outbox(op_id, run_id, op_type, payload_digest, state, attempts, created_at, updated_at) "
+                "VALUES(?,?,?,?, 'pending', 0, ?, ?)",
+                (op_id, run_id, op_type, payload_digest, stamp, stamp),
+            )
+
+    def update_outbox(self, op_id: str, state: str, error: str | None = None) -> None:
+        with self.connection(write=True) as db:
+            db.execute(
+                "UPDATE modelverse_outbox SET state=?, attempts=attempts+1, last_error=?, updated_at=? WHERE op_id=?",
+                (state, error, now(), op_id),
+            )
+
+    def list_outbox(self, run_id: str | None = None, state: str | None = None) -> list[dict]:
+        clauses, params = [], []
+        if run_id:
+            clauses.append("run_id=?")
+            params.append(run_id)
+        if state:
+            clauses.append("state=?")
+            params.append(state)
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+        with self.connection() as db:
+            rows = db.execute(
+                f"SELECT op_id, run_id, op_type, payload_digest, state, attempts, last_error, created_at, updated_at "
+                f"FROM modelverse_outbox {where} ORDER BY created_at",
+                params,
+            ).fetchall()
+        keys = ("op_id", "run_id", "op_type", "payload_digest", "state", "attempts", "last_error", "created_at", "updated_at")
+        return [dict(zip(keys, r)) for r in rows]

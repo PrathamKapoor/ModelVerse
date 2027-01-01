@@ -101,7 +101,42 @@ def _read_pdf(data):
             text += "\n"
         if len(text) > MAX_SOURCE_CHARS or len(text.encode("utf-8")) > MAX_SOURCE_BYTES:
             return {"error": "too_large"}
-        return {"text": text, "page_starts": starts, "empty_pages": empty_pages}
+        tables = _extract_tables_pdfplumber(data)
+        return {"text": text, "page_starts": starts, "empty_pages": empty_pages, "tables": tables}
+
+
+def _extract_tables_pdfplumber(data: bytes) -> list[dict]:
+    """Bounded table & bbox extraction via pdfplumber; returns [] safely if unavailable."""
+    try:
+        import pdfplumber
+    except ImportError:
+        return []
+    extracted: list[dict] = []
+    try:
+        with pdfplumber.open(io.BytesIO(data)) as pdf:
+            for p_idx, page in enumerate(pdf.pages[:MAX_PDF_PAGES], start=1):
+                pw, ph = round(float(page.width), 2), round(float(page.height), 2)
+                found = page.find_tables()
+                for t_idx, tbl in enumerate(found[:5]):
+                    if len(extracted) >= 20:
+                        return extracted
+                    raw_rows = tbl.extract() or []
+                    rows = []
+                    for r_idx, row in enumerate(raw_rows[:60]):
+                        cells = [("" if c is None else " ".join(str(c).split()))[:200] for c in (row or [])[:16]]
+                        if any(cells):
+                            rows.append({"row_index": r_idx, "cells": cells})
+                    if rows:
+                        bbox = [round(float(v), 2) for v in tbl.bbox] if tbl.bbox else None
+                        extracted.append({
+                            "page": p_idx, "table_index": t_idx,
+                            "page_width": pw, "page_height": ph,
+                            "bbox": bbox, "extraction_method": "table",
+                            "rows": rows,
+                        })
+    except Exception:
+        return []
+    return extracted
 
 
 def _worker():
@@ -145,6 +180,7 @@ def _run_parser(data):
         text = payload["text"]
         starts = payload["page_starts"]
         empty = payload["empty_pages"]
+        tables = payload.get("tables") or []
         if (
             not isinstance(text, str) or not text.strip() or len(text) > MAX_SOURCE_CHARS
             or not isinstance(starts, list) or not 1 <= len(starts) <= MAX_PDF_PAGES
@@ -152,11 +188,12 @@ def _run_parser(data):
             or starts != sorted(set(starts)) or starts[-1] > len(text.splitlines())
             or not isinstance(empty, list)
             or any(type(pos) is not int or not 1 <= pos <= len(starts) for pos in empty)
+            or not isinstance(tables, list) or len(tables) > 20
         ):
             raise pdf_error("unreadable")
     except (ValueError, TypeError, KeyError):
         raise pdf_error("unreadable") from None
-    return text, starts, empty
+    return text, starts, empty, tables
 
 
 async def parse_pdf_upload(data: bytes, filename: str) -> dict:
@@ -169,15 +206,16 @@ async def parse_pdf_upload(data: bytes, filename: str) -> dict:
         raise IngestionError("PDF files may be at most 1 MiB.", 413)
     if not re.match(rb"%PDF-[12]\.\d", data):
         raise IngestionError("The upload must contain a PDF file.")
-    text, starts, empty = await asyncio.to_thread(_run_parser, data)
-    note = f"Text layer extracted from {len(starts)} PDF pages. No OCR or visual verification."
+    text, starts, empty, tables = await asyncio.to_thread(_run_parser, data)
+    table_note = f" Extracted {len(tables)} structured table(s) with bounding boxes." if tables else ""
+    note = f"Text layer extracted from {len(starts)} PDF pages.{table_note} No OCR or visual verification."
     if empty:
         note += " No extractable text on pages " + ", ".join(str(page) for page in empty) + "."
     sha256 = hashlib.sha256(data).hexdigest()
     return {
         "title": title, "text": text, "access": "full", "kind": "other",
         "identifier": f"urn:sha256:{sha256}", "document_sha256": sha256,
-        "pdf_page_starts": starts, "extraction_note": note,
+        "pdf_page_starts": starts, "pdf_tables": tables, "extraction_note": note,
     }
 
 

@@ -38,3 +38,12 @@ ModelVerse adds pypdf 7.4.2 under BSD-3-Clause for bounded text-layer extraction
 | JetBrains Mono | `@fontsource/jetbrains-mono` | SIL OFL 1.1. Self-hosted monospace typeface for IDs, locators, and hashes. |
 | Blender | 4.5.18 LTS (Microsoft Store ARM64) | GPL (build-time tool only). Renders original procedural 3D animations under `blender/`. |
 | FFmpeg / FFprobe | 9.1-full_build | GPL/LGPL (build-time encoder). Produces silent WebM (VP9), H.264 MP4, and WebP posters. |
+
+## ModelVerse 1.0 RC4 Additions (Optional / Build-Time Tested)
+
+| Component | Tested version | License and use |
+| --- | --- | --- |
+| `pdfplumber` | `0.11.11` (optional runtime) | MIT. Bounded table & bounding-box extraction inside isolated PDF subprocess; falls back gracefully to `pypdf 7.4.2` if absent. |
+| `python-pptx` | `1.0.2` (build-time only) | MIT. Generates editable 5-slide `submission/ModelVerse-RC4-Pitch.pptx`. |
+| `reportlab` | `5.2.0` (build/test-time only) | BSD. Generates 5-page `submission/ModelVerse-RC4-Pitch.pdf` and test PDF fixtures. |
+| `hypothesis` | attempted `6.179.0` (removed) | Uninstalled on Windows ARM64 because Smart App Control blocked unsigned `_native` DLL; replaced by deterministic seeded pure-Python property tests in `tests/test_rc4_suite.py`. |

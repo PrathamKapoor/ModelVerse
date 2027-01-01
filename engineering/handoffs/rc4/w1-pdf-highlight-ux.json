@@ -1,0 +1,22 @@
+{
+  "task_id": "RC4-W1-PDF-HIGHLIGHT-UX",
+  "packet": "w1-pdf-highlight-ux",
+  "slot": "nim_1",
+  "account_ref": "NIM_1_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T12:57:49.037152+00:00",
+  "completed_at": "2027-01-01T12:57:57.482035+00:00",
+  "latency_seconds": 8.45,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 1166,
+  "output_tokens": 550,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "68a2fe14433bbaa645b356b4c6ec55a747ef4641f039ac92d595d0b74cfd3897",
+  "output_sha256": "4984c386aa6d8d6d5db70aaf5390218cdc3d87b64e82b01c5b2e83aea764bb5e",
+  "image_count": 0,
+  "output": "{\n  \"compare_steps\": [\n    {\n      \"step\": \"A\",\n      \"title\": \"Select Documents\",\n      \"key_controls\": \"Two file inputs, drag-and-drop zone, document list, compare button [#7350C2]\",\n      \"empty_or_error_state\": \"Placeholder shows 'No documents selected'; error toast on invalid file type or size\"\n    },\n    {\n      \"step\": \"B\",\n      \"title\": \"Configure Comparison\",\n      \"key_controls\": \"Granularity toggles (word/line/block), ignore whitespace checkbox, sensitivity slider, preview checkbox\",\n      \"empty_or_error_state\": \"Defaults applied; validation message if conflicting options selected\"\n    },\n    {\n      \"step\": \"C\",\n      \"title\": \"Review Differences\",\n      \"key_controls\": \"Side-by-side scroll-sync panels, inline highlight chips (#E2E2E2 porcelain), navigation arrows, jump-to-difference\",\n      \"empty_or_error_state\": \"Empty state: 'No differences detected'; error state: 'Comparison failed' with retry\"\n    },\n    {\n      \"step\": \"D\",\n      \"title\": \"Filter & Annotate\",\n      \"key_controls\": \"Filter tags (inserted/deleted/unchanged), comment input per diff, resolve checkbox, highlight color picker\",\n      \"empty_or_error_state\": \"No matches: 'No results match current filters'; annotation save error inline\"\n    },\n    {\n      \"step\": \"E\",\n      \"title\": \"Export Report\",\n      \"key_controls\": \"Format radio buttons (PDF/HTML), version input, export button (#7350C2), copy link button\",\n      \"empty_or_error_state\": \"Disabled export until selection exists; error toast on version conflict or export failure\"\n    }\n  ],\n  \"export_controls\": [\n    {\n      \"format\": \"PDF\",\n      \"label\": \"Export PDF Report\",\n      \"binding_rule\": \"Version-bound: exports only to the current replay manifest version; requires exact version match or explicit override flag.\"\n    },\n    {\n      \"format\": \"HTML\",\n      \"label\": \"Export HTML Report\",\n      \"binding_rule\": \"Version-bound: embedded replay version metadata; HTML output locked to selected version snapshot.\"\n    }\n  ],\n  \"focus_assertions\": [\n    \"Native <dialog> traps Tab / Shift+Tab focus within the drawer panel\",\n    \"Escape key closes the dialog and returns focus to the triggering element\",\n    \"Close button receives autoFocus when drawer opens\",\n    \"Focus restores to opener via setTimeout(0) after dialog close\"\n  ]\n}"
+}

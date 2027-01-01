@@ -122,12 +122,12 @@ class Runner:
                     return result
                 instruction += "\nThe previous response did not validate. Keep prose brief (one sentence per string) and use only the exact JSON types required."
             except ProviderError as error:
-                # F03: inspect ONLY attempts belonging to THIS key (never a free sibling!)
+                # F03: inspect ONLY attempts belonging to THIS key + durable ledger (never a free sibling!)
                 own = [item for item in run["invocations"] if item.get("key") == key]
                 latest = own[-1] if own else {}
                 route = self.providers.routes.get(slot) if hasattr(self.providers, "routes") else None
                 is_metered = bool(latest.get("reservation_id")) or (route is not None and getattr(route, "cost_status", "free") != "free")
-                if is_metered and latest.get("status") in {"pending", "unknown", "failed"}:
+                if is_metered and (latest.get("status") in {"pending", "unknown", "failed"} or self.usage.has_unknown_for_attempt(run["id"], key)):
                     return None
                 if error.code not in {"rate_limit", "provider_unavailable"} or retry:
                     return None
@@ -168,9 +168,13 @@ class Runner:
             reservation = None
             account = getattr(route, "account_ref", None)
             if account and cost:
+                if self.usage.has_unknown_for_attempt(run["id"], key):
+                    event(run, stage, f"{key}: withheld because a prior metered attempt is unresolved.")
+                    self.store.save(run)
+                    raise ProviderError("budget_exhausted", "Prior metered attempt for this key is unresolved.")
                 reservation = uuid4().hex
                 try:
-                    self.usage.reserve(reservation, account, cost)
+                    self.usage.reserve(reservation, account, cost, run_id=run["id"], attempt_key=key)
                 except ProviderError as error:
                     event(run, stage, str(error))
                     self.store.save(run)
@@ -180,6 +184,8 @@ class Runner:
             run["invocations"].append(attempt)
             event(run, stage, f"Dispatched {key} to {slot}.")
             self.store.save(run)
+            if reservation:
+                self.usage.mark_dispatched(reservation)
             try:
                 timeout = min(75, remaining)
                 async with asyncio.timeout(timeout):
@@ -230,8 +236,10 @@ class Runner:
             attempt.update(status="succeeded" if body else "invalid_output", ended_at=now())
             if validation:
                 attempt["validation"] = validation
-            if body:
+            if attempt["status"] == "succeeded" and body:
                 run["checkpoints"][key] = body
+            if reservation and attempt["status"] == "succeeded":
+                self.usage.settle(reservation, None, response_digest=digest(body))
             event(run, stage, f"{key}: {'validated output' if body else 'invalid structured output'}.")
             self.store.save(run)
             return body
@@ -256,6 +264,57 @@ class Runner:
         mode = run["mode"]
         sources = public_corpus(run["sources"])
         artifacts = run["artifacts"]
+        # G4 / RC4: Deterministic-first adaptive routing (ZERO LLM calls when structured evidence suffices!)
+        if mode == "adaptive":
+            candidates = list(dict.fromkeys(spec.get("candidates") or []))
+            det_ver = audit(run["sources"], candidates, spec["constraints"], [], [])
+            unresolved_constraints = [c for c in det_ver["constraints"] if c["status"] == "unknown"]
+            disputes = det_ver.get("measurement_disputes") or []
+            det_sufficient = bool(spec["constraints"]) and not unresolved_constraints and not disputes
+            trace = {
+                "mode": "adaptive",
+                "route_reason_code": (
+                    "deterministic_sufficient" if det_sufficient
+                    else "deterministic_no_consent" if not spec["consent"]
+                    else "escalated_unresolved_evidence"
+                ),
+                "escalated": False,
+                "llm_calls_used": 0,
+                "deterministic_eligible": det_ver["eligible"],
+                "deterministic_excluded": det_ver["excluded"],
+                "deterministic_provisional": det_ver["provisional"],
+                "unresolved_constraint_count": len(unresolved_constraints),
+                "measurement_dispute_count": len(disputes),
+            }
+            if det_sufficient or not spec["consent"]:
+                self.phase(run, "verify", "Evaluating deterministic Quorum constraints with zero model calls.")
+                det_ver["reviewer"] = {"resource": "deterministic_quorum", "method": "exact Decimal SI & origin audit (0 LLM calls)"}
+                self.artifact(run, "verification", det_ver)
+                self.artifact(run, "routing_trace", trace)
+                # Select unique eligible candidate (or abstain if 0 or tie). Model majority NEVER overrides!
+                favored = det_ver["eligible"]
+                revisions = [{"position": favored[0], "reason": "Unique candidate passing all hard constraints."}] if len(favored) == 1 else []
+                decision = decide(det_ver, revisions, {"issues": [], "experiments": []}, run["version"])
+                decision["routing_trace"] = trace
+                decision["digest"] = digest(decision)
+                run["decision"] = decision
+                run["verdict"] = decision["verdict"]
+                self.artifact(run, "decision", decision)
+                if run["review"]:
+                    run.update(status="completed", phase="decision", error=None, persistence_only=False)
+                elif decision["verdict"] == "blocked":
+                    run.update(status="blocked", phase="decision")
+                else:
+                    run.update(status="awaiting_review", phase="decision")
+                event(run, "decision", f"Adaptive route completed with 0 LLM calls ({trace['route_reason_code']}).")
+                self.store.save(run)
+                return
+            # Escalate bounded verification with explicit routing trace recorded on artifacts.
+            trace["escalated"] = True
+            self.artifact(run, "routing_trace", trace)
+            event(run, "research", f"Adaptive escalation triggered: {len(unresolved_constraints)} unknown constraints, {len(disputes)} disputes.")
+            mode = "verified"
+
         if not spec["consent"]:
             raise Pause("consent_required", "Remote inference consent is required before sending the corpus.")
         if mode in VERIFIED_MODES and not run["sources"]:
@@ -391,6 +450,8 @@ class Runner:
                             "alternatives": candidates, "dissent": [row for row in positions if row["position"] != selected],
                             "uncertainties": ["Baseline output has no Quorum evidence gate."],
                             "experiments": [], "version": run["version"], "approval_required": True}
+            if "routing_trace" in artifacts:
+                decision["routing_trace"] = {**artifacts["routing_trace"], "llm_calls_used": len(run["invocations"])}
             decision["digest"] = digest(decision)
             run["decision"] = decision
             run["verdict"] = decision["verdict"]

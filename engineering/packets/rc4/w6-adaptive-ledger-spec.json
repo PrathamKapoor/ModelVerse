@@ -1,0 +1,21 @@
+{
+  "task_id": "RC4-W6-ADAPTIVE-LEDGER-SPEC",
+  "assigned_worker": "adaption_2",
+  "base_sha": "af17bd244c160218ec1225319b29f87de4efe4fe",
+  "requirement_ids": ["F02", "F03", "G4"],
+  "goal": "Define the deterministic-first adaptive routing decision table (zero LLM calls when structured inputs suffice; bounded escalation triggers) and durable metered reservation state machine transitions.",
+  "constraints": [
+    "No shell execution. Return valid JSON only matching output_schema.",
+    "Never auto-retry unknown metered states or allow a free sibling to settle a paid reservation."
+  ],
+  "allowed_files": ["dissentra/runner.py", "dissentra/usage.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "routing_table": "array of 5 objects {condition, action, max_llm_calls, reason_code}",
+    "reservation_states": "array of 6 strings",
+    "forbidden_transitions": "array of 4 short strings"
+  },
+  "inference_budget": 3200,
+  "time_budget": 120,
+  "acceptance_gate": "Valid concise JSON"
+}

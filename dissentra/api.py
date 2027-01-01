@@ -328,6 +328,11 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         run = find(run_id)
         return {"status": run["status"], "decision": run["decision"], "error": run["error"]}
 
+    @app.get("/v1/runs/{run_id}/outbox")
+    async def run_outbox(run_id: str):
+        find(run_id)
+        return {"operations": store.list_outbox(run_id=run_id)}
+
     @app.post("/v1/runs/{run_id}/cancel")
     async def cancel(run_id: str):
         return present(await runner.cancel(find(run_id)))
@@ -377,9 +382,11 @@ def create_app(data_dir=None, providers=None, blackboard=None):
 
     @app.post("/v1/runs/{run_id}/review")
     async def review(run_id: str, spec: ReviewInput):
-        # F04: serialize concurrent review & revision per run BEFORE any await!
+        # F04: serialize in-process AND enforce transactional SQLite CAS generation across processes!
         async with get_run_lock(run_id):
-            run = find(run_id)
+            run, expected_gen = store.get_with_generation(run_id)
+            if run is None:
+                raise HTTPException(404, "Investigation not found.")
             existing = run["review"]
             if existing and all(existing[key] == value for key, value in spec.model_dump().items()):
                 return present(run)
@@ -405,22 +412,26 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                     decision_records = [r for r in records if r.get("type") == "decision"]
                     if decision_records and any(r.get("status") != "active" for r in decision_records):
                         raise HTTPException(409, "Decision custody has been reopened or changed on Blackboard.")
-            # Re-verify current stored state right before commit (zero lost successor!)
-            fresh = find(run_id)
-            if fresh["version"] != spec.version or fresh["superseded_by"] or fresh["review"]:
-                raise HTTPException(409, "The dossier changed while verifying custody.")
-            if fresh["decision"]["digest"] != run["decision"]["digest"]:
-                raise HTTPException(409, "The decision digest changed during verification.")
-            run = fresh
-            run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": run["decision"]["digest"]}
+            decision_digest = run["decision"]["digest"]
+            run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": decision_digest}
             run["status"] = "completed"
             event(run, "decision", f"Recorded advisory review: {spec.decision}.")
+            op_id = None
             if run["mode"] in VERIFIED_MODES:
+                outbox_key = digest(run["review"])
+                op_id = f"review:{run_id}:v{run['version']}:{outbox_key[:16]}"
                 run["irys"]["status"] = "pending"
-                run["irys"]["outbox_key"] = digest(run["review"])
+                run["irys"]["outbox_key"] = outbox_key
                 run["status"] = "partial"
                 run["error"] = {"code": "irys_pending", "message": "Advisory review saved. Blackboard acknowledgement pending."}
-                store.save(run)
+                # Atomic SQL CAS commit BEFORE remote Blackboard call (never hold write tx over await!)
+                expected_gen = store.save_if_generation(
+                    run, expected_gen,
+                    require_unreviewed=True,
+                    require_unsuperseded=True,
+                    expected_decision_digest=decision_digest,
+                )
+                store.enqueue_outbox(op_id, run_id, "review_sync", outbox_key)
                 review_jobs.add(run_id)
                 try:
                     async with asyncio.timeout(90):
@@ -429,12 +440,22 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                             receipt["parent_reconciliation"] = run["irys"]["parent_reconciliation"]
                         run["irys"] = receipt
                 except Exception as exc:
-                    run["irys"]["error"] = getattr(exc, "code", type(exc).__name__)
+                    err_code = getattr(exc, "code", type(exc).__name__)
+                    run["irys"]["error"] = err_code
+                    store.update_outbox(op_id, "pending", err_code)
                 finally:
                     review_jobs.discard(run_id)
                 if run["irys"]["status"] == "synced":
                     run.update(status="completed", error=None)
-            store.save(run)
+                    store.update_outbox(op_id, "synced", None)
+                store.save_if_generation(run, expected_gen)
+            else:
+                store.save_if_generation(
+                    run, expected_gen,
+                    require_unreviewed=True,
+                    require_unsuperseded=True,
+                    expected_decision_digest=decision_digest,
+                )
             return present(run)
 
     @app.post("/v1/runs/{run_id}/revise", status_code=202)

@@ -121,6 +121,68 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
 
   const activeEvent = current.events[Math.min(eventIdx, Math.max(0, current.events.length - 1))];
 
+  const downloadBlob = (content: string, mime: string, filename: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const exportJson = () => {
+    const payload = {
+      export_kind: "derived_public_replay_report",
+      synthetic: true,
+      read_only: true,
+      note: "Sanitized derived replay report from validated live capture. Not a full canonical Irys Blackboard packet.",
+      version: current.version,
+      run_id: current.id,
+      parent_id: current.parentId,
+      superseded_by: current.supersededBy,
+      verdict: current.verdict,
+      selected: current.selected,
+      dossier_digest: current.digest,
+      review: current.review,
+      irys: current.irys,
+      constraints: current.constraints,
+      claims: current.claims,
+      sources: current.sources.map((s) => ({
+        id: s.id, title: s.title, kind: s.kind, origin: s.origin, sha256: s.hash,
+      })),
+    };
+    downloadBlob(JSON.stringify(payload, null, 2) + "\n", "application/json", `modelverse-replay-v${current.version}.json`);
+  };
+
+  const exportMemo = () => {
+    const lines = [
+      `# ModelVerse Recorded Replay Memo — Version ${current.version}`,
+      "",
+      `- **Scope:** Derived public replay report (recorded synthetic procurement; zero live inference)`,
+      `- **Run ID:** \`${current.id}\``,
+      `- **Verdict:** \`${current.verdict}\``,
+      `- **Selected:** ${current.selected ?? "None (abstained/blocked)"}`,
+      `- **Dossier Digest:** \`${current.digest}\``,
+      `- **Irys Blackboard:** \`${current.irys.boardId}\` · revision \`${current.irys.revision}\` · packet \`${current.irys.packetId}\``,
+      `- **Human Review:** ${current.review ? `${current.review.decision} (${current.review.time})` : "None on this version"}`,
+      "",
+      "## Hard Constraints",
+      ...current.constraints.map((c) => {
+        const ev = c.evidence[0];
+        return `- ${c.candidate} · ${c.metric}: ${ev?.value ?? "unknown"} (${c.op} ${c.limit} ${c.unit}) — **${c.status}** [${ev ? `${ev.source} ${ev.locator}` : "n/a"}]`;
+      }),
+      "",
+      "## Sources",
+      ...current.sources.map((s) => `- **${s.id}**: ${s.title} (${s.kind}, origin: ${s.origin || "unknown"}, sha256: \`${s.hash.slice(0, 12)}...\`)`),
+      "",
+      "> Note: Verify full original dossier packets locally via `/v1/replay/export`.",
+    ];
+    downloadBlob(lines.join("\n") + "\n", "text/markdown;charset=utf-8", `modelverse-replay-v${current.version}-memo.md`);
+  };
+
   return (
     <section className="replay-band" id="replay" aria-labelledby="replay-heading">
       <span className="readonly-bar">
@@ -200,9 +262,17 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
             </button>
           ))}
         </div>
-        <span className="mono-sm">
-          {current.council.length} seats · {current.sources.length} sources · {current.claims.length} claims
-        </span>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          <span className="mono-sm">
+            {current.council.length} seats · {current.sources.length} sources · {current.claims.length} claims
+          </span>
+          <button type="button" className="btn btn-sm" onClick={exportJson}>
+            Export v{current.version} JSON
+          </button>
+          <button type="button" className="btn btn-sm" onClick={exportMemo}>
+            Export v{current.version} Memo
+          </button>
+        </div>
       </div>
 
       <div className="workbench-surface" role="tabpanel">

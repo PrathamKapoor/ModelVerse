@@ -203,6 +203,8 @@ summary { cursor: pointer; }
 
 .table-scroll { overflow-x: auto; }
 .benchmark-table { width: 100%; min-width: 600px; border-collapse: collapse; text-align: left; }
+.compare-table { min-width: 940px; }
+.compare-table th { white-space: nowrap; }
 .benchmark-table :is(th, td) { border-bottom: 1px solid var(--line); padding: 9px 8px; vertical-align: top; }
 .benchmark-table thead th { font-size: .84rem; color: var(--muted); }
 .benchmark-table tbody th { min-width: 150px; font-weight: 650; }

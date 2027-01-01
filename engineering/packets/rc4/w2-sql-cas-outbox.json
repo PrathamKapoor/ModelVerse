@@ -1,0 +1,24 @@
+{
+  "task_id": "RC4-W2-SQL-CAS-OUTBOX",
+  "assigned_worker": "nim_2",
+  "base_sha": "af17bd244c160218ec1225319b29f87de4efe4fe",
+  "requirement_ids": ["F04", "F07", "F08", "G1", "G2"],
+  "goal": "Review dissentra/store.py unconditional UPDATE and design a migration-safe SQLite CAS predicate (generation column + BEGIN IMMEDIATE + rowcount==1) plus durable outbox states for pending Irys Blackboard writes.",
+  "constraints": [
+    "No shell execution. Return valid JSON only matching output_schema.",
+    "Keep existing runs table rows readable via additive migration."
+  ],
+  "allowed_files": ["dissentra/store.py", "dissentra/api.py"],
+  "read_only_files": ["dissentra/store.py"],
+  "max_ref_chars_per_file": 4500,
+  "output_schema": {
+    "migration_sql": "array of SQL strings",
+    "cas_method": "concise Python design note <=120 words",
+    "outbox_states": "array of strings",
+    "failure_tests": "array of 5 test names and expected assertions"
+  },
+  "inference_budget": 1600,
+  "time_budget": 90,
+  "disable_thinking": true,
+  "acceptance_gate": "Valid JSON addressing multi-connection CAS and pending outbox recovery"
+}

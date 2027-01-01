@@ -1,0 +1,53 @@
+{
+  "url": "http://127.0.0.1:63608",
+  "checks": [
+    "Hero fits 1366x768 with 4 non-duplicated B-E story tabs",
+    "Zero horizontal overflow at 320, 390, 768, 1366, 1440, 1920px",
+    "200% zoom reflow passes",
+    "F10 verified: hash tabs work on click, Back, Forward, and reload",
+    "§2.2 verified: version-bound Export v1 JSON and Export v2 Memo downloads",
+    "F09 verified: v2->v1 resets filter cleanly (13/13 claims)",
+    "F14 verified: native dialog traps Tab/Shift+Tab and Escape restores opener at 5 widths",
+    "F11 verified: hosted /ModelVerse/ subpath mounts cleanly",
+    "Reduced-motion keeps hero video paused on load"
+  ],
+  "overflow": {
+    "320": 0,
+    "390": 0,
+    "768": 0,
+    "1366": 0,
+    "1440": 0,
+    "1920": 0
+  },
+  "perf": {
+    "lcp": 904,
+    "cls": 0.0493,
+    "longTasks": 5
+  },
+  "videoQuality": {
+    "present": true,
+    "paused": false,
+    "readyState": 4,
+    "duration": 7,
+    "videoWidth": 1280,
+    "videoHeight": 720,
+    "timeStart": 3.174,
+    "timeEnd": 3.978,
+    "advanced": true,
+    "totalVideoFrames": 436,
+    "droppedVideoFrames": 0
+  },
+  "exports": {
+    "v1Json": {
+      "filename": "modelverse-replay-v1.json",
+      "version": 1,
+      "selected": "Bram"
+    },
+    "v2Memo": {
+      "filename": "modelverse-replay-v2-memo.md",
+      "bytes": 1520
+    }
+  },
+  "consoleErrors": [],
+  "externalRequests": []
+}

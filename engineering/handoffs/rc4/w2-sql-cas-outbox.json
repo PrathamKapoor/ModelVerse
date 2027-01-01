@@ -1,0 +1,22 @@
+{
+  "task_id": "RC4-W2-SQL-CAS-OUTBOX",
+  "packet": "w2-sql-cas-outbox",
+  "slot": "nim_2",
+  "account_ref": "NIM_2_API_KEY",
+  "requested_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "effective_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "started_at": "2027-01-01T12:57:49.039454+00:00",
+  "completed_at": "2027-01-01T12:57:54.032493+00:00",
+  "latency_seconds": 4.98,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 1329,
+  "output_tokens": 356,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "2be51cefea1c8aedfc278d423486fd2fbfafaca7fc363f68385d95a5aab0ed44",
+  "output_sha256": "651bd643198d1abd9195bf4d31e5a9896be309502d68fbea3bca8eb7411250ce",
+  "image_count": 0,
+  "output": "{\n  \"migration_sql\": [\n    \"CREATE INDEX IF NOT EXISTS runs_generation ON runs(id, generation);\",\n    \"ALTER TABLE modelverse_outbox ADD COLUMN next_retry_at TEXT;\",\n    \"CREATE INDEX IF NOT EXISTS modelverse_outbox_retry ON modelverse_outbox(state, next_retry_at) WHERE state IN ('pending','retry');\"\n  ],\n  \"cas_method\": \"Use BEGIN IMMEDIATE to acquire write lock. In update_run(), after mutating run dict, increment run['generation']. Execute: UPDATE runs SET payload=?, generation=? WHERE id=? AND generation=? with (new_payload, new_gen, run_id, old_gen). If rowcount != 1, raise Conflict. This ensures CAS on generation column with single-row atomicity under IMMEDIATE lock.\",\n  \"outbox_states\": [\"pending\", \"retry\", \"sent\", \"failed\"],\n  \"failure_tests\": [\n    [\"test_cas_rejects_stale_generation\", \"Concurrent update with stale generation raises Conflict; rowcount==0\"],\n    [\"test_cas_succeeds_on_current_generation\", \"Update with matching generation increments generation; rowcount==1\"],\n    [\"test_outbox_pending_recovery_after_crash\", \"On restart, pending/retry outbox rows with next_retry_at <= now are reprocessed\"],\n    [\"test_outbox_exponential_backoff\", \"Failed attempts increment attempts; next_retry_at set to exponential backoff; state='retry'\"],\n    [\"test_outbox_idempotent_send\", \"Irys send called once per op_id; duplicate send attempts update state='sent' without re-sending\"]\n  ]\n}"
+}

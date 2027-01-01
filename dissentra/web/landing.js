@@ -41,6 +41,7 @@ export function landingView(replay) {
         h("p", {}, "Ask several models to reason independently. Trace where their evidence comes from, then make a decision you can revisit when the evidence changes."),
         h("div", {class: "row landing-actions"},
           action("Open recorded demo", "#/replay/evidence", "button primary"),
+          action("Compare documents", "#/compare", "button"),
           action("Launch workspace", "#/")),
         h("p", {class: "small-text muted"}, "Replay requires no model credentials."),
         action("Try the synthetic dossier", "#/new/demo", "welcome-text-link")),

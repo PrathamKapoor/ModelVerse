@@ -200,7 +200,7 @@ export function App() {
             <pre className="code-block">
 {`git clone https://github.com/PrathamKapoor/ModelVerse.git
 cd ModelVerse
-git checkout modelverse-rc3
+git checkout modelverse-rc4
 python -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pip install -r requirements.lock.txt
 .\\.venv\\Scripts\\python.exe scripts\\install_blackboard.py
@@ -222,7 +222,7 @@ python -m venv .venv
 
         <footer className="site-footer">
           <div className="footer-row">
-            <span>ModelVerse 1.0 RC3 · Recorded synthetic procurement · Read-only public replay</span>
+            <span>ModelVerse 1.0 RC4 · Recorded synthetic procurement · Read-only public replay</span>
             <a href="#top">Back to top</a>
           </div>
         </footer>
