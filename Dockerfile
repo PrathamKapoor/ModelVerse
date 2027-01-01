@@ -18,7 +18,7 @@ RUN python -m pip install --no-cache-dir --disable-pip-version-check -r requirem
     python -m pip check
 
 COPY scripts/install_blackboard.py scripts/install_blackboard.py
-RUN python scripts/install_blackboard.py
+RUN python scripts/install_blackboard.py && chmod a+r .dissentra/upstream/*.mjs
 COPY dissentra/ dissentra/
 COPY modelverse/ modelverse/
 COPY models.toml ./
@@ -35,4 +35,4 @@ USER 10001:10001
 EXPOSE 8765
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s \
     CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8765/health', timeout=2).close()"]
-CMD ["python", "-m", "uvicorn", "dissentra.api:app", "--host", "0.0.0.0", "--port", "8765", "--no-access-log", "--no-proxy-headers"]
+CMD ["python", "-m", "uvicorn", "modelverse.api:app", "--host", "0.0.0.0", "--port", "8765", "--no-access-log", "--no-proxy-headers"]

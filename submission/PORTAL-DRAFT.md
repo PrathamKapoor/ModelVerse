@@ -32,7 +32,7 @@ Start with engineering teams evaluating vendor and design options, analysts asse
 | --- | --- |
 | Name, elevator pitch, problem and value | Text above |
 | Repository | [PrathamKapoor/ModelVerse](https://github.com/PrathamKapoor/ModelVerse). |
-| Demo | [Judge guide](JUDGE-GUIDE.md). Hosted access requires separate verification. |
+| Demo | [Public static replay](https://prathamkapoor.github.io/ModelVerse/) and [judge guide](JUDGE-GUIDE.md). Live inference runs locally. |
 | Benchmark and evidence | [Release record](../RELEASE.md) and [test results](../TEST-RESULTS.json). |
 | Cutoff, timezone, exact track, submission format, field character limits, and team details | Confirm in dashboard. |
 | Video and download URL | Confirm required format and access rules, then verify owner-approved artifacts. |

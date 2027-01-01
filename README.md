@@ -91,7 +91,7 @@ Optional Adaption routes use `ADAPTION_1_API_KEY` for GLM-5.2 and `ADAPTION_2_AP
 
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The same service serves the browser and API. The previous `.dissentra/data` path and `DISSENTRA_DATA_DIR` remain supported. `MODELVERSE_DATA_DIR` explicitly selects a different directory. The legacy CLI and Python imports still work.
 
-Select **Explore recorded case** for a read-only view of the captured synthetic investigation and subsequent reopening. Replay requires no API key. An optional offline [judge replay](submission/replay/index.html) ships with the source.
+Select **Explore recorded case** for a read-only view of the captured synthetic investigation and subsequent reopening. Replay requires no API key. [Open the public static replay](https://prathamkapoor.github.io/ModelVerse/) or use the [offline copy](submission/replay/index.html).
 
 ## Demo Flow
 
