@@ -118,7 +118,7 @@ def instruction_for(stage):
     guidance = " ".join(text for phase, text in SKILLS.values() if phase == stage)
     position = (" Put only the exact candidate label in position, or null to abstain. "
                 "Put the evidence and conditions in reason." if stage in {"opening", "revision"} else "")
-    return BASE + guidance + position + "\nEvidence locators look like L2. Allowed result schema: " + json.dumps(schema.model_json_schema(), separators=(",", ":"))
+    return BASE + guidance + position + "\nKeep exact evidence locators, such as L2 or P2:L3. Allowed result schema: " + json.dumps(schema.model_json_schema(), separators=(",", ":"))
 
 
 def load_output(stage, text):

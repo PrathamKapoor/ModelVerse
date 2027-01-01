@@ -1,5 +1,7 @@
-"""Local FastAPI entry point for the Dissentra investigation workspace."""
+"""Local FastAPI entry point for the ModelVerse investigation workspace."""
 import asyncio
+import base64
+import binascii
 from contextlib import asynccontextmanager
 import json
 import os
@@ -15,27 +17,34 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .blackboard import Blackboard
 from .intelligence import registry
+from .ingestion import IngestionError, MAX_PDF_BYTES, VETTED_SOURCES, fetch_vetted_source, parse_pdf_upload
 from .providers import ProviderError, Providers
 from .quorum import build_sources
 from .report import rendered_html, rendered_markdown
 from .retrieval import RetrievalError, crossref
 from .runner import ACTIVE, Runner
-from .schemas import ConnectionInput, ResumeInput, ReviewInput, RevisionInput, RunInput, SearchInput
+from .schemas import VERIFIED_MODES, ConnectionInput, PdfInput, ResumeInput, ReviewInput, RevisionInput, RunInput, SearchInput, Source, WebInput
 from .store import Conflict, Store, canonical, digest, event, now, timestamp
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = Path(__file__).resolve().parent / "web"
 LOOPBACK = {"127.0.0.1", "localhost", "[::1]"}
+REPLAYS = {
+    1: ("candidate-reviewed.json", "candidate-reviewed.irys.json"),
+    2: ("candidate-revised.json", "candidate-revised.irys.json"),
+}
 
 
 def create_app(data_dir=None, providers=None, blackboard=None):
-    data_dir = Path(data_dir or os.environ.get("DISSENTRA_DATA_DIR", ROOT / ".dissentra" / "data"))
+    data_dir = Path(data_dir or os.environ.get("MODELVERSE_DATA_DIR") or os.environ.get("DISSENTRA_DATA_DIR") or ROOT / ".dissentra" / "data")
     store = Store(data_dir)
     providers = providers or Providers(ROOT)
     blackboard = blackboard or Blackboard(data_dir)
     runner = Runner(store, providers, blackboard)
     discovery = asyncio.Lock()
+    pdf_parser = asyncio.Lock()
     review_jobs = set()
+    discovery_enabled = os.environ.get("MODELVERSE_DISCOVERY", "true").lower() in {"true", "1", "yes"}
 
     @asynccontextmanager
     async def lifespan(_):
@@ -48,7 +57,7 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             await runner.shutdown()
             lease.close()
 
-    app = FastAPI(title="Dissentra", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="ModelVerse", version="1.0.0rc1", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(LOOPBACK))
     app.state.store = store
     app.state.runner = runner
@@ -58,15 +67,20 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
             origin = request.headers.get("origin")
             if origin:
-                parts = urlsplit(origin)
-                if parts.scheme not in ("http", "https") or parts.netloc != request.headers.get("host"):
+                try:
+                    parts = urlsplit(origin)
+                    same_origin = (parts.scheme == request.url.scheme and parts.netloc == request.headers.get("host")
+                                   and not (parts.path or parts.query or parts.fragment))
+                except ValueError:
+                    same_origin = False
+                if not same_origin:
                     return JSONResponse({"detail": "Cross-origin writes are not permitted."}, status_code=403)
             media = request.headers.get("content-type", "").split(";")[0]
             if media and media != "application/json":
                 return JSONResponse({"detail": "Send JSON request bodies."}, status_code=415)
-            limit = 180_000
+            limit = (MAX_PDF_BYTES * 4 // 3 + 8192) if request.url.path == "/v1/sources/pdf" else 180_000
             length = request.headers.get("content-length")
-            if length and (not length.isdecimal() or int(length) > limit):
+            if length and (len(length) > 11 or not length.isascii() or not length.isdecimal() or int(length) > limit):
                 return JSONResponse({"detail": "Request exceeds the local body limit."}, status_code=413)
             body = bytearray()
             async for chunk in request.stream():
@@ -102,7 +116,12 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         return run
 
     def present(run):
-        return {key: item for key, item in run.items() if key not in ("checkpoints", "cancel_requested")}
+        return {**{key: item for key, item in run.items() if key not in ("checkpoints", "cancel_requested")},
+                "retry_uncertain_required": unresolved_metering(run)}
+
+    def unresolved_metering(run):
+        return any(row.get("reservation_id") and row.get("status") == "unknown"
+                   and row["key"] not in run["checkpoints"] for row in run["invocations"])
 
     def create(spec, key=None, parent=None):
         body = spec.model_dump(mode="json")
@@ -126,8 +145,8 @@ def create_app(data_dir=None, providers=None, blackboard=None):
 
     @app.get("/v1/connections")
     async def connections():
-        return {"routes": providers.list(), "irys": await blackboard.inspect(),
-                "optional": {"AO": "unavailable", "retrieval": "Crossref bibliographic discovery", "OmniRoute":
+        return {"routes": providers.list(), "irys": await blackboard.inspect(), "usage": runner.usage.summary(),
+                "optional": {"AO": "unavailable", "retrieval": "Crossref bibliographic discovery" if discovery_enabled else "disabled", "OmniRoute":
                 "configured" if any(row["id"] == "omniroute" for row in providers.list()) else "unavailable"}}
 
     @app.post("/v1/connections/{slot}/test")
@@ -138,7 +157,7 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             providers.admit(slot, False)
             async with runner.capacity:
                 result = await providers.invoke(slot, 'Return exactly one JSON object {"status":"ok"}.',
-                                                {"probe": "Dissentra connection test"}, 128, 25)
+                                                {"probe": "ModelVerse connection test"}, 128, 25)
             output = result.pop("output_text")
             try:
                 valid = json.loads(output or "") == {"status": "ok"}
@@ -199,6 +218,9 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             raise HTTPException(409, "This investigation cannot resume. Create a revision to change inputs.")
         if run["id"] in runner.tasks:
             raise HTTPException(409, "The previous worker is still ending. Retry in a moment.")
+        uncertain = unresolved_metering(run)
+        if uncertain and not (amendment and amendment.retry_uncertain):
+            raise HTTPException(409, "A prior metered request has an unknown outcome. Explicitly authorize retry before another dispatch.")
         if amendment and (amendment.extend_seconds or amendment.max_calls is not None):
             if run["error"] and run["error"]["code"] == "irys_pending":
                 raise HTTPException(409, "Persistence-only recovery does not need an inference budget change.")
@@ -218,6 +240,8 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         if run["error"] and run["error"]["code"] == "irys_pending":
             run["deadline"] = timestamp() + 90
         run.update(status="queued", error=None, cancel_requested=False)
+        if uncertain:
+            event(run, run["phase"], "The operator authorized retry of an unresolved metered request. Prior credit reservations remain held.")
         event(run, run["phase"], "Resume requested. Completed calls remain checkpointed.")
         store.save(run)
         runner.start(run)
@@ -238,7 +262,7 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": run["decision"]["digest"]}
         run["status"] = "completed"
         event(run, "decision", f"Recorded advisory review: {spec.decision}.")
-        if run["mode"] == "verified":
+        if run["mode"] in VERIFIED_MODES:
             run["irys"]["status"] = "pending"
             run["irys"]["outbox_key"] = digest(run["review"])
             run["status"] = "partial"
@@ -278,8 +302,38 @@ def create_app(data_dir=None, providers=None, blackboard=None):
     async def demo():
         return json.loads((ROOT / "fixtures" / "procurement.json").read_text(encoding="utf-8-sig"))
 
+    def load_replay(version):
+        pair = REPLAYS.get(version)
+        if pair is None:
+            raise HTTPException(404, "Recorded version not found.")
+        return tuple(ROOT / "evidence" / filename for filename in pair)
+
+    @app.get("/v1/replay")
+    async def get_replay(version: int = 1):
+        dossier, _ = load_replay(version)
+        body = json.loads(dossier.read_bytes())
+        return {**body, "replay": True, "replay_origin": "Recorded synthetic procurement from the predecessor qualification"}
+
+    @app.get("/v1/replay/export")
+    async def replay_export(version: int = 1, format: str = "json"):
+        dossier, irys = load_replay(version)
+        body = {**json.loads(dossier.read_bytes()), "replay": True}
+        if format not in {"json", "md", "html", "irys"}:
+            raise HTTPException(400, "Use json, md, html, or irys.")
+        extension = "json" if format == "irys" else format
+        headers = {"Content-Disposition": f'attachment; filename="modelverse-replay-v{version}.{extension}"'}
+        if format == "html":
+            return HTMLResponse(rendered_html(body), headers=headers)
+        if format == "md":
+            return PlainTextResponse(rendered_markdown(body), headers=headers)
+        if format == "irys":
+            return JSONResponse({**json.loads(irys.read_bytes()), "replay": True}, headers=headers)
+        return JSONResponse(body, headers=headers)
+
     @app.post("/v1/research/search")
     async def discover(spec: SearchInput):
+        if not discovery_enabled:
+            raise HTTPException(503, "Remote discovery is disabled for this workspace.")
         if not spec.consent:
             raise HTTPException(400, "Confirm permission to send this bibliographic query to Crossref.")
         if discovery.locked():
@@ -290,26 +344,67 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             except RetrievalError as exc:
                 raise HTTPException(424, str(exc)) from None
 
+    @app.post("/v1/sources/pdf", response_model=Source)
+    async def import_pdf(spec: PdfInput):
+        if pdf_parser.locked():
+            raise HTTPException(429, "A PDF extraction is already running.")
+        try:
+            data = base64.b64decode(spec.data_base64, validate=True)
+        except (ValueError, binascii.Error):
+            raise HTTPException(422, "Send a valid base64-encoded PDF.") from None
+        async with pdf_parser:
+            try:
+                extracted = await parse_pdf_upload(data, spec.filename)
+            except IngestionError as exc:
+                raise HTTPException(exc.status_code, str(exc)) from None
+        if hasattr(providers, "contains_secret") and providers.contains_secret(extracted["text"]):
+            raise HTTPException(422, "Remove configured credentials from the document.")
+        return extracted
+
+    @app.get("/v1/sources/web")
+    async def vetted_sources():
+        return {"enabled": discovery_enabled, "sources": [
+            {"url": url, "title": title} for url, title in VETTED_SOURCES.items()
+        ] if discovery_enabled else []}
+
+    @app.post("/v1/sources/web", response_model=Source)
+    async def import_web(spec: WebInput):
+        if not discovery_enabled:
+            raise HTTPException(503, "Remote discovery is disabled for this workspace.")
+        if discovery.locked():
+            raise HTTPException(429, "A remote discovery request is already running.")
+        async with discovery:
+            try:
+                return await fetch_vetted_source(spec.url, consent=spec.consent)
+            except IngestionError as exc:
+                raise HTTPException(exc.status_code, str(exc)) from None
+
     @app.get("/v1/skills")
     async def skills():
         return {"skills": registry()}
 
     @app.get("/v1/evaluation")
     async def evaluation():
-        path = ROOT / "evidence" / "benchmark.json"
-        return json.loads(path.read_text(encoding="utf-8-sig")) if path.exists() else {"cases": [], "results": []}
+        archive = ROOT / "evidence"
+        current = archive / "modelverse-live" / "comparison.json"
+        comparison = current if current.is_file() else archive / "benchmark.json"
+        controlled = archive / "modelverse-quorum-benchmark.json"
+        data = json.loads(comparison.read_bytes()) if comparison.is_file() else {"cases": [], "results": []}
+        if controlled.is_file():
+            data["deterministic"] = json.loads(controlled.read_bytes())
+        return data
 
     @app.get("/v1/runs/{run_id}/export")
     async def export(run_id: str, format: str = "json"):
         run = present(find(run_id))
-        headers = {"Content-Disposition": f'attachment; filename="dissentra-{run_id}.{format}"'}
+        headers = {"Content-Disposition": f'attachment; filename="modelverse-{run_id}.{format}"'}
         if format == "json":
             return JSONResponse(run, headers=headers)
         if format == "irys":
             if run["irys"]["status"] != "synced":
                 raise HTTPException(409, "Blackboard has not acknowledged this dossier.")
             return JSONResponse(await blackboard.export(run_id), headers={**headers, "Content-Disposition":
-                                f'attachment; filename="dissentra-irys-{run_id}.json"'})
+                                f'attachment; filename="modelverse-irys-{run_id}.json"'})
         if format == "md":
             return PlainTextResponse(rendered_markdown(run), headers=headers)
         if format == "html":

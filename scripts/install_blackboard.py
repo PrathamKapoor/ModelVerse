@@ -1,4 +1,4 @@
-"""Install the exact upstream Blackboard MCP bundle used by Dissentra."""
+"""Install the exact upstream Blackboard MCP bundle used by ModelVerse."""
 
 from pathlib import Path
 from urllib.request import urlopen

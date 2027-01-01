@@ -3,15 +3,18 @@ import asyncio
 from collections import Counter
 from decimal import Decimal
 import random
+from uuid import uuid4
 
 from .intelligence import instruction_for, parse_output
 from .providers import ProviderError
 from .quorum import audit, decide
+from .schemas import VERIFIED_MODES
 from .store import canonical, digest, event, now, timestamp
+from .usage import UsageLedger
 
 
 ACTIVE = {"queued", "running", "waiting"}
-ROLES = ("Architect", "Skeptic", "Feasibility analyst", "Scientific reviewer", "User impact analyst")
+ROLES = ("Architect", "Skeptic", "Feasibility analyst", "Scientific reviewer", "User impact analyst", "Risk analyst")
 
 
 class Pause(Exception):
@@ -33,6 +36,7 @@ class Runner:
         self.active = {}
         self.worker = asyncio.Lock()
         self.capacity = asyncio.Semaphore(2)
+        self.usage = UsageLedger(store, getattr(providers, "settings", {}))
 
     def start(self, run):
         key = run["id"]
@@ -54,6 +58,8 @@ class Runner:
                 if invocation["status"] == "pending":
                     invocation["status"] = "unknown"
                     invocation["ended_at"] = now()
+                    if invocation.get("reservation_id"):
+                        self.usage.settle(invocation["reservation_id"], None)
             run["status"] = "partial"
             interrupted_sync = run["phase"] in {"irys", "decision"} and run["decision"] and run["irys"]["status"] == "pending"
             run["error"] = ({"code": "irys_pending", "message": "Blackboard acknowledgement interrupted. Resume reconciles the saved dossier."}
@@ -112,6 +118,9 @@ class Runner:
                     return result
                 instruction += "\nThe previous response did not validate. Keep prose brief (one sentence per string) and use only the exact JSON types required."
             except ProviderError as error:
+                prior = run["invocations"][-1] if run["invocations"] else {}
+                if prior.get("key") == key and prior.get("reservation_id") and prior["status"] == "unknown":
+                    return None
                 if error.code not in {"rate_limit", "provider_unavailable"} or retry:
                     return None
                 delay = max(2, error.retry_after or 0)
@@ -148,6 +157,18 @@ class Runner:
                        "requested_model": route.model, "provider": route.provider, "skill_version": "1.0.0",
                        "context_digest": digest({"instruction": instruction, "payload": payload}),
                        "charged_tokens": tokens_reserved, "charged_credits": str(cost)}
+            reservation = None
+            account = getattr(route, "account_ref", None)
+            if account and cost:
+                reservation = uuid4().hex
+                try:
+                    self.usage.reserve(reservation, account, cost)
+                except ProviderError as error:
+                    event(run, stage, str(error))
+                    self.store.save(run)
+                    raise
+                attempt["account_ref"] = account
+                attempt["reservation_id"] = reservation
             run["invocations"].append(attempt)
             event(run, stage, f"Dispatched {key} to {slot}.")
             self.store.save(run)
@@ -157,23 +178,39 @@ class Runner:
                     result = await self.providers.invoke(slot, instruction, payload, max_output, timeout,
                                                          allow_unknown_cost=request["allow_unknown_cost"])
             except TimeoutError:
+                if reservation:
+                    self.usage.settle(reservation, None)
                 error = ProviderError("timeout", "Provider did not return within the allotted time.")
                 attempt.update(status="unknown", error=error.to_dict(), ended_at=now())
                 self.store.save(run)
                 raise error from None
             except ProviderError as error:
-                attempt.update(status="unknown" if error.code in {"timeout", "network_error"} else "failed",
+                if reservation:
+                    self.usage.settle(reservation, None)
+                ambiguous = error.code in {"timeout", "network_error"} or (reservation and error.code in {
+                    "provider_unavailable", "invalid_response", "secret_in_output"})
+                attempt.update(status="unknown" if ambiguous else "failed",
                                error=error.to_dict(), ended_at=now())
                 event(run, stage, f"{key}: {error}")
                 self.store.save(run)
                 raise
-            body, validation = parse_output(stage, result.pop("output_text"))
+            except asyncio.CancelledError:
+                if reservation:
+                    self.usage.settle(reservation, None)
+                raise
+            output = result.pop("output_text")
+            incomplete = result.get("finish") in {
+                "length", "incomplete", "failed", "content_filter", "cancelled", "in_progress"}
+            body, validation = (None, [{"type": "provider_incomplete"}]) if incomplete else parse_output(stage, output)
             attempt.update(result)
             usage = result["usage"]
             if all(type(value) is int for value in usage.values()):
                 attempt["charged_tokens"] = sum(usage.values())
-            if result.get("cost_credits") is not None:
+            if result.get("cost_credits") is not None and not reservation:
                 attempt["charged_credits"] = result["cost_credits"]
+            if reservation:
+                # The provider reports dollars. The local authorization is in credits.
+                self.usage.settle(reservation, None)
             attempt.update(status="succeeded" if body else "invalid_output", ended_at=now())
             if validation:
                 attempt["validation"] = validation
@@ -205,7 +242,7 @@ class Runner:
         artifacts = run["artifacts"]
         if not spec["consent"]:
             raise Pause("consent_required", "Remote inference consent is required before sending the corpus.")
-        if mode == "verified" and not run["sources"]:
+        if mode in VERIFIED_MODES and not run["sources"]:
             raise Pause("corpus_required", "Add sources before running evidence verification.")
         if mode == "vote" and not spec["candidates"]:
             raise Pause("candidates_required", "Supply finite candidates before running a majority vote.")
@@ -217,7 +254,7 @@ class Runner:
 
         self.phase(run, "research", "Framing the investigation and indexing supplied sources.")
         brief = run["brief"]
-        if mode == "verified" and "research" not in artifacts:
+        if mode in VERIFIED_MODES and "research" not in artifacts:
             research = await self.call(run, "research", "research", spec["seats"][0], {"brief": brief, "corpus": sources})
             if research is None:
                 raise Pause("research_unavailable", "Problem framing did not produce a valid result.", "partial")
@@ -249,7 +286,7 @@ class Runner:
         if not candidates:
             candidates = list(dict.fromkeys(row["position"] for row in openings if row["position"]))
         positions = openings
-        if mode in {"council", "verified"}:
+        if mode in {"council", *VERIFIED_MODES}:
             self.phase(run, "review", "Reviewing anonymized peer arguments.")
             shuffle = random.Random(run["id"])
             shuffled = list(openings)
@@ -277,7 +314,7 @@ class Runner:
                 self.artifact(run, "revisions", [{**row, "seat": seat} for row, (seat, _, _) in zip(result, seats)])
             positions = artifacts["revisions"]
 
-        if mode == "verified" and "verification" not in artifacts:
+        if mode in VERIFIED_MODES and "verification" not in artifacts:
             self.phase(run, "verify", "Checking claim meaning, evidence origins and hard constraints.")
             claims = []
             seen = set()
@@ -298,12 +335,27 @@ class Runner:
                     raise Pause("verification_incomplete", "Semantic verification did not complete.", "partial")
                 assessments.extend(result["assessments"])
             verified = audit(run["sources"], candidates, spec["constraints"], claims, assessments)
+            if mode == "deep":
+                unresolved = [claim for claim in verified["claims"] if claim["material"] and claim["status"] != "supported"][:5]
+                second = spec["seats"][0]
+                if unresolved:
+                    extra = await self.call(run, "semantic-deep", "verify", second, {
+                        "claims": unresolved, "corpus": sources, "brief": brief,
+                        "task": "Independently review unresolved claims. Use exact evidence and scope."
+                    })
+                    if extra:
+                        verified = audit(run["sources"], candidates, spec["constraints"], claims,
+                                         [*assessments, *extra["assessments"]])
+                    verified["second_pass"] = {"resource": second, "status": "completed" if extra else "unavailable",
+                                               "claims": [claim["id"] for claim in unresolved]}
+                else:
+                    verified["second_pass"] = {"status": "no_material_unresolved_claims"}
             verified["reviewer"] = {"resource": verifier, "method": "isolated model-assisted classification plus exact quote checks"}
             self.artifact(run, "verification", verified)
 
         if run["decision"] is None:
             self.phase(run, "synthesize", "Assembling the advisory decision dossier.")
-            if mode == "verified":
+            if mode in VERIFIED_MODES:
                 decision = decide(artifacts["verification"], positions, research, run["version"])
                 decision["peer_objections"] = artifacts["reviews"]
             else:
@@ -321,7 +373,7 @@ class Runner:
             run["verdict"] = decision["verdict"]
             self.artifact(run, "decision", decision)
 
-        if mode == "verified" and run["irys"]["status"] != "synced":
+        if mode in VERIFIED_MODES and run["irys"]["status"] != "synced":
             self.phase(run, "irys", "Synchronizing the evidence dossier to Blackboard.")
             run["irys"] = {"status": "pending", "outbox_key": digest({"run": run["id"], "dossier": run["decision"]["digest"]})}
             self.store.save(run)

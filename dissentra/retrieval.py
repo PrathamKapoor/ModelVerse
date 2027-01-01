@@ -21,7 +21,7 @@ async def crossref(query):
     try:
         async with httpx.AsyncClient(timeout=12, trust_env=False, follow_redirects=False) as client:
             async with client.stream("GET", ENDPOINT, params=params,
-                                     headers={"User-Agent": "Dissentra/0.1.0 (scholarly discovery)"}) as response:
+                                     headers={"User-Agent": "ModelVerse/1.0.0rc1 (scholarly discovery)"}) as response:
                 if response.status_code != 200:
                     raise RetrievalError(f"Crossref returned HTTP {response.status_code}.")
                 content = bytearray()

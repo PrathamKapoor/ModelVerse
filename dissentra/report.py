@@ -10,6 +10,7 @@ def sections(run):
     yield "Investigation", [
         run["objective"], f"Run {run['id']} | Version {run['version']} | {run['status']}",
         "Controlled synthetic dossier" if run["request"].get("synthetic") else "Investigation dossier",
+        *(["Recorded replay. No live inference or state updates occur in this view."] if run.get("replay") else []),
     ]
     yield "Advisory decision", [
         decision.get("recommendation", "A decision has not yet been produced."),

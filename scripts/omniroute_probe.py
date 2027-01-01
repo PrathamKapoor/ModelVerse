@@ -74,7 +74,7 @@ def main():
                                   DISSENTRA_OMNI_URL="http://127.0.0.1:20128/v1",
                                   DISSENTRA_OMNI_FREE_NVIDIA="true")
                 receipt = asyncio.run(Providers(ROOT).invoke("omniroute", "Reply with the word OK.",
-                                      {"probe": "Dissentra gateway adapter"}, 160, 55))
+                                      {"probe": "ModelVerse gateway adapter"}, 160, 55))
                 output = receipt.pop("output_text")
                 result.update(status="live" if output else "empty", gateway_requested_route=model_id,
                               product_adapter=True, receipt=receipt)
@@ -117,7 +117,8 @@ def product_run(data_dir):
 
 if __name__ == "__main__":
     result = main()
-    evidence = ROOT / "evidence" / "omniroute.json"
+    evidence = ROOT / "evidence" / "modelverse-live" / "omniroute.json"
+    evidence.parent.mkdir(parents=True, exist_ok=True)
     evidence.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result))
     raise SystemExit(0 if result["status"] == "live" else 1)

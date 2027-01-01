@@ -1,4 +1,4 @@
-"""Run an explicit checked-in dossier against the local Dissentra service."""
+"""Run an explicit checked-in dossier against the local ModelVerse service."""
 from argparse import ArgumentParser
 import json
 from pathlib import Path

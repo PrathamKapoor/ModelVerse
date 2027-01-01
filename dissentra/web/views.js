@@ -125,12 +125,18 @@ export function historyView(runs) {
 
 export const modes = {
   verified: ["Verified council", "Research, independent openings, review, claim verification and Irys persistence."],
+  deep: ["Deep verification", "Verified council plus one more bounded verifier pass on unresolved material claims."],
   council: ["Adversarial council", "Independent openings, anonymous peer review and synthesis."],
   vote: ["Independent vote", "Compare seats using a finite decision with no peer review."],
   single: ["Single model", "Use one model for a bounded baseline answer."],
 };
 const modeLabel = (mode) => modes[mode]?.[0] || keyName(mode);
 export const runHref = (id, pane = "overview") => "#/run/" + encodeURIComponent(id) + "/" + pane;
+const dossierHref = (run, pane = "overview", version = run.replayVersion) =>
+  run.replay ? "#/replay/" + (version === 2 ? "2/" : "") + pane : runHref(run.id, pane);
+const dossierExport = (run, format) => run.replay
+  ? "/v1/replay/export?format=" + format + "&version=" + (run.replayVersion || 1)
+  : "/v1/runs/" + encodeURIComponent(run.id) + "/export?format=" + format;
 
 function eventLabel(event) {
   return event.message || event.description || event.label || keyName(event.kind || event.type || event.phase || event.event || event.status);
@@ -149,18 +155,24 @@ function timeline(run) {
       latest(events.slice(0, -8))) : null);
 }
 
-function irysCard(irys, runId) {
+function reopenedCount(reconciliation) {
+  const decisions = reconciliation?.reopened_decisions;
+  return Array.isArray(decisions) ? decisions.length : Number(decisions) || 0;
+}
+
+function irysCard(run) {
+  const {irys, id: runId, replay} = run;
   const data = irys || {};
   const status = data.status || data.state || "unverified";
   const reconciliation = data.parent_reconciliation;
-  const reopened = Array.isArray(reconciliation?.reopened_decisions) ? reconciliation.reopened_decisions.length
-    : Number(reconciliation?.reopened_decisions) || 0;
+  const reopened = reopenedCount(reconciliation);
   const receiptCount = list(data.events || data.receipts).length;
   return panel(h("div", {class: "section-head"}, h("h2", {}, "Irys record"), pill(status)),
     data.board_id ? h("p", {class: "mono"}, data.board_id)
       : runId ? empty("No Blackboard board has been acknowledged for this run.") : null,
-    runId && status === "synced" ? h("a", {class: "button small", download: "dissentra-blackboard.json",
-      href: `/v1/runs/${encodeURIComponent(runId)}/export?format=irys`}, "Download Blackboard report") : null,
+    runId && status === "synced" ? h("a", {class: "button small", download: "modelverse-blackboard.json",
+      href: dossierExport(run, "irys")}, "Download Blackboard report") : null,
+    replay ? h("p", {class: "small-text muted"}, "This is the captured persistence receipt.") : null,
     exists(data) ? facts(data, ["status", "state", "board_id", "report", "records", "export", "schemas", "receipts", "events", "links", "grounding", "parent_reconciliation"]) : null,
     reconciliation ? h("details", {}, h("summary", {}, `Parent board · ${reopened} reopened ${reopened === 1 ? "decision" : "decisions"}`),
       valueNode(reconciliation)) : null,
@@ -263,7 +275,11 @@ function sourceEntry(record, index, origins) {
   return h("details", {class: "source-entry", id: sourceAnchor(sourceId)},
     h("summary", {}, `${sourceId} ${record.title || "Source"}`, origin ? pill(origin.status || "unknown") : null),
     origin ? h("p", {class: "callout small-text"}, `Origin ${words(origin.status === "known" && record.origin || origin.group || origin.root)}${origin.basis ? ` · ${origin.basis}` : ""}`) : null,
-    facts(record, ["text", "content", "full_text", "passages", "title", "id", "source_id"]),
+    record.extraction_note ? h("p", {class: "callout small-text"}, record.extraction_note) : null,
+    facts(record, ["text", "content", "full_text", "passages", "title", "id", "source_id", "pdf_page_starts", "extraction_note"]),
+    record.pdf_page_starts?.length ? h("details", {}, h("summary", {}, "PDF pages"),
+      h("ul", {class: "records"}, record.pdf_page_starts.map((line, index) =>
+        h("li", {}, `Page ${index + 1} starts at line ${line}`)))) : null,
     text ? h("pre", {class: "source-text", tabindex: 0}, text) : null,
     exists(record.passages) ? h("details", {}, h("summary", {}, "Passages"), valueNode(record.passages)) : null);
 }
@@ -303,6 +319,7 @@ function evidence(run) {
   const unresolved = origins.filter((origin) => origin.shared && origin.status !== "known");
   const phaseSummary = {eligible: data.eligible, provisional: data.provisional, excluded: data.excluded};
   const claimGrid = h("div", {class: "claims"});
+  const query = h("input", {type: "search", placeholder: "Find a claim", "aria-label": "Search claims", on: {input: updateClaims}});
   const filter = h("select", {"aria-label": "Filter claims", on: {change: updateClaims}},
     h("option", {value: ""}, "All claims"),
     h("option", {value: "contested"}, "Contested and unresolved"),
@@ -316,9 +333,12 @@ function evidence(run) {
   }
   function updateClaims() {
     const selection = filter.value;
+    const search = query.value.trim().toLowerCase();
     const results = claims.filter((claim) => {
       const status = String(claim.status || "").toLowerCase();
-      return !selection || (selection === "supported" ? status === selection : status !== "supported");
+      const matchesStatus = !selection || (selection === "supported" ? status === selection : status !== "supported");
+      const statement = String(claim.statement || claim.claim || claim.id || "").toLowerCase();
+      return matchesStatus && (!search || statement.includes(search));
     });
     claimGrid.replaceChildren(...(results.length ? results.map((claim) =>
       h("details", {class: "claim"},
@@ -329,7 +349,8 @@ function evidence(run) {
   }
   updateClaims();
   return [
-    panel(h("div", {class: "section-head"}, h("h2", {}, "Claim matrix"), claims.length ? filter : null),
+    panel(h("div", {class: "section-head"}, h("h2", {}, "Claim matrix")),
+      claims.length ? h("div", {class: "claim-controls"}, query, filter) : null,
       shared.length ? h("div", {class: "stack"}, shared.map(([group, members]) => {
         const ids = Array.from(members);
         const documented = ids.map((id) => sourceMap.get(id)?.origin).find(Boolean);
@@ -365,20 +386,20 @@ function revisionForm(run, version, actions) {
   h("div", {}, h("button", {class: "button", type: "submit"}, "Start revised investigation")));
 }
 
-function sourceLinks(runId, references) {
+function sourceLinks(run, references) {
   return h("div", {class: "row"}, list(references).map((ref) => typeof ref === "string"
-    ? link(`Source ${ref}`, `${runHref(runId, "evidence")}/${encodeURIComponent(ref)}`, "button small")
+    ? link(`Source ${ref}`, `${dossierHref(run, "evidence")}/${encodeURIComponent(ref)}`, "button small")
     : valueNode(ref)));
 }
 
 function decisionView(run, actions) {
   const decision = run.decision || run.artifacts?.decision;
   const version = run.version || decision?.version || 1;
-  const allowedRevision = !run.superseded_by && ["awaiting_review", "completed", "blocked", "qualified", "failed", "cancelled", "partial"].includes(run.status);
+  const allowedRevision = !run.replay && !run.superseded_by && ["awaiting_review", "completed", "blocked", "qualified", "failed", "cancelled", "partial"].includes(run.status);
   const exportFormats = ["json", "md", "html"].map((type) =>
-    h("a", {class: "button small", download: `dissentra-${short(run.id)}.${type}`, href: `/v1/runs/${encodeURIComponent(run.id)}/export?format=${type}`},
+    h("a", {class: "button small", download: `modelverse-${short(run.id)}.${type}`, href: dossierExport(run, type)},
       type === "md" ? "Markdown" : type.toUpperCase()));
-  const approvalsOpen = !run.review && !run.superseded_by && exists(decision) && ["blocked", "awaiting_review"].includes(run.status);
+  const approvalsOpen = !run.replay && !run.review && !run.superseded_by && exists(decision) && ["blocked", "awaiting_review"].includes(run.status);
   const review = approvalsOpen ? h("form", {class: "stack", on: {submit: (event) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -399,7 +420,7 @@ function decisionView(run, actions) {
       alternativeRows.length && alternativeRows.every((item) => item?.candidate && item?.status)
         ? h("ul", {class: "candidate-list"}, alternativeRows.map((option) => h("li", {},
           h("strong", {}, option.candidate), pill(option.status)))) : null,
-      exists(decision.selected_evidence) ? sourceLinks(run.id, decision.selected_evidence) : null,
+      exists(decision.selected_evidence) ? sourceLinks(run, decision.selected_evidence) : null,
       list(decision.uncertainties).length ? h("div", {class: "stack"}, h("h3", {}, "Uncertainties"), valueNode(decision.uncertainties)) : null)
       : panel(h("h2", {}, "Decision dossier"),
         empty(run.status === "blocked" ? "This run stopped before synthesis. Review the recorded issue and revise the inputs if needed." : "A dossier will appear when this run reaches synthesis.")),
@@ -413,14 +434,15 @@ function decisionView(run, actions) {
     panel(h("h2", {}, "Human review"), run.review ? valueNode(run.review) : null,
       review, !review && !run.review ? empty("This run has no recorded human review.") : null,
       allowedRevision ? h("details", {}, h("summary", {}, "Create a new version"), revisionForm(run, version, actions)) : null,
-      run.superseded_by ? link("Open the newer version", runHref(run.superseded_by), "button small") : null),
+      run.superseded_by || (run.replay && run.replayVersion === 1)
+        ? link("Open the newer version", run.replay ? dossierHref(run, "decision", 2) : runHref(run.superseded_by), "button small") : null),
     exists(decision) ? panel(h("h2", {}, "Dossier audit"),
       exists(decision.rubric_mapping) ? h("details", {}, h("summary", {}, "Assessment rubric"),
         h("div", {class: "stack"}, list(decision.rubric_mapping).map((criterion) => h("article", {class: "route-row stack"},
           h("div", {class: "section-head"}, h("h3", {}, criterion.criterion || "Criterion"), pill(criterion.assessment)),
           h("p", {class: "small-text muted"}, `Rubric weight ${criterion.weight}%`),
           h("p", {}, criterion.basis),
-          criterion.source_refs?.length ? sourceLinks(run.id, criterion.source_refs) : null)))) : null,
+          criterion.source_refs?.length ? sourceLinks(run, criterion.source_refs) : null)))) : null,
       exists(decision.experiments) ? h("details", {}, h("summary", {}, "Validation experiments"), valueNode(decision.experiments)) : null,
       exists(decision.peer_objections) ? h("details", {}, h("summary", {}, "Peer objections"), valueNode(decision.peer_objections)) : null,
       h("details", {}, h("summary", {}, "Record metadata"), facts(decision, ["recommendation", "selected",
@@ -436,8 +458,8 @@ function stageRail(run) {
     ["preflight", "Brief", Boolean(run.brief)],
     ["research", "Research", exists(art.research)],
     ["openings", "Openings", exists(art.openings)],
-    ...["verified", "council"].includes(run.mode) ? [["review", "Peer review", exists(art.reviews) && exists(art.revisions)]] : [],
-    ...run.mode === "verified" ? [["verify", "Verification", exists(art.verification)], ["irys", "Blackboard", run.irys?.status === "synced"]] : [],
+    ...["verified", "deep", "council"].includes(run.mode) ? [["review", "Peer review", exists(art.reviews) && exists(art.revisions)]] : [],
+    ...["verified", "deep"].includes(run.mode) ? [["verify", "Verification", exists(art.verification)], ["irys", "Blackboard", run.irys?.status === "synced"]] : [],
     ["decision", "Dossier", Boolean(run.decision)],
   ];
   let phase = run.phase;
@@ -479,11 +501,23 @@ function recoveryBudget(run, actions) {
     error, h("div", {}, h("button", {class: "button small", type: "submit"}, "Resume with adjusted limits"))));
 }
 
+function uncertainMeteredRetry(actions) {
+  const consent = h("input", {type: "checkbox", required: true});
+  return h("form", {class: "callout stack", on: {submit: (event) => {
+    event.preventDefault();
+    actions.resumeAmended({retry_uncertain: true}, event.submitter);
+  }}},
+  h("p", {}, "The provider may have billed the last metered request. Its existing credit reservation remains held."),
+  h("label", {class: "check"}, consent, "I authorize another metered attempt within the remaining budget."),
+  h("div", {}, h("button", {class: "button small", type: "submit"}, "Authorize metered retry")));
+}
+
 export function runView(run, pane, actions) {
   const tabs = {overview: "Overview", council: "Council", evidence: "Evidence", decision: "Decision"};
-  const crumb = h("a", {href: "#/"}, "Investigations");
-  const inProgress = ["queued", "running", "waiting", "created", "pending"].includes(run.status);
-  const retryable = ["failed", "cancelled", "partial", "interrupted"].includes(run.status);
+  const crumb = run.replay ? h("a", {href: "#/welcome"}, "Start here") : h("a", {href: "#/"}, "Investigations");
+  const inProgress = !run.replay && ["queued", "running", "waiting", "created", "pending"].includes(run.status);
+  const retryable = !run.replay && ["failed", "cancelled", "partial", "interrupted"].includes(run.status);
+  const reopened = reopenedCount(run.irys?.parent_reconciliation);
   const header = h("header", {class: "run-header"},
     h("div", {class: "row"}, crumb, h("span", {class: "muted small-text"}, short(run.id))),
     h("h1", {}, run.title || "Investigation"),
@@ -491,19 +525,24 @@ export function runView(run, pane, actions) {
     h("div", {class: "row"},
       pill(run.status), run.verdict && run.verdict !== run.status ? pill(run.verdict) : null,
       h("span", {class: "muted small-text"}, `Version ${run.version || 1} · ${modeLabel(run.mode)}`),
+      reopened ? pill(reopened + (reopened === 1 ? " prior decision reopened" : " prior decisions reopened"), "warn") : null,
       inProgress ? button("Cancel run", actions.cancel, "small critical") : null,
-      retryable ? button("Resume run", actions.resume, "small") : null,
-      run.parent_id ? link("Previous version", runHref(run.parent_id), "button small") : null,
-      run.superseded_by ? link("Newer version", runHref(run.superseded_by), "button small") : null),
+      retryable && !run.retry_uncertain_required ? button("Resume run", actions.resume, "small") : null,
+      run.replay
+        ? link(run.replayVersion === 2 ? "Original recorded decision" : "Reopened recorded decision",
+          dossierHref(run, "decision", run.replayVersion === 2 ? 1 : 2), "button small")
+        : [run.parent_id ? link("Previous version", runHref(run.parent_id), "button small") : null,
+          run.superseded_by ? link("Newer version", runHref(run.superseded_by), "button small") : null]),
+    run.replay ? h("p", {class: "callout"}, h("strong", {}, "Recorded demo. "), "This saved synthetic run is read-only. You can inspect both versions and download the captured artifacts.") : null,
     run.error ? h("div", {class: "callout"}, typeof run.error === "string" ? run.error : valueNode(run.error)) : null,
-    retryable ? recoveryBudget(run, actions) : null);
+    retryable ? (run.retry_uncertain_required ? uncertainMeteredRetry(actions) : recoveryBudget(run, actions)) : null);
   const switcher = h("nav", {class: "switcher", "aria-label": "Investigation details"},
-    Object.entries(tabs).map(([key, label]) => h("a", {href: runHref(run.id, key), "aria-current": key === pane ? "page" : null}, label)));
+    Object.entries(tabs).map(([key, label]) => h("a", {href: dossierHref(run, key), "aria-current": key === pane ? "page" : null}, label)));
   const panelFor = {overview, council: forum, evidence, decision: (record) => decisionView(record, actions)};
   const detail = panelFor[pane] || overview;
   return [header, stageRail(run), switcher, h("div", {class: "run-workbench"},
     h("div", {class: "run-content stack"}, detail(run)),
-    h("aside", {class: "run-aside stack", "aria-label": "Run activity and persistence"}, timeline(run), irysCard(run.irys, run.id)))];
+    h("aside", {class: "run-aside stack", "aria-label": "Run activity and persistence"}, timeline(run), irysCard(run)))];
 }
 
 export function connectionsView(response, actions) {
@@ -521,7 +560,10 @@ export function connectionsView(response, actions) {
               }, "small"))
             : h("p", {class: "small-text muted"}, "The one-shot probe requires an available free route."))))
         : empty("No inference routes are configured.")),
-      irysCard(response.irys),
+      irysCard({irys: response.irys}),
+      exists(response.usage) ? panel(h("h2", {}, "Local credit ledger"),
+        h("p", {class: "small-text muted"}, "Reservations, settled usage and uncertain charges reflect this workspace. Provider account balances may be unknown."),
+        valueNode(response.usage)) : null,
       panel(h("h2", {}, "Optional integrations"),
         exists(response.optional) ? valueNode(response.optional) : empty("No optional services have reported readiness.")))];
 }
@@ -551,6 +593,7 @@ function resultTable(results) {
 export function evaluationView(response) {
   const cases = list(response.cases);
   const results = list(response.results);
+  const controlled = response.deterministic;
   return [pageHead("Evaluation", "Compare strategies against labeled cases and inspect the recorded outcomes."),
     h("div", {class: "stack"},
       panel(h("h2", {}, "Benchmark results"), results.length ? resultTable(results) : empty("No comparative results have been recorded."),
@@ -561,5 +604,9 @@ export function evaluationView(response) {
       panel(h("h2", {}, "Evaluation cases"), cases.length ? cases.map((record, index) =>
         h("details", {class: "route-row"}, h("summary", {}, record.title || record.id || `Case ${index + 1}`), valueNode(record)))
         : empty("No evaluation cases are available.")),
+      controlled ? panel(h("h2", {}, "Deterministic Quorum checks"),
+        h("p", {}, `${controlled.passed}/${controlled.total} controlled cases passed. ${controlled.scope}`),
+        h("details", {}, h("summary", {}, "Partitions and scope"), valueNode(controlled.partitions),
+          valueNode(controlled.reported_limits))) : null,
       exists(response.limitations) ? panel(h("h2", {}, "Comparison limits"), valueNode(response.limitations)) : null)];
 }

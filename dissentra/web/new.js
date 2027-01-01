@@ -1,6 +1,6 @@
 import {button, empty, h, keyName, list, modes, panel, pill, words} from "./views.js";
 
-const limits = {sourceCount: 12, sourceLength: 16000, fileLength: 52000};
+const limits = {sourceCount: 12, sourceLength: 16000, fileLength: 52000, pdfBytes: 1048576};
 const blankSource = () => ({title: "", text: "", kind: "other", identifier: "", origin: "", origin_basis: "", access: "full"});
 const blankConstraint = () => ({metric: "", op: "<=", value: "", unit: ""});
 const options = (values, current) => Object.entries(values)
@@ -47,10 +47,11 @@ function constraintForm(constraint, remove) {
 }
 
 function sourceForm(source, index, remove) {
+  const extracted = Boolean(source.document_sha256);
   const preview = h("pre", {class: "source-text", tabindex: 0}, source.text);
   const summaryTitle = h("span", {}, source.title || `Source ${index + 1}`);
   const textLength = h("small", {class: "muted"}, source.text ? `${source.text.length} characters` : "No text");
-  const textarea = labelInput("Source text", source, "text", {maxlength: limits.sourceLength, rows: "5",
+  const textarea = labelInput("Source text", source, "text", {maxlength: limits.sourceLength, rows: "5", readonly: extracted,
     on: {input: () => {
       preview.textContent = source.text;
       textLength.textContent = source.text ? `${source.text.length} characters` : "No text";
@@ -95,8 +96,11 @@ function sourceForm(source, index, remove) {
         labelInput("Source title", source, "title", {name: "source-title", maxlength: "180",
           on: {input: () => { summaryTitle.textContent = source.title || `Source ${index + 1}`; }}}),
         selectInput("Source type", source, "kind", {other: "Other or unknown", primary: "Primary source", report: "Secondary report"})),
-      h("label", {}, "Upload text or Markdown", fileInput), fileMessage, textarea,
-      selectInput("Source access", source, "access", {full: "Full text", metadata: "Metadata only", unavailable: "Unavailable"}),
+      extracted ? h("p", {class: "callout small-text"},
+        source.extraction_note || "Extracted text retains the original PDF page numbering.") : h("label", {}, "Upload text or Markdown", fileInput),
+      fileMessage, textarea,
+      extracted ? h("p", {class: "small-text muted"}, "Source access: extracted text layer")
+        : selectInput("Source access", source, "access", {full: "Full text", metadata: "Metadata only", unavailable: "Unavailable"}),
       h("details", {}, h("summary", {}, "Origin and identifier"),
         h("div", {class: "stack"},
           labelInput("Source identifier", source, "identifier", {maxlength: "240", placeholder: "DOI, canonical URL or report ID"}),
@@ -104,6 +108,95 @@ function sourceForm(source, index, remove) {
           labelInput("Basis for origin", source, "origin_basis", {maxlength: "500", placeholder: "Exact source passage documenting the origin"}))),
       h("details", {}, h("summary", {}, "Preview source text"), preview),
       h("div", {}, button("Remove source", remove, "small critical"))));
+  return details;
+}
+
+function readPdfPayload(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.addEventListener("load", () => resolve(String(reader.result).split(",", 2)[1]));
+    reader.addEventListener("error", () => reject(new Error("The selected PDF could not be read.")));
+    reader.readAsDataURL(file);
+  });
+}
+
+function pdfIntake(extract, add) {
+  const status = h("p", {class: "small-text", role: "status"});
+  const picker = h("input", {type: "file", accept: ".pdf,application/pdf", on: {change: async () => {
+    const file = picker.files[0];
+    if (!file) return;
+    if (!/\.pdf$/i.test(file.name) || file.size > limits.pdfBytes) {
+      status.textContent = "Select one PDF of at most 1 MiB.";
+      picker.value = "";
+      return;
+    }
+    picker.disabled = true;
+    status.textContent = "Extracting text locally…";
+    try {
+      const result = await extract({filename: file.name, data_base64: await readPdfPayload(file)});
+      const source = result.source || result;
+      if (add(source)) status.textContent = source.extraction_note || "PDF added to the dossier.";
+      else status.textContent = "The PDF could not be added. Check the source list and limits.";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      picker.value = "";
+      picker.disabled = false;
+    }
+  }}});
+  return h("details", {}, h("summary", {}, "Extract text from a PDF"),
+    h("div", {class: "stack"}, h("p", {class: "hint"}, "Uses the PDF text layer and preserves page locators. Scanned pages require text prepared outside ModelVerse."),
+      h("label", {}, "PDF document", picker), status));
+}
+
+function vettedIntake(config, add) {
+  const status = h("p", {class: "small-text", role: "status"});
+  const picker = h("select", {disabled: true, on: {change: update}});
+  const consent = h("input", {type: "checkbox", on: {change: update}});
+  const retrieve = button("Retrieve source", async () => {
+    const url = picker.value;
+    if (!url || !consent.checked) return;
+    picker.disabled = true;
+    consent.disabled = true;
+    retrieve.disabled = true;
+    status.textContent = "Retrieving the selected source…";
+    try {
+      const result = await config.web({url, consent: true});
+      const source = result.source || result;
+      if (add(source)) status.textContent = source.extraction_note || "Source added to the dossier.";
+      else status.textContent = "The source could not be added. Check the source list and limits.";
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      picker.disabled = false;
+      consent.disabled = false;
+      update();
+    }
+  }, "small");
+  function update() { retrieve.disabled = !picker.value || !consent.checked; }
+  let fetched = false;
+  const details = h("details", {on: {toggle: async () => {
+    if (!details.open || fetched) return;
+    fetched = true;
+    try {
+      const result = await config.webOptions();
+      const entries = result.enabled === false ? [] : list(result.urls || result.sources || result);
+      picker.replaceChildren(h("option", {value: ""}, "Choose a documented source"), ...entries
+        .map((entry) => typeof entry === "string" ? {url: entry} : entry)
+        .filter((entry) => typeof entry?.url === "string")
+        .map((entry) => h("option", {value: entry.url}, entry.title || entry.url)));
+      picker.disabled = picker.options.length < 2;
+      status.textContent = picker.disabled ? "Vetted web retrieval is unavailable." : "";
+    } catch (error) {
+      fetched = false;
+      status.textContent = error.message;
+    }
+    update();
+  }}}, h("summary", {}, "Retrieve vetted web documents"),
+  h("div", {class: "stack"}, h("p", {class: "hint"}, "The server retrieves only the listed documentation URLs."),
+    h("label", {}, "Vetted document", picker), h("label", {class: "check"}, consent, "I authorize retrieval of the selected URL"),
+    h("div", {}, retrieve), status));
+  update();
   return details;
 }
 
@@ -130,7 +223,7 @@ function payloadFrom(draft) {
     throw new Error("The dossier limit is 52,000 UTF-8 bytes. Shorten or remove a source.");
   }
   if (draft.mode !== "single" && draft.seats.length < 3) throw new Error("Select at least three seats for this mode.");
-  if (draft.seats.length > 5) throw new Error("Select at most five seats.");
+  if (draft.seats.length > 6) throw new Error("Select at most six seats.");
   const names = (value) => (Array.isArray(value) ? value : value.split("\n")).map((item) => item.trim()).filter(Boolean);
   return {
     title: draft.title.trim(), objective: draft.objective.trim(),
@@ -190,7 +283,7 @@ function sourceDiscovery(search, add) {
       h("label", {}, "Bibliographic query", query), h("div", {}, send), resultList));
 }
 
-export function newView(draft, routes, action, report, synthetic = false, search) {
+export function newView(draft, routes, action, report, synthetic = false, search, intake = {}) {
   const hardConstraints = h("div", {class: "stack"});
   const evidenceSources = h("div", {class: "stack"});
   const seatOptions = h("div", {class: "stack"});
@@ -283,21 +376,28 @@ export function newView(draft, routes, action, report, synthetic = false, search
       lineInput("Candidate names (one per line)", "candidates"))),
     h("div", {class: "section-head"}, h("h3", {}, "Hard constraints"), addConstraint),
     h("p", {class: "hint"}, "For auditable numeric constraints, include primary source lines in the form Candidate metric: value unit."), hardConstraints);
-  const discovery = search ? sourceDiscovery(search, (record) => {
+  function appendSource(record) {
     if (draft.sources.length >= limits.sourceCount) {
       report("Maximum source count reached. Remove a source before adding another.");
       return false;
     }
-    if (draft.sources.some((source) => source.identifier && source.identifier === record.identifier)) {
-      report("This publication is already in the dossier.");
+    if (draft.sources.some((source) => (source.identifier && source.identifier === record.identifier) ||
+        (source.document_sha256 && source.document_sha256 === record.document_sha256))) {
+      report("This source is already in the dossier.");
       return false;
     }
-    draft.sources.push({...blankSource(), ...record, access: "metadata"});
+    draft.sources.push({...blankSource(), ...record});
     updateSources();
-    report("Publication metadata added.", false);
     return true;
+  }
+  const discovery = search ? sourceDiscovery(search, (record) => {
+    const added = appendSource({...record, access: "metadata"});
+    if (added) report("Publication metadata added.", false);
+    return added;
   }) : null;
-  const evidence = panel(h("div", {class: "section-head"}, h("h2", {}, "Source dossier"), addSource), discovery, evidenceSources);
+  const evidence = panel(h("div", {class: "section-head"}, h("h2", {}, "Source dossier"), addSource), discovery,
+    intake.pdf ? pdfIntake(intake.pdf, appendSource) : null,
+    intake.web ? vettedIntake(intake, appendSource) : null, evidenceSources);
   const policy = panel(h("h2", {}, "Execution policy"), modeSelect, modeHint,
     h("fieldset", {}, h("legend", {}, "Model seats"), seatOptions),
     capHint,

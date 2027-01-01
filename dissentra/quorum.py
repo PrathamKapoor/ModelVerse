@@ -1,5 +1,6 @@
 """Quote integrity, origin audit, constraint evaluation and evidence gate."""
 from decimal import Decimal
+from bisect import bisect_right
 from difflib import SequenceMatcher
 import hashlib
 import re
@@ -13,8 +14,14 @@ def build_sources(inputs):
     sources = []
     for index, raw in enumerate(inputs, start=1):
         text = raw.get("text", "")
-        passages = [{"locator": f"L{line}", "excerpt": excerpt, "hash": hash_text(excerpt)}
-                    for line, excerpt in enumerate(text.splitlines(), 1) if excerpt.strip()]
+        starts = raw.get("pdf_page_starts") or []
+        passages = []
+        for line, excerpt in enumerate(text.splitlines(), 1):
+            if not excerpt.strip():
+                continue
+            page = bisect_right(starts, line)
+            locator = f"P{page}:L{line - starts[page - 1] + 1}" if page else f"L{line}"
+            passages.append({"locator": locator, "excerpt": excerpt, "hash": hash_text(excerpt)})
         sources.append({**raw, "id": f"S{index}", "version": 1, "hash": hash_text(text),
                         "passages": passages, "access": raw.get("access", "full")})
     return sources

@@ -7,6 +7,8 @@ from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
+from .schemas import VERIFIED_MODES
+
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
@@ -84,7 +86,7 @@ class Store:
                 "parent_id": parent["id"] if parent else None, "superseded_by": None,
                 "events": [], "invocations": [], "artifacts": {}, "artifact_digests": {},
                 "sources": sources, "decision": None, "review": None, "error": None,
-                "irys": {"status": "pending" if spec["mode"] == "verified" else "not_required"},
+                "irys": {"status": "pending" if spec["mode"] in VERIFIED_MODES else "not_required"},
                 "verdict": None, "request": spec, "deadline": timestamp() + spec["max_seconds"],
                 "checkpoints": {}, "cancel_requested": False,
                 "brief": {"objective": spec["objective"], "constraints": spec["constraints"],

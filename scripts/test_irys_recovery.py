@@ -1,4 +1,4 @@
-"""Crash an isolated Dissentra API process at its real MCP acknowledgement boundary."""
+"""Crash an isolated ModelVerse API process at its real MCP acknowledgement boundary."""
 
 import argparse
 import asyncio

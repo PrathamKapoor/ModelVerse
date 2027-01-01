@@ -1,4 +1,4 @@
-"""Run a small, externally labelled comparison on Dissentra's local API."""
+"""Run a small, externally labelled comparison on ModelVerse's local API."""
 import argparse
 from collections import Counter
 from copy import deepcopy
@@ -125,7 +125,7 @@ def validated_url(argument):
     parsed = urlsplit(argument)
     if (parsed.scheme not in {"http", "https"} or parsed.hostname not in {"127.0.0.1", "localhost", "::1"}
             or parsed.username or parsed.password or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
-        raise argparse.ArgumentTypeError("Use the loopback URL of the Dissentra app.")
+        raise argparse.ArgumentTypeError("Use the loopback URL of the ModelVerse app.")
     return argument.rstrip("/")
 
 
@@ -134,7 +134,8 @@ def normalize(value):
         return int(value)
     if isinstance(value, dict):
         return {key: normalize(nested) for key, nested in value.items()
-                if nested not in ("", None) and not (key == "access" and nested == "full")}
+                if nested not in ("", None) and not (key == "access" and nested == "full")
+                and not (key == "pdf_page_starts" and nested == [])}
     if isinstance(value, list):
         return [normalize(item) for item in value]
     return value

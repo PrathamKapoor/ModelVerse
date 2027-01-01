@@ -308,6 +308,9 @@ class Blackboard:
                 if key in source
             }
             metadata["sha256"] = sha256(raw).hexdigest()
+            for field in ("document_sha256", "pdf_page_starts", "extraction_note"):
+                if source.get(field):
+                    metadata[field] = source[field]
             first = ""
             if source.get("access", "full") == "full":
                 first = next((line for line in source["text"].splitlines() if line.strip()), "")[:500]

@@ -6,7 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, field_validator,
 
 
 Slot = str
-Mode = Literal["single", "vote", "council", "verified"]
+Mode = Literal["single", "vote", "council", "verified", "deep"]
+VERIFIED_MODES = {"verified", "deep"}
 
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -25,11 +26,17 @@ class Source(Input):
     publication_year: str = Field(default="", max_length=10)
     retrieval_query: str = Field(default="", max_length=180)
     retrieved_at: str = Field(default="", max_length=45)
+    document_sha256: str = Field(default="", pattern=r"^(?:[0-9a-f]{64})?$")
+    pdf_page_starts: list[int] = Field(default_factory=list, max_length=20)
+    extraction_note: str = Field(default="", max_length=1000)
 
     @model_validator(mode="after")
     def validate_access(self):
         if self.access == "full" and not self.text.strip():
             raise ValueError("A full-text source requires text.")
+        starts = self.pdf_page_starts
+        if starts and (starts[0] != 1 or starts != sorted(set(starts)) or starts[-1] > len(self.text.splitlines())):
+            raise ValueError("PDF page starts must match the extracted text.")
         return self
 
 
@@ -51,7 +58,7 @@ class RunInput(Input):
     candidates: list[str] = Field(default_factory=list, max_length=8)
     rubric: list[str] = Field(default_factory=list, max_length=10)
     mode: Mode = "verified"
-    seats: list[Slot] = Field(min_length=1, max_length=5)
+    seats: list[Slot] = Field(min_length=1, max_length=6)
     consent: bool = False
     max_calls: int = Field(default=13, ge=1, le=32)
     max_seconds: int = Field(default=240, ge=15, le=1200)
@@ -93,6 +100,7 @@ class ReviewInput(Input):
 class ResumeInput(Input):
     max_calls: int | None = Field(default=None, ge=1, le=32)
     extend_seconds: int = Field(default=0, ge=0, le=600)
+    retry_uncertain: bool = False
 
 
 class RevisionInput(Input):
@@ -110,4 +118,14 @@ class ConnectionInput(Input):
 
 class SearchInput(Input):
     query: str = Field(min_length=3, max_length=180)
+    consent: bool = False
+
+
+class PdfInput(Input):
+    filename: str = Field(min_length=5, max_length=160)
+    data_base64: str = Field(min_length=8, max_length=1398104)
+
+
+class WebInput(Input):
+    url: str = Field(min_length=1, max_length=500)
     consent: bool = False

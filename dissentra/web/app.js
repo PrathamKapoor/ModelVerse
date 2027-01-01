@@ -1,5 +1,6 @@
 import {connectionsView, empty, evaluationView, h, historyView, keyName, list, panel, runHref, runView, sourceAnchor} from "./views.js";
 import {newDraft, newView} from "./new.js";
+import {landingView} from "./landing.js";
 
 const main = document.getElementById("main");
 const banner = document.getElementById("banner");
@@ -45,7 +46,7 @@ async function api(path, options = {}) {
   try {
     response = await fetch(path, init);
   } catch {
-    throw new Error("Could not reach the local Dissentra service.");
+    throw new Error("Could not reach the ModelVerse service.");
   }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -56,7 +57,7 @@ async function api(path, options = {}) {
 
 function setNavigation(page, label) {
   breadcrumb.textContent = label;
-  document.title = `${label} · Dissentra`;
+  document.title = `${label} · ModelVerse`;
   for (const link of navigation.querySelectorAll("a[data-nav]")) {
     if (link.dataset.nav === page) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -72,6 +73,11 @@ navToggle.addEventListener("click", () => {
   const open = navigation.classList.toggle("open");
   navToggle.setAttribute("aria-expanded", String(open));
   if (open) navigation.querySelector("a")?.focus();
+});
+navigation.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !navigation.classList.contains("open")) return;
+  hideMobileNav();
+  navToggle.focus();
 });
 document.querySelector(".skip").addEventListener("click", (event) => {
   event.preventDefault();
@@ -191,6 +197,22 @@ async function loadRun(id, pane, token) {
   paintRun(unwrap(response), pane, token);
 }
 
+async function loadReplay(version, pane, target, token) {
+  const recorded = unwrap(await api("/v1/replay?version=" + version));
+  if (marker !== token) return;
+  main.replaceChildren(...runView({...recorded, replay: true, replayVersion: version}, pane, {}));
+  revealLinkedSource(pane, target);
+}
+
+function revealLinkedSource(pane, target) {
+  if (pane !== "evidence" || !target) return;
+  const source = document.getElementById(sourceAnchor(decodeURIComponent(target)));
+  if (source) {
+    source.open = true;
+    source.querySelector("summary")?.focus();
+  }
+}
+
 function defaultSeats(routes) {
   const preferred = ["nim_2", "nim_3", "nim_4"];
   const configured = (record) => !["unavailable", "disabled", "missing", "missing_key"].includes(String(record.status).toLowerCase());
@@ -216,7 +238,11 @@ async function loadCreation(kind, token) {
   const routes = status.status === "fulfilled" ? list(status.value.routes) : [];
   if (!draft.seats.length) draft.seats = defaultSeats(routes);
   main.replaceChildren(...newView(draft, routes, submitDraft, feedback, synthetic,
-    (query) => api("/v1/research/search", {data: {query, consent: true}})));
+    (query) => api("/v1/research/search", {data: {query, consent: true}}), {
+      pdf: (data) => api("/v1/sources/pdf", {data}),
+      web: (data) => api("/v1/sources/web", {data}),
+      webOptions: () => api("/v1/sources/web"),
+    }));
   if (status.status === "rejected") feedback(status.reason.message);
 }
 
@@ -249,7 +275,28 @@ async function dispatchRoute(focus = false) {
   if (focus) main.focus({preventScroll: true});
   const paths = location.hash.slice(1).split("/").filter(Boolean);
   try {
-    switch (paths[0] || "") {
+    switch (paths[0] || (location.hash ? "" : "welcome")) {
+      case "welcome": {
+        setNavigation("landing", "Start here");
+        const landing = landingView();
+        main.replaceChildren(...landing);
+        try {
+          const replay = unwrap(await api("/v1/replay"));
+          if (token === marker && !landing[0].contains(document.activeElement)) {
+            landing[0].querySelector(".evidence-sample")?.replaceWith(landingView(replay)[0].querySelector(".evidence-sample"));
+          }
+        } catch {
+          // The rest of the workspace remains available when replay capture is absent.
+        }
+        break;
+      }
+      case "replay": {
+        setNavigation("replay", "Recorded demo");
+        const version = paths[1] === "2" ? 2 : 1;
+        const first = version === 2 ? 2 : 1;
+        await loadReplay(version, paths[first] || "overview", paths[first + 1], token);
+        break;
+      }
       case "": {
         setNavigation("history", "Investigations");
         const response = await api("/v1/runs");
@@ -265,13 +312,7 @@ async function dispatchRoute(focus = false) {
         setNavigation("history", "Investigation");
         if (!paths[1]) throw new Error("Choose an investigation from the workspace.");
         await loadRun(decodeURIComponent(paths[1]), paths[2] || "overview", token);
-        if (marker === token && paths[2] === "evidence" && paths[3]) {
-          const source = document.getElementById(sourceAnchor(decodeURIComponent(paths[3])));
-          if (source) {
-            source.open = true;
-            source.querySelector("summary")?.focus();
-          }
-        }
+        if (marker === token) revealLinkedSource(paths[2], paths[3]);
         break;
       }
       case "connections": {
