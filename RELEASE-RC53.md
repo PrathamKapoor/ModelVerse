@@ -32,11 +32,16 @@ Evidence files: [`evidence/rc53-deployed-council.json`](evidence/rc53-deployed-c
   - Arbitrary `prompt` field → `HTTP 400`
   - Cross-origin `POST` (`Origin: https://evil.example.com`) → `HTTP 403`
 
-## 3. Truthful Readiness Matrix
+## 3. Truthful Readiness Matrix (P0 Hardened — `rc5.3.2`)
+- **Public metered Adaption dispatch:** **HARD-DISABLED** (`HTTP 403` on `include_metered` or `adaption_deepseek`).
+- **Duplicate routes:** **REJECTED** (`HTTP 400`).
+- **Public rate limiting:** Best-effort per-instance sliding window (`6/min` per IP, `30/min` per instance → `HTTP 429` + `Retry-After`). Explicitly reports `durable_quota_store: false` — no durable global spending limits claimed on serverless.
+- **No public `adaption_limits` advertised** on `GET /api/live-demo`.
+
 | Surface | Status | Notes |
 |---|---|---|
 | Public recorded replay (`https://modelverse.prathkap.in/`) | **LIVE** | Hero, Blender clips, 6-station Factory, Evidence Graph, Threshold Ruler, Replay, and dark Irys Archive preserved verbatim |
-| Protected public live advisory endpoint (`/api/live-demo`) | **LIVE (advisory only)** | Curated scenarios only, real Python `dissentra.quorum` + `runtime_providers`, zero secrets exposed, **no durable quota/approval/Irys custody** |
+| Protected public live advisory endpoint (`/api/live-demo`) | **LIVE (free routes only, advisory)** | Curated scenarios only, real Python `dissentra.quorum` + free `runtime_providers`, metered Adaption disabled, zero secrets exposed, **no durable quota/approval/Irys custody** |
 | Local full loopback workbench (`python -m modelverse`) | **QUALIFIED** | Full Compare / Review / Reopen + atomic SQLite outbox + live Blackboard 1.1.0 MCP custody |
 | Public multi-user full approval (`G7`) | **HOLD** | Requires durable public DB/queue/auth/custody |
-| Root `LICENSE` & hackathon portal submission | **OWNER ACTION** | Reserved for final 15 minutes |
+| Root `LICENSE` & hackathon portal submission | **OWNER ACTION** | Ready to submit |

@@ -52,7 +52,6 @@ const SCENARIO_OPTIONS = [
 
 export function LiveDemoPanel() {
   const [scenario, setScenario] = useState(SCENARIO_OPTIONS[0].id);
-  const [includeMetered, setIncludeMetered] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<LiveDemoResponse | null>(null);
@@ -64,7 +63,7 @@ export function LiveDemoPanel() {
       const resp = await fetch("/api/live-demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ scenario, include_metered: includeMetered }),
+        body: JSON.stringify({ scenario }),
       });
       const data = await resp.json();
       if (!resp.ok) {
@@ -163,14 +162,9 @@ export function LiveDemoPanel() {
           </div>
         </div>
 
-        <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: "0.84rem", color: "#55555b", cursor: "pointer" }}>
-          <input
-            type="checkbox"
-            checked={includeMetered}
-            onChange={(e) => setIncludeMetered(e.target.checked)}
-          />
-          Include authorized metered Adaption DeepSeek (capped via server-side runtime limit)
-        </label>
+        <p style={{ margin: 0, fontSize: "0.82rem", color: "#55555b" }}>
+          Free curated routes only (public metered Adaption dispatch is disabled). Best-effort per-instance rate limit — no durable quota store, approval, or Irys custody on this public endpoint.
+        </p>
 
         {error && (
           <div

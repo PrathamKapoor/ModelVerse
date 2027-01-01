@@ -1,23 +1,24 @@
-"""Vercel Python Function: Protected Curated Live Demo for ModelVerse RC5.3.
+"""Vercel Python Function: Free-Only Protected Curated Live Demo for ModelVerse RC5.3.
 
-Security & honesty guarantees:
+P0 hardening guarantees:
+- Public metered Adaption dispatch is HARD-DISABLED (HTTP 403 on include_metered or adaption_deepseek).
 - Curated server-side synthetic scenarios ONLY (no arbitrary prompts, docs, URLs, or model IDs).
-- Reuses the real ModelVerse Python engine (dissentra.runtime_providers + dissentra.quorum).
+- Rejects duplicate route IDs (HTTP 400) and non-allowlisted route IDs (HTTP 400/403).
+- Enforces best-effort per-instance sliding-window rate limits (HTTP 429 + Retry-After);
+  explicitly discloses durable_quota_store=False (no durable global spending limits claimed).
 - Never exposes credentials, raw provider errors, or dev keys.
-- Never depends on ephemeral SQLite for durable quotas, approvals, or Irys custody.
-- Always labels responses LIVE_ADVISORY_NO_CUSTODY / verified_approval=False.
-- Bounded per-route timeouts (<= 22s) so parallel council fits safely inside Vercel maxDuration.
+- Never simulates approvals or Irys custody (always LIVE_ADVISORY_NO_CUSTODY / verified_approval=False).
 """
 from __future__ import annotations
 
 import asyncio
+from collections import defaultdict, deque
 from datetime import datetime, timezone
-from decimal import Decimal
 from http.server import BaseHTTPRequestHandler
 import json
-import os
 from pathlib import Path
 import sys
+import time
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -44,6 +45,33 @@ class ExtractionCheck(BaseModel):
     value: str | int | float
     unit: str
     quoted_excerpt: str = Field(min_length=5)
+
+
+# Best-effort per-instance sliding-window rate limiter (NOT durable across serverless instances).
+_WINDOW_S = 60.0
+_MAX_PER_IP = 6
+_MAX_PER_INSTANCE = 30
+_IP_HITS: dict[str, deque[float]] = defaultdict(deque)
+_GLOBAL_HITS: deque[float] = deque()
+
+
+def _check_rate_limit(client_ip: str) -> tuple[bool, int]:
+    now = time.monotonic()
+    cutoff = now - _WINDOW_S
+    while _GLOBAL_HITS and _GLOBAL_HITS[0] < cutoff:
+        _GLOBAL_HITS.popleft()
+    if len(_GLOBAL_HITS) >= _MAX_PER_INSTANCE:
+        retry = max(1, int(_WINDOW_S - (now - _GLOBAL_HITS[0])))
+        return False, retry
+    bucket = _IP_HITS[client_ip]
+    while bucket and bucket[0] < cutoff:
+        bucket.popleft()
+    if len(bucket) >= _MAX_PER_IP:
+        retry = max(1, int(_WINDOW_S - (now - bucket[0])))
+        return False, retry
+    bucket.append(now)
+    _GLOBAL_HITS.append(now)
+    return True, 0
 
 
 SCENARIOS = {
@@ -140,15 +168,15 @@ DEFAULT_COUNCIL_ROUTES = [
     "nvidia_1",
 ]
 DEFAULT_EXTRACTION_ROUTES = ["cloudflare_gemma", "nvidia_2"]
-ALLOWED_ROUTES = frozenset({
+PUBLIC_FREE_ROUTES = frozenset({
     "nvidia_1",
     "nvidia_2",
     "gemini_free",
-    "adaption_deepseek",
     "openrouter_glm_free",
     "cloudflare_gemma",
     "groq_reserve",
 })
+METERED_DISABLED_ROUTES = frozenset({"adaption_deepseek"})
 
 
 def _deterministic_check(scenario: dict) -> dict:
@@ -193,14 +221,14 @@ def _deterministic_check(scenario: dict) -> dict:
         return {
             "engine": "dissentra.quorum",
             "verdict": "error",
-            "note": f"Deterministic check error: {type(exc).__name__}: {exc}",
+            "note": f"Deterministic check error: {type(exc).__name__}",
         }
 
 
-async def _invoke_one(reg: FreeRuntimeRegistry, route_id: str, scenario: dict, allow_metered: bool) -> dict:
+async def _invoke_one(reg: FreeRuntimeRegistry, route_id: str, scenario: dict) -> dict:
     route = reg.routes.get(route_id)
-    if route is None:
-        return {"route_id": route_id, "status": "failed", "error_code": "route_unknown"}
+    if route is None or route.is_metered:
+        return {"route_id": route_id, "status": "failed", "error_code": "public_route_disabled"}
     schema = ExtractionCheck if scenario["task"] == "extraction" else ConstraintVerdict
     payload = {
         "objective": scenario["objective"],
@@ -216,16 +244,15 @@ async def _invoke_one(reg: FreeRuntimeRegistry, route_id: str, scenario: dict, a
         "pricing_tier": route.pricing_tier,
         "replaces": route.replaces,
     }
-    if route.is_metered and not allow_metered:
-        return {**base, "status": "skipped", "error_code": "metered_not_opted_in", "error_message": "Opt in to include metered Adaption."}
     try:
+        # HARD ZERO-COST ONLY on public endpoint: allow_metered is ALWAYS False!
         res = await reg.invoke(
             route.id,
             scenario["instruction"],
             payload,
             max_tokens=1536,
             timeout=22.0,
-            allow_metered=(allow_metered and route.is_metered),
+            allow_metered=False,
             run_id="public-live-demo",
             attempt_key=f"demo:{scenario['id']}:{route.id}",
             require_json=True,
@@ -239,8 +266,8 @@ async def _invoke_one(reg: FreeRuntimeRegistry, route_id: str, scenario: dict, a
             "latency_ms": res["latency_ms"],
             "usage": res["usage"],
             "usage_status": res["usage_status"],
-            "cost_credits": res["cost_credits"],
-            "provider_reported_usd": res["provider_reported_usd"],
+            "cost_credits": "0",
+            "provider_reported_usd": None,
             "schema_ok": res["schema_ok"],
             "parsed": res["parsed"],
         }
@@ -253,39 +280,45 @@ async def _invoke_one(reg: FreeRuntimeRegistry, route_id: str, scenario: dict, a
         }
 
 
-async def _run_demo(scenario_id: str, include_metered: bool, req_routes: list[str] | None) -> tuple[int, dict]:
+async def _run_demo(scenario_id: str, req_routes: list[str] | None) -> tuple[int, dict]:
     scenario = SCENARIOS.get(scenario_id)
     if scenario is None:
         return 400, {"error": "Unknown curated scenario.", "allowed_scenarios": list(SCENARIOS.keys())}
 
-    reg = FreeRuntimeRegistry(ROOT, quota_store=None)
     if req_routes is not None:
-        chosen = [r for r in req_routes if r in ALLOWED_ROUTES][:7]
-        if not chosen:
-            return 400, {"error": "No allowlisted runtime routes requested."}
+        if not req_routes:
+            return 400, {"error": "routes must be a non-empty list."}
+        if len(req_routes) != len(set(req_routes)):
+            return 400, {"error": "Duplicate routes are not allowed."}
+        if any(r in METERED_DISABLED_ROUTES for r in req_routes):
+            return 403, {"error": "Metered Adaption dispatch is disabled on the public endpoint."}
+        bad = [r for r in req_routes if r not in PUBLIC_FREE_ROUTES]
+        if bad:
+            return 400, {"error": f"Unknown or disallowed public routes: {bad}"}
+        chosen = list(req_routes)
     elif scenario["task"] == "extraction":
         chosen = list(DEFAULT_EXTRACTION_ROUTES)
     else:
         chosen = list(DEFAULT_COUNCIL_ROUTES)
-        if include_metered:
-            chosen.append("adaption_deepseek")
 
+    reg = FreeRuntimeRegistry(ROOT, quota_store=None)
     det = _deterministic_check(scenario)
-    responses = await asyncio.gather(*[_invoke_one(reg, rid, scenario, include_metered) for rid in chosen])
+    responses = await asyncio.gather(*[_invoke_one(reg, rid, scenario) for rid in chosen])
 
     succeeded = [r for r in responses if r["status"] == "succeeded"]
     families = sorted({r["canonical_family"] for r in succeeded})
-    # Count unique families, never duplicate GLM (nvidia_1 + openrouter_glm_free) as 2 votes!
     min_families = 1 if scenario["task"] == "extraction" else 3
     quorum_met = len(families) >= min_families
 
     return 200, {
-        "schema_version": "rc5.3.1",
+        "schema_version": "rc5.3.2",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "label": "LIVE_ADVISORY_NO_CUSTODY",
         "verified_approval": False,
         "irys_custody": "unavailable_public_serverless",
-        "quota_store": "ephemeral_not_durable_on_serverless",
+        "public_metered_dispatch": "disabled",
+        "durable_quota_store": False,
+        "rate_limit_scope": "best_effort_per_instance",
         "scenario": {
             "id": scenario["id"],
             "title": scenario["title"],
@@ -306,8 +339,8 @@ async def _run_demo(scenario_id: str, include_metered: bool, req_routes: list[st
         },
         "routes": responses,
         "honest_notice": (
-            "Live serverless demo uses curated synthetic scenarios with NO durable SQLite quota, approval, "
-            "or Irys custody. Use the local loopback workbench for full Blackboard MCP custody."
+            "Free curated routes only (public metered Adaption disabled). No durable quota store, "
+            "approval, or Irys custody exists on this public serverless endpoint."
         ),
     }
 
@@ -325,34 +358,52 @@ def _origin_allowed(origin: str | None) -> bool:
 
 
 class handler(BaseHTTPRequestHandler):
-    def _send_json(self, code: int, payload: dict) -> None:
+    def _send_json(self, code: int, payload: dict, extra_headers: dict[str, str] | None = None) -> None:
         raw = json.dumps(payload).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if extra_headers:
+            for k, v in extra_headers.items():
+                self.send_header(k, v)
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)
 
     def do_GET(self) -> None:
         reg = FreeRuntimeRegistry(ROOT, quota_store=None)
+        public_routes = []
+        for r in reg.status_matrix():
+            is_public_free = r["id"] in PUBLIC_FREE_ROUTES
+            public_routes.append({
+                "id": r["id"],
+                "provider": r["provider"],
+                "model": r["model"],
+                "family": r["family"],
+                "role": r["role"],
+                "replaces": r["replaces"],
+                "pricing_tier": r["pricing_tier"],
+                "status": r["status"] if is_public_free else "disabled_on_public_endpoint",
+                "public_dispatch_enabled": is_public_free,
+            })
         self._send_json(200, {
-            "schema_version": "rc5.3.1",
+            "schema_version": "rc5.3.2",
             "label": "LIVE_ADVISORY_NO_CUSTODY",
             "verified_approval": False,
             "irys_custody": "unavailable_public_serverless",
-            "quota_store": "ephemeral_not_durable_on_serverless",
+            "public_metered_dispatch": "disabled",
+            "adaption_metered_authorized": False,
+            "durable_quota_store": False,
+            "rate_limit_scope": "best_effort_per_instance",
             "free_routes_zero_cost_enforced": True,
             "gemini_paid_grounding_allowed": False,
             "openrouter_paid_fallback_allowed": False,
-            "adaption_metered_authorized": True,
-            "adaption_limits": reg.adaption_limits(),
             "scenarios": [
                 {"id": s["id"], "title": s["title"], "description": s["description"], "task": s["task"]}
                 for s in SCENARIOS.values()
             ],
-            "routes": reg.status_matrix(),
+            "routes": public_routes,
         })
 
     def do_POST(self) -> None:
@@ -360,6 +411,17 @@ class handler(BaseHTTPRequestHandler):
         if not _origin_allowed(origin):
             self._send_json(403, {"error": "Cross-origin POST rejected."})
             return
+
+        client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0] or "unknown").split(",")[0].strip()
+        allowed, retry_s = _check_rate_limit(client_ip)
+        if not allowed:
+            self._send_json(
+                429,
+                {"error": "Public live demo rate limit reached (best-effort per-instance limit).", "retry_after": retry_s},
+                {"Retry-After": str(retry_s)},
+            )
+            return
+
         try:
             length = int(self.headers.get("Content-Length") or "0")
             if length > 4096:
@@ -372,19 +434,22 @@ class handler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": "Invalid JSON request body."})
             return
 
-        # Strict allowlist: reject arbitrary documents, URLs, prompts, or unknown fields
-        forbidden = set(body.keys()) - {"scenario", "include_metered", "routes"}
+        if body.get("include_metered"):
+            self._send_json(403, {"error": "Metered Adaption dispatch is disabled on the public endpoint."})
+            return
+
+        forbidden = set(body.keys()) - {"scenario", "routes", "include_metered"}
         if forbidden:
             self._send_json(400, {"error": f"Unsupported fields: {sorted(forbidden)}"})
             return
+
         scenario_id = str(body.get("scenario") or "procurement-usd-eur")
-        include_metered = bool(body.get("include_metered", False))
         req_routes = body.get("routes")
         if req_routes is not None and not (isinstance(req_routes, list) and all(isinstance(x, str) for x in req_routes)):
-            self._send_json(400, {"error": "routes must be a list of allowlisted route IDs."})
+            self._send_json(400, {"error": "routes must be a list of allowlisted free route IDs."})
             return
 
-        code, result = asyncio.run(_run_demo(scenario_id, include_metered, req_routes))
+        code, result = asyncio.run(_run_demo(scenario_id, req_routes))
         self._send_json(code, result)
 
     def log_message(self, format: str, *args) -> None:  # noqa: A002
