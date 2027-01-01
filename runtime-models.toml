@@ -4,11 +4,12 @@
 # Development keys (ADAPTION_1/2_API_KEY, ADAPTION_API_KEY, dev NIM_*) are NEVER loaded here.
 #
 # Cost & fallback guarantees:
-# - Free routes (nvidia_1, nvidia_2, gemini_free, openrouter_glm_free, cloudflare_gemma, groq_reserve)
+# - Free routes (nvidia_1, nvidia_2, gemini_free, openrouter_particle_free, cloudflare_gemma, groq_reserve)
 #   enforce hard zero-cost policy and NEVER fall back to paid billing or paid grounding.
-# - openrouter_glm_free is a replacement route for nvidia_1 (same 'glm' family), NOT an extra vote.
-# - adaption_deepseek is explicitly authorized as a metered runtime provider with separate
-#   runtime spending limits (MODELVERSE_RUNTIME_ADAPTION_*) and zero automatic retries on
+# - openrouter_particle_free (particle-ai/particle-1:free) is assigned to the 'deepseek' family
+#   (underlying model lineage) as an independent public council member — NOT a Nemotron replacement.
+# - adaption_deepseek is explicitly authorized as a metered runtime provider (local only; disabled publicly)
+#   with separate runtime spending limits (MODELVERSE_RUNTIME_ADAPTION_*) and zero automatic retries on
 #   uncertain dispatches.
 
 profile = "runtime_mixed_free_plus_authorized_adaption"
@@ -21,27 +22,27 @@ max_seats = 6
 circuit_breaker_failures = 3
 circuit_breaker_cooldown_s = 60
 
-# --- Primary Council Families (Priority: glm, nemotron, gemini, deepseek) ---
+# --- Primary Council Families ---
 
 [routes.nvidia_1]
 enabled = true
 provider = "nvidia"
-model = "z-ai/glm-5.3-flash"
-family = "glm"
+model = "thinkingmachines/inkling-2-small"
+family = "inkling"
 role = "council_primary"
 priority = 10
 credential_env = "MODELVERSE_RUNTIME_NVIDIA_1_API_KEY"
 base_url = "https://integrate.api.nvidia.com/v1/chat/completions"
 pricing_tier = "free_unconfirmed"
 supports_json_mode = true
-supports_vision = true
-supports_chat_template_kwargs = true
+supports_vision = false
+supports_chat_template_kwargs = false
 max_context_tokens = 128000
 rpm_limit = 20
 daily_request_limit = 250
 max_retries = 1
 timeout_s = 45
-catalog_note = "Verified on build.nvidia.com (320B total / 18B active MoE). Confirm free trial entitlement with live auth."
+catalog_note = "RC5.3.3 final selection: replaced timed-out z-ai/glm-5.3-flash with thinkingmachines/inkling-2-small (family: inkling)."
 
 [routes.nvidia_2]
 enabled = true
@@ -107,16 +108,15 @@ rate_per_mtok_input = "0.30"
 rate_per_mtok_output = "1.20"
 catalog_note = "Authorized metered runtime provider using dedicated MODELVERSE_RUNTIME_ADAPTION_API_KEY and separate spend caps (MODELVERSE_RUNTIME_ADAPTION_*). Never auto-retries uncertain dispatches."
 
-# --- Replacement Route for NVIDIA 1 (GLM) — NOT an additional independent vote ---
+# --- Independent OpenRouter Council Member (DeepSeek lineage — NOT a Nemotron replacement) ---
 
-[routes.openrouter_glm_free]
+[routes.openrouter_particle_free]
 enabled = true
 provider = "openrouter"
-model = "z-ai/glm-5.3:free"
-family = "glm"
-role = "council_replacement"
-replaces = "nvidia_1"
-priority = 20
+model = "particle-ai/particle-1:free"
+family = "deepseek"
+role = "council_primary"
+priority = 14
 credential_env = "MODELVERSE_RUNTIME_OPENROUTER_API_KEY"
 base_url = "https://openrouter.ai/api/v1/chat/completions"
 pricing_tier = "free_confirmed"
@@ -129,7 +129,7 @@ rpm_limit = 10
 daily_request_limit = 50
 max_retries = 1
 timeout_s = 45
-catalog_note = "Updated from retired dated alias z-ai/glm-5.3-20260816:free to live $0/$0 z-ai/glm-5.3:free verified via OpenRouter /api/v1/models (2027-01-01). allow_fallbacks=false. Replaces nvidia_1 only — never adds a second GLM vote."
+catalog_note = "Verified live $0/$0 on OpenRouter /api/v1/models (2027-01-01). Independent public council member (family: deepseek via underlying lineage), allow_fallbacks=false, :free enforced. Never a Nemotron replacement."
 
 # --- Bounded Evidence Extraction & Verification Route ---
 

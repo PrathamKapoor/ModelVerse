@@ -161,18 +161,18 @@ SCENARIOS = {
 }
 
 DEFAULT_COUNCIL_ROUTES = [
-    "nvidia_2",
-    "gemini_free",
-    "openrouter_glm_free",
-    "groq_reserve",
     "nvidia_1",
+    "nvidia_2",
+    "openrouter_particle_free",
+    "gemini_free",
+    "groq_reserve",
 ]
 DEFAULT_EXTRACTION_ROUTES = ["cloudflare_gemma", "nvidia_2"]
 PUBLIC_FREE_ROUTES = frozenset({
     "nvidia_1",
     "nvidia_2",
     "gemini_free",
-    "openrouter_glm_free",
+    "openrouter_particle_free",
     "cloudflare_gemma",
     "groq_reserve",
 })
@@ -250,8 +250,8 @@ async def _invoke_one(reg: FreeRuntimeRegistry, route_id: str, scenario: dict) -
             route.id,
             scenario["instruction"],
             payload,
-            max_tokens=1536,
-            timeout=22.0,
+            max_tokens=2048 if route.id == "nvidia_1" else 1536,
+            timeout=25.0,
             allow_metered=False,
             run_id="public-live-demo",
             attempt_key=f"demo:{scenario['id']}:{route.id}",

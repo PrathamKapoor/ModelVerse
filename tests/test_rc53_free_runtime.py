@@ -55,17 +55,19 @@ def test_plane_isolation_ignores_all_dev_keys_and_enforces_free_locks(tmp_path):
         "nvidia_2",
         "gemini_free",
         "adaption_deepseek",
-        "openrouter_glm_free",
+        "openrouter_particle_free",
         "cloudflare_gemma",
         "groq_reserve",
     }
     assert set(matrix.keys()) == expected_ids
     for rid in expected_ids:
         assert matrix[rid]["status"] == "missing", rid
-    assert matrix["nvidia_1"]["model"] == "z-ai/glm-5.3-flash"
+    assert matrix["nvidia_1"]["model"] == "thinkingmachines/inkling-2-small"
+    assert matrix["nvidia_1"]["family"] == "inkling"
     assert matrix["nvidia_2"]["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
-    assert matrix["openrouter_glm_free"]["model"] == "z-ai/glm-5.3:free"
-    assert matrix["openrouter_glm_free"]["replaces"] == "nvidia_1"
+    assert matrix["openrouter_particle_free"]["model"] == "particle-ai/particle-1:free"
+    assert matrix["openrouter_particle_free"]["family"] == "deepseek"
+    assert matrix["openrouter_particle_free"]["replaces"] is None
     assert matrix["adaption_deepseek"]["model"] == "deepseek-v4.1-flash-1017"
     assert matrix["cloudflare_gemma"]["model"] == "@cf/google/gemma-4-26b-a4b-it"
     assert matrix["groq_reserve"]["model"] == "openai/gpt-oss-120b"
@@ -138,7 +140,7 @@ def test_provider_payload_contracts_and_no_paid_grounding_or_fallback(tmp_path):
 
     r_gem = asyncio.run(reg.invoke("gemini_free", "JSON", {"x": 1}, 64, 5, schema=_DecisionCheck))
     r_nim = asyncio.run(reg.invoke("nvidia_1", "JSON", {"x": 1}, 64, 5, schema=_DecisionCheck))
-    r_or = asyncio.run(reg.invoke("openrouter_glm_free", "JSON", {"x": 1}, 64, 5, schema=_DecisionCheck))
+    r_or = asyncio.run(reg.invoke("openrouter_particle_free", "JSON", {"x": 1}, 64, 5, schema=_DecisionCheck))
     r_cf = asyncio.run(reg.invoke("cloudflare_gemma", "JSON", {"x": 1}, 64, 5, schema=_DecisionCheck))
     r_groq = asyncio.run(reg.invoke("groq_reserve", "JSON", {"x": 1}, 64, 5, schema=_DecisionCheck))
     r_adp = asyncio.run(
@@ -162,13 +164,13 @@ def test_provider_payload_contracts_and_no_paid_grounding_or_fallback(tmp_path):
     assert r_gem["usage_status"] == "unknown" and r_gem["usage"]["input_tokens"] is None
 
     nim_body = seen["https://integrate.api.nvidia.com/v1/chat/completions"]
-    assert nim_body["chat_template_kwargs"] == {"enable_thinking": False}
-    assert r_nim["canonical_family"] == "glm"
+    assert "chat_template_kwargs" not in nim_body
+    assert r_nim["canonical_family"] == "inkling"
 
     or_body = seen["https://openrouter.ai/api/v1/chat/completions"]
     assert or_body["model"].endswith(":free")
     assert or_body["provider"] == {"allow_fallbacks": False}
-    assert r_or["canonical_family"] == "glm"
+    assert r_or["canonical_family"] == "deepseek"
 
     assert "https://api.cloudflare.com/client/v4/accounts/cf-acct-001/ai/run/@cf/google/gemma-4-26b-a4b-it" in seen
     assert r_cf["canonical_family"] == "gemma" and r_cf["schema_ok"] is True
@@ -291,14 +293,14 @@ def test_family_priority_openrouter_replaces_nvidia_glm_and_groq_reserve(tmp_pat
         },
         lambda req: httpx.Response(200, json={}),
     )
-    # Primary order selects nvidia_1 (glm), nvidia_2 (nemotron), gemini_free, adaption_deepseek, groq_reserve.
-    # OpenRouter GLM MUST NOT add a second GLM vote!
+    # Primary order selects nvidia_1 (inkling), nvidia_2 (nemotron), gemini_free, adaption_deepseek, groq_reserve.
+    # openrouter_particle_free shares 'deepseek' family with adaption_deepseek, so only ONE deepseek seat counts!
     chosen = reg.select_diverse_routes(min_families=4)
     assert [r.id for r in chosen] == ["nvidia_1", "nvidia_2", "gemini_free", "adaption_deepseek", "groq_reserve"]
-    assert [r.family for r in chosen] == ["glm", "nemotron", "gemini", "deepseek", "gpt-oss"]
+    assert [r.family for r in chosen] == ["inkling", "nemotron", "gemini", "deepseek", "gpt-oss"]
 
-    # When nvidia_1 is absent, openrouter_glm_free cleanly replaces it as the single GLM vote
-    reg_no_n1, _ = _make_reg(
+    # Without metered adaption_deepseek, openrouter_particle_free IS an independent deepseek council member!
+    reg_free_only, _ = _make_reg(
         tmp_path,
         {
             "MODELVERSE_RUNTIME_OPENROUTER_API_KEY": "or-secret-key",
@@ -307,9 +309,9 @@ def test_family_priority_openrouter_replaces_nvidia_glm_and_groq_reserve(tmp_pat
         },
         lambda req: httpx.Response(200, json={}),
     )
-    replaced = reg_no_n1.select_diverse_routes(min_families=3)
-    assert [r.id for r in replaced] == ["nvidia_2", "gemini_free", "openrouter_glm_free"]
-    assert len({r.family for r in replaced}) == 3
+    free_council = reg_free_only.select_diverse_routes(min_families=3, allow_metered=False)
+    assert [r.id for r in free_council] == ["nvidia_2", "gemini_free", "openrouter_particle_free"]
+    assert [r.family for r in free_council] == ["nemotron", "gemini", "deepseek"]
 
     # Cloudflare Gemma is selected for bounded extraction & verification
     assert reg.select_extraction_route().id == "cloudflare_gemma"
@@ -318,7 +320,7 @@ def test_family_priority_openrouter_replaces_nvidia_glm_and_groq_reserve(tmp_pat
     reg_two, _ = _make_reg(
         tmp_path,
         {
-            "MODELVERSE_RUNTIME_NVIDIA_1_API_KEY": "nvapi-1-secret",
+            "MODELVERSE_RUNTIME_ADAPTION_API_KEY": "adp-secret-key",
             "MODELVERSE_RUNTIME_OPENROUTER_API_KEY": "or-secret-key",
             "MODELVERSE_RUNTIME_NVIDIA_2_API_KEY": "nvapi-2-secret",
         },
@@ -357,8 +359,8 @@ def test_circuit_breaker_and_error_redaction(tmp_path):
 
 
 def test_shared_key_cooldown_and_runtime_api_endpoints(tmp_path):
-    assert canonical_runtime_family("z-ai/glm-5.3-flash") == "glm"
-    assert canonical_runtime_family("z-ai/glm-5.3:free") == "glm"
+    assert canonical_runtime_family("thinkingmachines/inkling-2-small") == "inkling"
+    assert canonical_runtime_family("particle-ai/particle-1:free") == "deepseek"
     assert canonical_runtime_family("nvidia/nemotron-3.5-super-vl-120b-a12b") == "nemotron"
     assert canonical_runtime_family("@cf/google/gemma-4-26b-a4b-it") == "gemma"
 

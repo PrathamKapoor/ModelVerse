@@ -76,8 +76,10 @@ def canonical_runtime_family(model_id: str | None, declared_family: str | None =
         return "qwen"
     if "llama" in raw:
         return "llama"
-    if "deepseek" in raw:
+    if "deepseek" in raw or "particle" in raw:
         return "deepseek"
+    if "inkling" in raw:
+        return "inkling"
     if "glm" in raw:
         return "glm"
     if declared_family:

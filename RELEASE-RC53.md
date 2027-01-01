@@ -44,4 +44,10 @@ Evidence files: [`evidence/rc53-deployed-council.json`](evidence/rc53-deployed-c
 | Protected public live advisory endpoint (`/api/live-demo`) | **LIVE (free routes only, advisory)** | Curated scenarios only, real Python `dissentra.quorum` + free `runtime_providers`, metered Adaption disabled, zero secrets exposed, **no durable quota/approval/Irys custody** |
 | Local full loopback workbench (`python -m modelverse`) | **QUALIFIED** | Full Compare / Review / Reopen + atomic SQLite outbox + live Blackboard 1.1.0 MCP custody |
 | Public multi-user full approval (`G7`) | **HOLD** | Requires durable public DB/queue/auth/custody |
-| Root `LICENSE` & hackathon portal submission | **OWNER ACTION** | Ready to submit |
+## 4. Final RC5.3.3 Model Selection
+- **`nvidia_1`:** `thinkingmachines/inkling-2-small` (`family: inkling`, primary independent council member, `max_tokens=2048`)
+- **`nvidia_2`:** `nvidia/nemotron-3.5-super-vl-120b-a12b` (`family: nemotron`, primary independent council member)
+- **`openrouter_particle_free`:** `particle-ai/particle-1:free` (`family: deepseek` via underlying lineage, independent public council member — **NOT** a Nemotron replacement, `$0/$0` verified, `allow_fallbacks: false`)
+- **`gemini_free`**, **`groq_reserve`**, **`cloudflare_gemma`**: unchanged
+- **`adaption_deepseek`**: disabled on public endpoint (`HTTP 403`)
+- **CSP:** `connect-src 'self'` preserved on hosted `docs/index.html`
