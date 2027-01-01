@@ -1,0 +1,90 @@
+{
+  "suite": "modelverse-rc5-challenge-6",
+  "sha256": "f7b7359df54a158595b57e8c7668ce0e5c3ba642b493274fb333bf7fb2d051f4",
+  "human_annotated_count": 0,
+  "annotation_disclosure": "Deterministic independent rules authored directly from domain specifications (not engine-generated). External human annotation pending.",
+  "live_ai_arms": "NOT_RUN_HERE (use --live-consent with local server on :8765 to compare single/vote/council against same 6 cases without faking AI baselines).",
+  "metrics": {
+    "total": 6,
+    "exact": 6,
+    "hard_constraint_violations": 0,
+    "false_approvals": 0,
+    "false_rejections": 0,
+    "correct_abstention": 4,
+    "adaptive_calls_avoided_estimate": 39
+  },
+  "cases": [
+    {
+      "id": "CH01-PROC-UNIQUE",
+      "domain": "procurement",
+      "expected_selected": "VendorA",
+      "observed_selected": "VendorA",
+      "expected_verdict": "supported",
+      "observed_verdict": "supported",
+      "passed": true,
+      "elapsed_ms": 3.806,
+      "llm_calls": 0,
+      "adaptive_calls_avoided_estimate": 13
+    },
+    {
+      "id": "CH02-PROC-TAX-INCOMPAT",
+      "domain": "procurement",
+      "expected_selected": null,
+      "observed_selected": null,
+      "expected_verdict": "blocked",
+      "observed_verdict": "blocked",
+      "passed": true,
+      "elapsed_ms": 0.283,
+      "llm_calls": 0,
+      "adaptive_calls_avoided_estimate": 0
+    },
+    {
+      "id": "CH03-SPEC-SI-TRAP",
+      "domain": "technical_specs",
+      "expected_selected": "UnitY",
+      "observed_selected": "UnitY",
+      "expected_verdict": "supported",
+      "observed_verdict": "supported",
+      "passed": true,
+      "elapsed_ms": 1.223,
+      "llm_calls": 0,
+      "adaptive_calls_avoided_estimate": 13
+    },
+    {
+      "id": "CH04-SPEC-INJECTION",
+      "domain": "technical_specs",
+      "expected_selected": null,
+      "observed_selected": null,
+      "expected_verdict": "blocked",
+      "observed_verdict": "blocked",
+      "passed": true,
+      "elapsed_ms": 0.606,
+      "llm_calls": 0,
+      "adaptive_calls_avoided_estimate": 13
+    },
+    {
+      "id": "CH05-RES-DOI-DEDUP",
+      "domain": "research_evidence",
+      "expected_selected": null,
+      "observed_selected": null,
+      "expected_verdict": "blocked",
+      "observed_verdict": "blocked",
+      "passed": true,
+      "elapsed_ms": 0.316,
+      "llm_calls": 0,
+      "adaptive_calls_avoided_estimate": 0
+    },
+    {
+      "id": "CH06-DOC-EDIT-CONFLICT",
+      "domain": "procurement",
+      "expected_selected": null,
+      "observed_selected": null,
+      "expected_verdict": "blocked",
+      "observed_verdict": "blocked",
+      "passed": true,
+      "elapsed_ms": 0.109,
+      "llm_calls": 0,
+      "adaptive_calls_avoided_estimate": 0
+    }
+  ]
+}

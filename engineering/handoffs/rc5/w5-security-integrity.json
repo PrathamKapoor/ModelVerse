@@ -1,0 +1,22 @@
+{
+  "task_id": "RC5-W5-SECURITY-INTEGRITY",
+  "packet": "w5-security-integrity",
+  "slot": "nim_3",
+  "account_ref": "NIM_3_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T13:31:18.342405+00:00",
+  "completed_at": "2027-01-01T13:31:20.207448+00:00",
+  "latency_seconds": 1.86,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 276,
+  "output_tokens": 155,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "dc39c8351fd693c061335ffb81ff2241bf0184420a6542290cb445a3753e184a",
+  "output_sha256": "0a5e6f49a72517752d94185a1bf977b8f9946c729ec8fd193c5b0be93495f9d0",
+  "image_count": 0,
+  "output": "{\n  \"manifest_negative_controls\": [\n    \"Tampered manifest version string\",\n    \"Mismatched base_sha between manifest and artifact\",\n    \"Missing integrity hash field\",\n    \"Replayed stale manifest timestamp\",\n    \"Unsigned manifest with missing signature block\"\n  ],\n  \"prompt_injection_cases\": [\n    \"Embedded instruction override in PDF metadata\",\n    \"Hidden text command injection in source file\",\n    \"Malicious image caption triggering agent action\",\n    \"Comment-based prompt injection in source code\"\n  ],\n  \"custody_checks\": [\n    \"Missing custody record triggers fail-closed denial\",\n    \"Chain-of-custody hash mismatch on record retrieval\",\n    \"Unauthorized actor attempting record modification\"\n  ]\n}"
+}

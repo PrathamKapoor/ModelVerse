@@ -1,0 +1,18 @@
+{
+  "task_id": "RC5-W6-RELEASE-QUALIFICATION",
+  "assigned_worker": "nim_4",
+  "base_sha": "71f807d",
+  "requirement_ids": ["E01", "E08", "E09"],
+  "goal": "List concise release-qualification checks verifying model-family independence tracking, versioned integrity manifest compatibility, and clean rollback to RC4.",
+  "constraints": ["No shell execution. Return valid JSON only matching output_schema."],
+  "allowed_files": ["RELEASE-RC5.md", "tests/test_rc5_hardening.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "independence_checks": "array of 4 short strings",
+    "manifest_checks": "array of 3 short strings",
+    "rollback_steps": "array of 3 short strings"
+  },
+  "inference_budget": 1800,
+  "time_budget": 90,
+  "disable_thinking": true
+}

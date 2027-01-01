@@ -1,0 +1,22 @@
+{
+  "task_id": "RC5-W1-INTEGRITY-ADAPTIVE",
+  "packet": "w1-integrity-adaptive",
+  "slot": "adaption_1",
+  "account_ref": "ADAPTION_1_API_KEY",
+  "requested_model": "glm-5.2",
+  "effective_model": "glm-5.2",
+  "started_at": "2027-01-01T13:31:18.297810+00:00",
+  "completed_at": "2027-01-01T13:31:48.783445+00:00",
+  "latency_seconds": 30.48,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 276,
+  "output_tokens": 482,
+  "provider_reported_usd": "0.0025072",
+  "estimated_tariff_usd": "0.0025072",
+  "context_sha256": "7a832eeaa55a6cd2ffc06f0d7bffeb0c75d41461a091edc54ece6deca4bb333f",
+  "output_sha256": "ec975d9bdbe3a5bbbd036f4e4d4681dae748964103eb6e69484e5b07de3bbbb8",
+  "image_count": 0,
+  "output": "```json\n{\n  \"decision_classes\": [\n    {\n      \"id\": \"unverified_baseline\",\n      \"approval_allowed\": false,\n      \"required_checks\": [\"structural_validation\", \"base_sha_match\"]\n    },\n    {\n      \"id\": \"deterministically_verified\",\n      \"approval_allowed\": true,\n      \"required_checks\": [\"deterministic_repro\", \"output_diff_exact_match\"]\n    },\n    {\n      \"id\": \"model_assisted_verified\",\n      \"approval_allowed\": true,\n      \"required_checks\": [\"model_judgment\", \"confidence_threshold\", \"semantic_equiv_check\"]\n    },\n    {\n      \"id\": \"blocked\",\n      \"approval_allowed\": false,\n      \"required_checks\": [\"conflict_detection\", \"failure_reason_logged\"]\n    },\n    {\n      \"id\": \"human_approved\",\n      \"approval_allowed\": true,\n      \"required_checks\": [\"human_review_signature\", \"reviewer_id_recorded\"]\n    },\n    {\n      \"id\": \"awaiting_persistence\",\n      \"approval_allowed\": false,\n      \"required_checks\": [\"decision_class_assigned\", \"persistence_write_pending\"]\n    }\n  ],\n  \"routing_invariants\": [\n    \"Every decision must start at unverified_baseline before advancing to any verified state.\",\n    \"deterministically_verified and model_assisted_verified are mutually exclusive terminal states for a single evaluation pass.\",\n    \"blocked state must record a failure reason and cannot transition directly to human_approved.\",\n    \"human_approved requires a prior non-blocked decision class and an explicit reviewer signature.\",\n    \"awaiting_persistence must precede any durable commit; no approval_allowed state is final until persistence confirms write.\"\n  ],\n  \"edge_cases\": [\n    \"Deterministic and model-assisted checks both pass but yield conflicting outputs — route to blocked, not dual-classified.\",\n    \"Human reviewer overrides a blocked decision — must re-enter at human_approved with override justification logged.\",\n    \"Persistence write fails after approval_allowed decision — revert to awaiting_persistence, do not auto-revert to unverified_baseline.\",\n    \"Model confidence equals but does not exceed threshold — treat as below threshold, route to blocked or human review.\"\n  ]\n}\n```"
+}

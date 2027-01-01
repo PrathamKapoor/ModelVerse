@@ -1,0 +1,22 @@
+{
+  "task_id": "RC5-W6-RELEASE-QUALIFICATION",
+  "packet": "w6-release-qualification",
+  "slot": "nim_4",
+  "account_ref": "NIM_4_API_KEY",
+  "requested_model": "thinkingmachines/inkling-2-small",
+  "effective_model": "thinkingmachines/inkling-2-small",
+  "started_at": "2027-01-01T13:31:18.342405+00:00",
+  "completed_at": "2027-01-01T13:31:32.386065+00:00",
+  "latency_seconds": 14.05,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 308,
+  "output_tokens": 571,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "abd46f8fc40099a485db33f20be116287f86d4454c494699fc6f7e2fcf934561",
+  "output_sha256": "516387883f8a5a980b429a10ec529ba1cda949d8d898ad04d01d013d3491f9db",
+  "image_count": 0,
+  "output": "{\n  \"independence_checks\": [\n    \"Confirm RELEASE-RC5.md documents separate model-family ownership boundaries and no cross-family runtime dependency.\",\n    \"Run or review tests/test_rc5_hardening.py for per-family isolation coverage and shared-state rejection.\",\n    \"Verify each tracked family resolves its own versions, manifests, and configs without inheriting RC4/RC5 globals.\",\n    \"Check that disabling or failing one family does not block qualification of the other families.\"\n  ],\n  \"manifest_checks\": [\n    \"Validate RC5 integrity manifest schema accepts expected version and rejects unknown or malformed versions clearly.\",\n    \"Verify hashes/signatures in the versioned manifest match referenced release artifacts and metadata.\",\n    \"Confirm RC4-era manifests remain readable or produce an explicit migration/incompatibility error, not silent acceptance.\"\n  ],\n  \"rollback_steps\": [\n    \"Record current RC5 state and identify tagged RC4 artifacts, configs, manifests, and release notes before changes.\",\n    \"Restore RC4 artifacts/config/manifest as a unit, then verify integrity hashes against the RC4 manifest.\",\n    \"Run RC4 smoke and hardening tests, confirm family tracking is clean, and document rollback provenance.\"\n  ]\n}"
+}

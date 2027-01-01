@@ -1,0 +1,17 @@
+{
+  "task_id": "RC5-W1-INTEGRITY-ADAPTIVE",
+  "assigned_worker": "adaption_1",
+  "base_sha": "71f807d",
+  "requirement_ids": ["E01", "E04"],
+  "goal": "Return a concise JSON review of unified decision integrity classes (unverified_baseline, deterministically_verified, model_assisted_verified, blocked, human_approved, awaiting_persistence) and the 9-step adaptive routing state machine invariants.",
+  "constraints": ["No shell execution. Return valid JSON only matching output_schema."],
+  "allowed_files": ["dissentra/api.py", "dissentra/runner.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "decision_classes": "array of 6 objects {id, approval_allowed, required_checks}",
+    "routing_invariants": "array of 5 short strings",
+    "edge_cases": "array of 4 short strings"
+  },
+  "inference_budget": 2800,
+  "time_budget": 120
+}

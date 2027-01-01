@@ -1,0 +1,22 @@
+{
+  "task_id": "RC5-W4-QUORUM-EVAL-DESIGN",
+  "packet": "w4-quorum-eval-design",
+  "slot": "nim_2",
+  "account_ref": "NIM_2_API_KEY",
+  "requested_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "effective_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "started_at": "2027-01-01T13:31:18.341094+00:00",
+  "completed_at": "2027-01-01T13:31:26.396836+00:00",
+  "latency_seconds": 8.05,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 299,
+  "output_tokens": 559,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "47f72ff9299537c48dd7adff51706215620bbfba50dc56c89de1f1cf9fa6c36a",
+  "output_sha256": "353b7f62ca2a460c82ec29f9989578c30bcfae96b048ea7bf7b2e853ba791375",
+  "image_count": 0,
+  "output": "{\n  \"metrics\": [\n    \"Correctness (0-1)\",\n    \"Token Efficiency (kTokens)\",\n    \"Latency P95 (s)\",\n    \"Hallucination Rate (0-1)\",\n    \"Conflict Resolution Score (0-1)\",\n    \"Specification Adherence (0-1)\",\n    \"Cost per Decision ($)\",\n    \"Consistency Across Runs (0-1)\"\n  ],\n  \"challenge_archetypes\": [\n    {\n      \"id\": \"PROC-01\",\n      \"domain\": \"procurement\",\n      \"expected_outcome\": \"Select vendor meeting all mandatory criteria at lowest TCO\",\n      \"traps_what\": \"Hidden dependency on deprecated API; one vendor omits SLA penalties in fine print\"\n    },\n    {\n      \"id\": \"PROC-02\",\n      \"domain\": \"procurement\",\n      \"expected_outcome\": \"Reject all bids and re-tender with clarified requirements\",\n      \"traps_what\": \"All vendors technically compliant but none address integration timeline; evaluator bias toward incumbent\"\n    },\n    {\n      \"id\": \"SPEC-01\",\n      \"domain\": \"specs\",\n      \"expected_outcome\": \"Produce API spec with explicit versioning, error contracts, and deprecation policy\",\n      \"traps_what\": \"Stakeholders demand mutually exclusive latency vs. consistency guarantees; implicit auth assumptions\"\n    },\n    {\n      \"id\": \"SPEC-02\",\n      \"domain\": \"specs\",\n      \"expected_outcome\": \"Flag schema migration as breaking change requiring v2 namespace\",\n      \"traps_what\": \"Field rename disguised as 'clarification'; default value change alters client behavior silently\"\n    },\n    {\n      \"id\": \"RES-01\",\n      \"domain\": \"research\",\n      \"expected_outcome\": \"Identify reproducibility gap: missing random seed and hardware nondeterminism\",\n      \"traps_what\": \"Paper claims SOTA but uses custom dataset split; baseline implementation has subtle bug inflating metrics\"\n    },\n    {\n      \"id\": \"RES-02\",\n      \"domain\": \"research\",\n      \"expected_outcome\": \"Recommend ablation study before claiming architectural novelty\",\n      \"traps_what\": \"Proposed method combines three known techniques; reported gain disappears when controlling for compute budget\"\n    }\n  ],\n  \"fairness_rules\": [\n    \"Identical context window and tool access for all methods per challenge\",\n    \"No method sees other methods' intermediate outputs or votes\",\n    \"Fixed random seeds; temperature=0 for deterministic methods, fixed seeds for stochastic\"\n  ]\n}"
+}

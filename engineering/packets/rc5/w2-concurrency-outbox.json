@@ -1,0 +1,18 @@
+{
+  "task_id": "RC5-W2-CONCURRENCY-OUTBOX",
+  "assigned_worker": "adaption_2",
+  "base_sha": "71f807d",
+  "requirement_ids": ["E06", "E07"],
+  "goal": "Design atomic SQLite transaction boundaries committing run state + outbox record together and identify crash windows (before commit, after commit/before dispatch, after dispatch/before response, after response/before ack).",
+  "constraints": ["No shell execution. Return valid JSON only matching output_schema."],
+  "allowed_files": ["dissentra/store.py", "dissentra/usage.py"],
+  "read_only_files": ["dissentra/store.py"],
+  "max_ref_chars_per_file": 4500,
+  "output_schema": {
+    "atomic_methods": "array of 3 concise method specs",
+    "crash_windows": "array of 5 objects {window, expected_recovery_state, safe_to_retry}",
+    "stale_write_risks": "array of 3 short strings"
+  },
+  "inference_budget": 3200,
+  "time_budget": 120
+}

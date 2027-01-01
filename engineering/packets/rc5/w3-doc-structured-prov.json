@@ -1,0 +1,18 @@
+{
+  "task_id": "RC5-W3-DOC-STRUCTURED-PROV",
+  "assigned_worker": "nim_1",
+  "base_sha": "71f807d",
+  "requirement_ids": ["E02", "E03"],
+  "goal": "Specify how StructuredRow measurements should be reconciled against extracted text/table lines in Quorum without letting operator edits overwrite originals or silently turn edited rows into independent primary proof.",
+  "constraints": ["No shell execution. Return valid JSON only matching output_schema."],
+  "allowed_files": ["dissentra/quorum.py", "dissentra/schemas.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "reconciliation_rules": "array of 5 short strings",
+    "comparability_fields": "array of 8 strings",
+    "conflict_status": "string"
+  },
+  "inference_budget": 1400,
+  "time_budget": 90,
+  "disable_thinking": true
+}

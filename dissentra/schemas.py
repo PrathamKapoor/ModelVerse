@@ -23,7 +23,9 @@ class StructuredRow(Input):
     currency: str = Field(default="", max_length=12)
     tax_basis: Literal["inclusive", "exclusive", "unknown", "not_applicable"] = "unknown"
     period: Literal["one_time", "monthly", "annual", "hourly", "unknown", "not_applicable"] = "unknown"
+    quantity_basis: str = Field(default="unknown", max_length=64)
     test_scope: Literal["sustained", "peak", "nominal", "unspecified"] = "unspecified"
+    test_conditions: str = Field(default="", max_length=240)
     source_id: str = Field(min_length=1, max_length=32)
     locator: str = Field(default="", max_length=64)
     quote: str = Field(default="", max_length=1000)

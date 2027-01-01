@@ -179,6 +179,41 @@ class Store:
                 raise Conflict("Concurrent update conflict during commit.")
             return expected_generation + 1
 
+    def save_with_outbox_if_generation(
+        self,
+        run,
+        expected_generation: int,
+        outbox_op: dict,
+        *,
+        require_unreviewed=False,
+        require_unsuperseded=False,
+        expected_decision_digest=None,
+    ) -> int:
+        """E06: Commit run-state CAS update AND durable outbox entry atomically in ONE SQLite transaction."""
+        stamp = now()
+        with self.connection(write=True) as db:
+            current, gen = self._load_with_gen(db, run["id"])
+            if current is None or gen != expected_generation:
+                raise Conflict("The dossier changed concurrently (generation mismatch).")
+            if require_unreviewed and current.get("review"):
+                raise Conflict("A review has already been recorded for this version.")
+            if require_unsuperseded and current.get("superseded_by"):
+                raise Conflict("This dossier has already been superseded by a newer revision.")
+            if expected_decision_digest and (current.get("decision") or {}).get("digest") != expected_decision_digest:
+                raise Conflict("The decision digest changed concurrently.")
+            cur = db.execute(
+                "UPDATE runs SET payload=?, generation=generation+1 WHERE id=? AND generation=?",
+                (canonical(run), run["id"], expected_generation),
+            )
+            if cur.rowcount != 1:
+                raise Conflict("Concurrent update conflict during atomic commit.")
+            db.execute(
+                "INSERT OR IGNORE INTO modelverse_outbox(op_id, run_id, op_type, payload_digest, state, attempts, created_at, updated_at) "
+                "VALUES(?,?,?,?, 'pending', 0, ?, ?)",
+                (outbox_op["op_id"], run["id"], outbox_op["op_type"], outbox_op["payload_digest"], stamp, stamp),
+            )
+            return expected_generation + 1
+
     def enqueue_outbox(self, op_id: str, run_id: str, op_type: str, payload_digest: str) -> None:
         stamp = now()
         with self.connection(write=True) as db:

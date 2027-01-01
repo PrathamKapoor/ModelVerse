@@ -1,0 +1,18 @@
+{
+  "task_id": "RC5-W4-QUORUM-EVAL-DESIGN",
+  "assigned_worker": "nim_2",
+  "base_sha": "71f807d",
+  "requirement_ids": ["E03", "E08"],
+  "goal": "Design a compact 6-to-10-case realistic challenge benchmark comparing single-model, majority vote, council, deterministic Quorum, and adaptive ModelVerse fairly across procurement, specs, and research conflicts.",
+  "constraints": ["No shell execution. Return valid JSON only matching output_schema.", "Never treat constant-Alpha plurality as an AI baseline."],
+  "allowed_files": ["scripts/eval_rc5_challenge.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "metrics": "array of 8 strings",
+    "challenge_archetypes": "array of 6 objects {id, domain, expected_outcome, traps_what}",
+    "fairness_rules": "array of 3 short strings"
+  },
+  "inference_budget": 1600,
+  "time_budget": 90,
+  "disable_thinking": true
+}

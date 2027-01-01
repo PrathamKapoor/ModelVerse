@@ -1,0 +1,18 @@
+{
+  "task_id": "RC5-W5-SECURITY-INTEGRITY",
+  "assigned_worker": "nim_3",
+  "base_sha": "71f807d",
+  "requirement_ids": ["E05", "E09"],
+  "goal": "Enumerate adversarial negative controls for versioned integrity manifests, Blackboard custody verification (fail-closed missing record), and indirect prompt injection inside PDF/source text.",
+  "constraints": ["No shell execution. Return valid JSON only matching output_schema."],
+  "allowed_files": ["dissentra/api.py", "tests/test_rc5_security.py"],
+  "read_only_files": [],
+  "output_schema": {
+    "manifest_negative_controls": "array of 5 short strings",
+    "prompt_injection_cases": "array of 4 short strings",
+    "custody_checks": "array of 3 short strings"
+  },
+  "inference_budget": 1400,
+  "time_budget": 90,
+  "disable_thinking": true
+}

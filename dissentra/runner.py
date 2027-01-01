@@ -17,6 +17,49 @@ ACTIVE = {"queued", "running", "waiting"}
 ROLES = ("Architect", "Skeptic", "Feasibility analyst", "Scientific reviewer", "User impact analyst", "Risk analyst")
 
 
+def model_family(model_id: str | None) -> str:
+    """E08: Map exact model IDs to canonical families so duplicate seats never masquerade as independent."""
+    raw = (model_id or "").lower().split("/")[-1]
+    if not raw:
+        return "unknown"
+    if "nemotron-3.5-super" in raw:
+        return "nemotron-3.5-super"
+    if "nemotron-3-ultra" in raw:
+        return "nemotron-3-ultra"
+    if "inkling" in raw:
+        return "inkling"
+    if "glm-5" in raw or raw.startswith("glm"):
+        return "glm"
+    if "deepseek" in raw:
+        return "deepseek"
+    return raw.split("-")[0]
+
+
+def independence_summary(openings: list[dict]) -> dict:
+    """E08: Report actual seat count vs distinct effective models and model families."""
+    seats = []
+    for row in openings:
+        model = row.get("model") or row.get("requested_model")
+        seats.append({
+            "seat": row.get("seat"),
+            "slot": row.get("slot"),
+            "provider": row.get("provider"),
+            "model": model,
+            "family": model_family(model),
+        })
+    distinct_models = sorted({s["model"] for s in seats if s["model"]})
+    distinct_families = sorted({s["family"] for s in seats if s["family"] and s["family"] != "unknown"})
+    return {
+        "seat_count": len(seats),
+        "distinct_model_count": len(distinct_models),
+        "distinct_models": distinct_models,
+        "distinct_family_count": len(distinct_families),
+        "distinct_families": distinct_families,
+        "shared_family_warning": len(distinct_families) < len(seats),
+        "seats": seats,
+    }
+
+
 class Pause(Exception):
     def __init__(self, code, message, status="blocked"):
         self.code, self.message, self.status = code, message, status
@@ -264,15 +307,30 @@ class Runner:
         mode = run["mode"]
         sources = public_corpus(run["sources"])
         artifacts = run["artifacts"]
-        # G4 / RC4: Deterministic-first adaptive routing (ZERO LLM calls when structured evidence suffices!)
+        # G4 / E04: Complete deterministic-first adaptive routing state machine!
         if mode == "adaptive":
             candidates = list(dict.fromkeys(spec.get("candidates") or []))
-            det_ver = audit(run["sources"], candidates, spec["constraints"], [], [])
+            structured_rows = spec.get("structured_evidence") or []
+            det_ver = audit(run["sources"], candidates, spec["constraints"], [], [], structured_evidence=structured_rows)
             unresolved_constraints = [c for c in det_ver["constraints"] if c["status"] == "unknown"]
             disputes = det_ver.get("measurement_disputes") or []
-            det_sufficient = bool(spec["constraints"]) and not unresolved_constraints and not disputes
+            incompat = det_ver.get("comparability_issues") or []
+            struct_conflicts = det_ver.get("structured_conflicts") or []
+            det_sufficient = (
+                bool(spec["constraints"])
+                and not unresolved_constraints
+                and not disputes
+                and not incompat
+                and not struct_conflicts
+            )
+            steps = [
+                "validate_evidence",
+                "deterministic_quorum_attempt",
+                "identify_material_ambiguity",
+            ]
             trace = {
                 "mode": "adaptive",
+                "steps": steps,
                 "route_reason_code": (
                     "deterministic_sufficient" if det_sufficient
                     else "deterministic_no_consent" if not spec["consent"]
@@ -280,18 +338,21 @@ class Runner:
                 ),
                 "escalated": False,
                 "llm_calls_used": 0,
+                "model_calls_avoided_estimate": 13 if det_sufficient else 0,
                 "deterministic_eligible": det_ver["eligible"],
                 "deterministic_excluded": det_ver["excluded"],
                 "deterministic_provisional": det_ver["provisional"],
                 "unresolved_constraint_count": len(unresolved_constraints),
                 "measurement_dispute_count": len(disputes),
+                "comparability_issue_count": len(incompat),
+                "structured_conflict_count": len(struct_conflicts),
             }
             if det_sufficient or not spec["consent"]:
+                steps.extend(["skip_inference_record_receipt", "apply_hard_constraints", "require_human_review_if_eligible"])
                 self.phase(run, "verify", "Evaluating deterministic Quorum constraints with zero model calls.")
-                det_ver["reviewer"] = {"resource": "deterministic_quorum", "method": "exact Decimal SI & origin audit (0 LLM calls)"}
+                det_ver["reviewer"] = {"resource": "deterministic_quorum", "method": "exact Decimal SI, comparability & origin audit (0 LLM calls)"}
                 self.artifact(run, "verification", det_ver)
                 self.artifact(run, "routing_trace", trace)
-                # Select unique eligible candidate (or abstain if 0 or tie). Model majority NEVER overrides!
                 favored = det_ver["eligible"]
                 revisions = [{"position": favored[0], "reason": "Unique candidate passing all hard constraints."}] if len(favored) == 1 else []
                 decision = decide(det_ver, revisions, {"issues": [], "experiments": []}, run["version"])
@@ -309,10 +370,10 @@ class Runner:
                 event(run, "decision", f"Adaptive route completed with 0 LLM calls ({trace['route_reason_code']}).")
                 self.store.save(run)
                 return
-            # Escalate bounded verification with explicit routing trace recorded on artifacts.
             trace["escalated"] = True
+            steps.extend(["inference_permitted_and_useful", "dispatch_verified_workload"])
             self.artifact(run, "routing_trace", trace)
-            event(run, "research", f"Adaptive escalation triggered: {len(unresolved_constraints)} unknown constraints, {len(disputes)} disputes.")
+            event(run, "research", f"Adaptive escalation triggered: {len(unresolved_constraints)} unknown constraints, {len(disputes)} disputes, {len(incompat)} comparability issues.")
             mode = "verified"
 
         if not spec["consent"]:
@@ -364,6 +425,7 @@ class Runner:
                 openings.append({**opening, "seat": seat, "role": role, "slot": slot, "model": attempt.get("effective_model"),
                                  "provider": attempt.get("effective_provider"), "context_digest": attempt["context_digest"]})
             self.artifact(run, "openings", openings)
+            self.artifact(run, "independence", independence_summary(openings))
         openings = artifacts["openings"]
         if not candidates:
             candidates = list(dict.fromkeys(row["position"] for row in openings if row["position"]))
@@ -416,7 +478,7 @@ class Runner:
                 if result is None:
                     raise Pause("verification_incomplete", "Semantic verification did not complete.", "partial")
                 assessments.extend(result["assessments"])
-            verified = audit(run["sources"], candidates, spec["constraints"], claims, assessments)
+            verified = audit(run["sources"], candidates, spec["constraints"], claims, assessments, structured_evidence=spec.get("structured_evidence") or [])
             if mode == "deep":
                 unresolved = [claim for claim in verified["claims"] if claim["material"] and claim["status"] != "supported"][:5]
                 second = spec["seats"][0]

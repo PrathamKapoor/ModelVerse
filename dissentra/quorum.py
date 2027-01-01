@@ -309,11 +309,160 @@ def constraint_result(sources, candidate, constraint):
             "reason": f"Measured {value} {constraint['unit']} against {constraint['op']} {limit}."}
 
 
-def audit(sources, candidates, constraints, claims, assessments, measurements=()):
+def audit_comparability(structured_evidence):
+    """E03: Server-side comparability checks across currency, tax, period, quantity/package, test scope & conditions."""
+    issues = []
+    if not structured_evidence:
+        return issues
+    by_metric = {}
+    for row in structured_evidence:
+        metric = normalized(row.get("metric") or "")
+        if not metric:
+            continue
+        by_metric.setdefault(metric, []).append(row)
+    for metric, rows in by_metric.items():
+        checks = (
+            ("currency", lambda r: (r.get("currency") or "").strip().upper(), {""}, "Mixed currencies without explicit FX basis."),
+            ("tax_basis", lambda r: (r.get("tax_basis") or "unknown").strip().lower(), {"", "unknown", "not_applicable"}, "Mixed tax inclusion basis (inclusive vs exclusive)."),
+            ("period", lambda r: (r.get("period") or "unknown").strip().lower(), {"", "unknown", "not_applicable"}, "Mixed billing/rate periods."),
+            ("quantity_basis", lambda r: (r.get("quantity_basis") or "unknown").strip().lower(), {"", "unknown", "not_applicable"}, "Mixed quantity or package sizes."),
+            ("test_scope", lambda r: (r.get("test_scope") or "unspecified").strip().lower(), {"", "unspecified"}, "Mixed test scopes (e.g. peak vs sustained)."),
+            ("test_conditions", lambda r: normalized(r.get("test_conditions") or ""), {""}, "Differing test conditions across readings."),
+        )
+        for field, getter, ignore, msg in checks:
+            vals = sorted({getter(r) for r in rows if getter(r) not in ignore})
+            if len(vals) > 1:
+                issues.append({
+                    "metric": metric,
+                    "field": field,
+                    "values": vals,
+                    "status": "incompatible",
+                    "reason": msg,
+                    "row_ids": [r.get("row_id") for r in rows if r.get("row_id")],
+                })
+    return issues
+
+
+def reconcile_structured_rows(sources, structured_evidence, candidates, constraints):
+    """E02: Reconcile StructuredRow records against original source passages & tables.
+
+    Rules:
+    - Never silently replace original document values with manual edits.
+    - Never treat an operator-edited row as independently verified primary proof.
+    - Surface conflicts between structured row values and original source text explicitly.
+    """
+    source_map = {s["id"]: s for s in sources}
+    known_cands = {normalized(c): c for c in candidates}
+    reconciled = []
+    conflicts = []
+    for row in structured_evidence or []:
+        sid = row.get("source_id") or ""
+        src = source_map.get(sid)
+        raw_val = str(row.get("raw_value") or "").strip()
+        orig_val = str(row.get("original_value") or raw_val).strip()
+        unit = str(row.get("raw_unit") or "").strip()
+        method = row.get("extraction_method") or "manual"
+        cand_norm = known_cands.get(normalized(row.get("candidate") or ""))
+        edited = bool(orig_val and raw_val and orig_val != raw_val)
+        quote = (row.get("quote") or "").strip()
+        # Verify whether the quoted text actually exists verbatim in the source text (or table cell!)
+        quote_verified = False
+        if src and src.get("access") == "full" and quote:
+            quote_verified = quote in (src.get("text") or "")
+            if not quote_verified:
+                for tbl in src.get("pdf_tables") or []:
+                    for trow in tbl.get("rows") or []:
+                        if quote == " | ".join(trow.get("cells") or []) or quote in " ".join(trow.get("cells") or []):
+                            quote_verified = True
+                            break
+                    if quote_verified:
+                        break
+        # Strict Decimal parse (never coerce malformed number to 0!)
+        parsed_dec = None
+        malformed = False
+        if raw_val:
+            try:
+                parsed_dec = Decimal(raw_val)
+                if not parsed_dec.is_finite():
+                    parsed_dec, malformed = None, True
+            except InvalidOperation:
+                malformed = True
+        independently_verified = bool(
+            src and src.get("kind") == "primary" and quote_verified and not edited and method != "manual" and not malformed
+        )
+        # Check for conflict against exact original primary passage for matching candidate & metric
+        text_conflict = False
+        for c_spec in constraints:
+            if cand_norm and normalized(c_spec["metric"]) == normalized(row.get("metric") or ""):
+                primary_rows = measurement_rows(sources, cand_norm, c_spec)
+                if primary_rows and parsed_dec is not None:
+                    conv = _convert_unit(parsed_dec, unit or c_spec["unit"], c_spec["unit"])
+                    for prow in primary_rows:
+                        if not prow.get("out_of_range"):
+                            if conv is None or conv != Decimal(prow["value"]):
+                                text_conflict = True
+                                conflicts.append({
+                                    "row_id": row.get("row_id"),
+                                    "candidate": cand_norm,
+                                    "metric": c_spec["metric"],
+                                    "structured_value": f"{raw_val} {unit}".strip(),
+                                    "original_value": orig_val,
+                                    "source_value": f"{prow['value']} {c_spec['unit']}",
+                                    "source": prow["source"],
+                                    "locator": prow["locator"],
+                                    "edited": edited,
+                                    "status": "conflict_unresolved",
+                                    "reason": "Structured row differs from original primary document text.",
+                                })
+        reconciled.append({
+            "row_id": row.get("row_id"),
+            "candidate": cand_norm or row.get("candidate"),
+            "metric": row.get("metric"),
+            "raw_value": raw_val,
+            "original_value": orig_val,
+            "normalized_decimal": str(parsed_dec) if parsed_dec is not None else None,
+            "unit": unit,
+            "source_id": sid,
+            "locator": row.get("locator") or "",
+            "extraction_method": method,
+            "confirmed": bool(row.get("confirmed")),
+            "edited": edited,
+            "quote_verified": quote_verified,
+            "independently_verified": independently_verified,
+            "malformed": malformed,
+            "text_conflict": text_conflict,
+            "correction_reason": row.get("correction_reason") or "",
+        })
+    return reconciled, conflicts
+
+
+def audit(sources, candidates, constraints, claims, assessments, measurements=(), structured_evidence=()):
     origins = origin_audit(sources)
     ledger = verify_claims(sources, claims, assessments, origins)
     matrix = [constraint_result(sources, candidate, constraint)
               for candidate in candidates for constraint in constraints]
+    comparability_issues = audit_comparability(structured_evidence)
+    structured_ledger, structured_conflicts = reconcile_structured_rows(sources, structured_evidence, candidates, constraints)
+    # E02/E03: propagate comparability incompatibilities and text-vs-table conflicts into matrix as 'unknown'
+    incompat_metrics = {item["metric"] for item in comparability_issues}
+    conflict_pairs = {(c["candidate"], normalized(c["metric"])) for c in structured_conflicts}
+    updated_matrix = []
+    for row in matrix:
+        if normalized(row["metric"]) in incompat_metrics:
+            updated_matrix.append({
+                **row,
+                "status": "unknown",
+                "reason": "Incompatible comparability conditions detected (e.g. currency, tax, period, or test scope).",
+            })
+        elif (row["candidate"], normalized(row["metric"])) in conflict_pairs:
+            updated_matrix.append({
+                **row,
+                "status": "unknown",
+                "reason": "Structured extraction or manual edit conflicts with original primary document passage.",
+            })
+        else:
+            updated_matrix.append(row)
+    matrix = updated_matrix
     disputes = []
     for row in matrix:
         if not row["evidence"]:
@@ -336,9 +485,15 @@ def audit(sources, candidates, constraints, claims, assessments, measurements=()
             provisional.append(candidate)
         else:
             eligible.append(candidate)
-    return {"origins": origins, "claims": ledger, "constraints": matrix, "measurement_disputes": disputes, "candidates": candidates,
-            "eligible": eligible, "provisional": provisional, "excluded": excluded,
-            "measurement_format": "Candidate metric: value unit"}
+    return {
+        "origins": origins, "claims": ledger, "constraints": matrix, "measurement_disputes": disputes,
+        "comparability_issues": comparability_issues,
+        "structured_evidence": structured_ledger,
+        "structured_conflicts": structured_conflicts,
+        "candidates": candidates,
+        "eligible": eligible, "provisional": provisional, "excluded": excluded,
+        "measurement_format": "Candidate metric: value unit",
+    }
 
 
 def decide(verification, revisions, research, version):

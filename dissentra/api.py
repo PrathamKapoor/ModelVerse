@@ -37,6 +37,47 @@ REPLAYS = {
 }
 
 
+INTEGRITY_MANIFEST_VERSION = "1.0"
+
+
+def decision_class(run) -> str:
+    """E01: Explicitly classify every run/decision state into one of 6 distinct trust levels."""
+    review = run.get("review") or {}
+    if review.get("decision") == "approve" and run.get("status") == "completed":
+        return "human_approved"
+    if (run.get("error") or {}).get("code") == "irys_pending" or (
+        run.get("status") == "partial" and (run.get("irys") or {}).get("status") == "pending"
+    ):
+        return "awaiting_persistence"
+    decision = run.get("decision") or {}
+    if run.get("status") == "blocked" or decision.get("verdict") == "blocked":
+        return "blocked"
+    mode = run.get("mode")
+    if mode == "adaptive" and not (run.get("invocations") or []):
+        return "deterministically_verified"
+    if mode in VERIFIED_MODES or mode == "adaptive":
+        return "model_assisted_verified"
+    return "unverified_baseline"
+
+
+def build_integrity_manifest(run) -> dict:
+    """E09: Versioned integrity manifest binding sources, artifacts, decision, and review."""
+    artifacts = run.get("artifacts") or {}
+    digests = run.get("artifact_digests") or {}
+    return {
+        "manifest_version": INTEGRITY_MANIFEST_VERSION,
+        "run_id": run.get("id"),
+        "version": run.get("version"),
+        "mode": run.get("mode"),
+        "brief_digest": (run.get("brief") or {}).get("digest"),
+        "source_hashes": {s["id"]: s.get("hash") for s in (run.get("sources") or []) if s.get("id")},
+        "artifact_digests": {k: digests.get(k) for k in sorted(set(artifacts) | set(digests))},
+        "decision_digest": (run.get("decision") or {}).get("digest"),
+        "review_dossier_digest": (run.get("review") or {}).get("dossier_digest"),
+        "irys_status": (run.get("irys") or {}).get("status"),
+    }
+
+
 def verify_artifact_integrity(run):
     artifacts = run.get("artifacts") or {}
     digests = run.get("artifact_digests") or {}
@@ -49,8 +90,43 @@ def verify_artifact_integrity(run):
     return True
 
 
+def verify_integrity_manifest(run, manifest: dict | None = None) -> tuple[bool, list[str]]:
+    """E09: Strictly validate mandatory artifacts, digests, versions, and bindings."""
+    errors: list[str] = []
+    mode = run.get("mode")
+    if mode not in (*VERIFIED_MODES, "adaptive"):
+        return True, errors
+    artifacts = run.get("artifacts") or {}
+    digests = run.get("artifact_digests") or {}
+    mandatory = {"verification", "decision"}
+    if mode == "adaptive":
+        mandatory.add("routing_trace")
+    for req in sorted(mandatory):
+        if req not in artifacts:
+            errors.append(f"missing_artifact:{req}")
+        elif req not in digests:
+            errors.append(f"missing_digest:{req}")
+        elif digest(artifacts[req]) != digests[req]:
+            errors.append(f"digest_mismatch:{req}")
+    if manifest is not None:
+        if manifest.get("manifest_version") != INTEGRITY_MANIFEST_VERSION:
+            errors.append("unsupported_manifest_version")
+        if manifest.get("run_id") != run.get("id") or manifest.get("version") != run.get("version"):
+            errors.append("manifest_identity_mismatch")
+        if manifest.get("decision_digest") != (run.get("decision") or {}).get("digest"):
+            errors.append("manifest_decision_digest_mismatch")
+        if manifest.get("brief_digest") != (run.get("brief") or {}).get("digest"):
+            errors.append("manifest_brief_digest_mismatch")
+    review = run.get("review")
+    if review and run.get("decision"):
+        if review.get("dossier_digest") != run["decision"].get("digest"):
+            errors.append("review_digest_mismatch")
+    return len(errors) == 0, errors
+
+
 def verify_record_consistency(run):
-    if run.get("mode") not in VERIFIED_MODES:
+    mode = run.get("mode")
+    if mode not in (*VERIFIED_MODES, "adaptive"):
         return True
     brief = run.get("brief") or {}
     sources = run.get("sources") or []
@@ -79,11 +155,10 @@ def verify_record_consistency(run):
                 return False
             if passage["excerpt"] not in src["text"]:
                 return False
+    ok_manifest, _ = verify_integrity_manifest(run)
+    if not ok_manifest:
+        return False
     artifacts = run.get("artifacts") or {}
-    if "verification" not in artifacts or "decision" not in artifacts:
-        return False
-    if not verify_artifact_integrity(run):
-        return False
     decision = run.get("decision") or {}
     if decision != artifacts.get("decision"):
         return False
@@ -91,7 +166,8 @@ def verify_record_consistency(run):
         return False
     if run.get("verdict") != decision.get("verdict") or run.get("verdict") == "blocked":
         return False
-    if (run.get("irys") or {}).get("status") != "synced":
+    # Deterministic zero-call adaptive runs do not require remote Irys sync unless escalated.
+    if mode in VERIFIED_MODES and (run.get("irys") or {}).get("status") != "synced":
         return False
     return True
 
@@ -242,6 +318,8 @@ def create_app(data_dir=None, providers=None, blackboard=None):
 
     def present(run):
         return {**{key: item for key, item in run.items() if key not in ("checkpoints", "cancel_requested")},
+                "decision_class": decision_class(run),
+                "integrity_manifest_version": INTEGRITY_MANIFEST_VERSION,
                 "retry_uncertain_required": unresolved_metering(run)}
 
     def unresolved_metering(run):
@@ -333,6 +411,13 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         find(run_id)
         return {"operations": store.list_outbox(run_id=run_id)}
 
+    @app.get("/v1/runs/{run_id}/manifest")
+    async def run_manifest(run_id: str):
+        run = find(run_id)
+        manifest = build_integrity_manifest(run)
+        ok, errs = verify_integrity_manifest(run, manifest)
+        return {"manifest": manifest, "valid": ok, "errors": errs}
+
     @app.post("/v1/runs/{run_id}/cancel")
     async def cancel(run_id: str):
         return present(await runner.cancel(find(run_id)))
@@ -396,10 +481,10 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                 raise HTTPException(409, "The dossier is awaiting an execution or persistence checkpoint.")
             if spec.decision == "approve" and run["status"] != "awaiting_review":
                 raise HTTPException(409, "A blocked dossier cannot be approved.")
-            if spec.decision == "approve" and run["mode"] in VERIFIED_MODES:
+            if spec.decision == "approve" and run["mode"] in (*VERIFIED_MODES, "adaptive"):
                 if not verify_record_consistency(run):
                     raise HTTPException(409, "Verified dossier records are inconsistent and cannot be approved.")
-                if hasattr(blackboard, "snapshot"):
+                if run["mode"] in VERIFIED_MODES and hasattr(blackboard, "snapshot"):
                     try:
                         live_snap = await blackboard.snapshot(run_id)
                     except Exception:
@@ -410,8 +495,14 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                         raise HTTPException(409, "Blackboard identity mismatch.")
                     records = (live_snap.get("snapshot") or {}).get("records") or []
                     decision_records = [r for r in records if r.get("type") == "decision"]
-                    if decision_records and any(r.get("status") != "active" for r in decision_records):
+                    # E05: fail closed if the expected decision custody record is missing!
+                    if not decision_records:
+                        raise HTTPException(409, "Expected decision custody record is absent on Blackboard.")
+                    if any(r.get("status") != "active" for r in decision_records):
                         raise HTTPException(409, "Decision custody has been reopened or changed on Blackboard.")
+                    for r in decision_records:
+                        if r.get("dossier_digest") and r.get("dossier_digest") != run["decision"]["digest"]:
+                            raise HTTPException(409, "Blackboard decision digest does not match local dossier.")
             decision_digest = run["decision"]["digest"]
             run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": decision_digest}
             run["status"] = "completed"
@@ -424,14 +515,14 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                 run["irys"]["outbox_key"] = outbox_key
                 run["status"] = "partial"
                 run["error"] = {"code": "irys_pending", "message": "Advisory review saved. Blackboard acknowledgement pending."}
-                # Atomic SQL CAS commit BEFORE remote Blackboard call (never hold write tx over await!)
-                expected_gen = store.save_if_generation(
+                # E06: Atomic SQLite CAS commit of run state AND durable outbox entry together!
+                expected_gen = store.save_with_outbox_if_generation(
                     run, expected_gen,
+                    {"op_id": op_id, "op_type": "review_sync", "payload_digest": outbox_key},
                     require_unreviewed=True,
                     require_unsuperseded=True,
                     expected_decision_digest=decision_digest,
                 )
-                store.enqueue_outbox(op_id, run_id, "review_sync", outbox_key)
                 review_jobs.add(run_id)
                 try:
                     async with asyncio.timeout(90):

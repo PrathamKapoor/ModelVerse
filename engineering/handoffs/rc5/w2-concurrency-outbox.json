@@ -1,0 +1,22 @@
+{
+  "task_id": "RC5-W2-CONCURRENCY-OUTBOX",
+  "packet": "w2-concurrency-outbox",
+  "slot": "adaption_2",
+  "account_ref": "ADAPTION_2_API_KEY",
+  "requested_model": "deepseek-v4.1-flash-1017",
+  "effective_model": "deepseek-v4.1-flash-1017",
+  "started_at": "2027-01-01T13:33:13.522238+00:00",
+  "completed_at": "2027-01-01T13:33:59.193052+00:00",
+  "latency_seconds": 45.67,
+  "http_status": 200,
+  "status": "empty",
+  "finish": "incomplete",
+  "input_tokens": 1287,
+  "output_tokens": 3200,
+  "provider_reported_usd": "0.0038497799999999997",
+  "estimated_tariff_usd": "0.0042261",
+  "context_sha256": "ea09401bcd29e64beffc8bc1d2af4e0269e228cc59d7bf4f39b9260096b857f0",
+  "output_sha256": null,
+  "image_count": 0,
+  "output": ""
+}

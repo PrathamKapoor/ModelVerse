@@ -1,0 +1,22 @@
+{
+  "task_id": "RC5-W3-DOC-STRUCTURED-PROV",
+  "packet": "w3-doc-structured-prov",
+  "slot": "nim_1",
+  "account_ref": "NIM_1_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T13:31:18.300313+00:00",
+  "completed_at": "2027-01-01T13:31:20.182968+00:00",
+  "latency_seconds": 1.88,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 271,
+  "output_tokens": 155,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "11bb8e0ddf824bc8cf24882b8c3f3f4f3e09ad7de5abf0a010367a1c8fa6bf75",
+  "output_sha256": "3629913b08a7dbb8f244f4ce951e22d98b575b0081eccf563b85a92ff6e91bc0",
+  "image_count": 0,
+  "output": "{\n  \"reconciliation_rules\": [\n    \"Bind StructuredRow to base_sha without allowing edits to mutate stored originals\",\n    \"Reconcile via extracted line identifiers rather than semantic equality alone\",\n    \"Treat operator edits as annotations, never as primary proof\",\n    \"Flag conflicts when textual content diverges from structured values\",\n    \"Preserve original extraction and operator revision as separate addressable records\"\n  ],\n  \"comparability_fields\": [\n    \"row_index\",\n    \"column_name\",\n    \"cell_value\",\n    \"confidence_score\",\n    \"extraction_source\",\n    \"line_start_offset\",\n    \"line_end_offset\",\n    \"page_number\"\n  ],\n  \"conflict_status\": \"requires_operator_review\"\n}"
+}
