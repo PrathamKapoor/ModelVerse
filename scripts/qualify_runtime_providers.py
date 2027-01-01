@@ -33,13 +33,13 @@ class ConstraintVerdict(BaseModel):
     candidate: str
     verdict: Literal["pass", "fail", "unknown", "conflict"]
     reason: str = Field(min_length=5, max_length=320)
-    cited_source_id: str
+    cited_source_id: str | list[str]
 
 
 class ExtractionCheck(BaseModel):
     vendor: str
     metric: str
-    value: str
+    value: str | int | float
     unit: str
     quoted_excerpt: str = Field(min_length=5)
 
@@ -106,10 +106,10 @@ async def qualify(root: Path = ROOT, *, allow_metered: bool = False) -> dict:
                 route.id,
                 instruction,
                 payload,
-                max_tokens=320,
+                max_tokens=1536,
                 allow_metered=(allow_metered and route.is_metered),
                 run_id="rc53-qualify",
-                attempt_key=f"qualify:{route.id}:{task_key}",
+                attempt_key=f"qualify:v2:{route.id}:{task_key}:1536",
                 require_json=True,
                 schema=schema,
             )
@@ -117,7 +117,7 @@ async def qualify(root: Path = ROOT, *, allow_metered: bool = False) -> dict:
             semantic_ok = (
                 parsed.get("verdict") in {"conflict", "unknown"}
                 if task_key == "council"
-                else parsed.get("value") == "212" and "212" in parsed.get("quoted_excerpt", "")
+                else str(parsed.get("value")) == "212" and "212" in str(parsed.get("quoted_excerpt", ""))
             )
             entry.update(
                 status="qualified" if semantic_ok else "schema_ok_semantic_mismatch",

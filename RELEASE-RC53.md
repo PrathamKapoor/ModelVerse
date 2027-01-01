@@ -1,47 +1,42 @@
-# ModelVerse 1.0 RC5.3 — Product Runtime Pool & Correctness Closure
+# ModelVerse 1.0 RC5.3 — Live Deployed Advisory Demo, Runtime Pool & Correctness Closure
 
 **Branch:** `modelverse-rc5.3` (descended from `modelverse-rc5.2` @ `fd47707834ef30ee723077cffd6da8bb1123c932`)  
-**Production URL (`https://modelverse.prathkap.in/`):** Intentionally kept on RC5.2 (`dpl_AoPmD6Ttvng3XGdNyeM2e44iqweX`) until real `MODELVERSE_RUNTIME_*` credentials qualify live runtime inference. Zero new Vercel projects created.
+**Staged / Promoted Deployment:** `dpl_4YFpHWQBvjKBE5W6XvofnL1XM8dC` (`https://modelverse-rc51-e9guac8gf-hex-sembly.vercel.app`) inside existing project **`hex-sembly/modelverse-rc51`** (zero new Vercel projects created).  
+**Rollback Target (RC5.2):** `dpl_AoPmD6Ttvng3XGdNyeM2e44iqweX` (`https://modelverse-rc51-kjqq6n1fc-hex-sembly.vercel.app`).
 
-## 1. Strictly Isolated Resource Planes
-- **Development plane (`models.toml`):** `ADAPTION_1_API_KEY` (`glm-5.2`), `ADAPTION_2_API_KEY` (`deepseek-v4.1-flash-1017`), `NIM_1..4_API_KEY`, Codex Sol Medium, Gemini Helium orchestrator. **Never** loaded or used by product runtime.
-- **Product runtime plane (`runtime-models.toml` + `dissentra/runtime_providers.py`):**
-  - Reads **exclusively** `MODELVERSE_RUNTIME_*` credentials (8 dedicated variables in gitignored `.env` & blank placeholders in `.env.example`).
-  - **7 configured routes:**
-    - `nvidia_1`: `z-ai/glm-5.3-flash` (`glm`, primary council, hard zero-cost)
-    - `nvidia_2`: `nvidia/nemotron-3.5-super-vl-120b-a12b` (`nemotron`, primary council, hard zero-cost)
-    - `gemini_free`: `gemini-helium` (`gemini`, primary council, free-tier only, fallbacks `gemini-3.8-flash` / `gemini-3.5-flash-lite`, **no paid grounding**)
-    - `adaption_deepseek`: `deepseek-v4.1-flash-1017` (`deepseek`, primary council, **authorized metered runtime**, separate `MODELVERSE_RUNTIME_ADAPTION_*` daily/per-run spend caps + kill switch + **zero auto-retry on uncertain dispatches**)
-    - `openrouter_glm_free`: `z-ai/glm-5.3-20260816:free` (`glm`, **replacement for `nvidia_1` only — never an extra GLM vote**, explicit `:free` + `allow_fallbacks: false`; verify dated snapshot via live `/api/v1/models`)
-    - `cloudflare_gemma`: `@cf/google/gemma-4-26b-a4b-it` (`gemma`, bounded evidence extraction & verification, hard zero-cost)
-    - `groq_reserve`: `openai/gpt-oss-120b` (`gpt-oss`, low-priority reserve, hard zero-cost)
-  - Hard controls: allowlisted HTTPS hosts only, zero redirects, per-route circuit breaker, durable SQLite RPM/day quota (`modelverse_runtime_quota`), separate SQLite metered spend ledger (`modelverse_runtime_spend`), structured JSON/Pydantic validation, secret redaction, `None` (never `0`) for unknown token usage.
-  - Redacted endpoints: `GET /v1/runtime/routes` (status, role, family, pricing policy, circuit breaker, Adaption limits) and `GET /v1/runtime/sample`.
-  - Setup & registry docs: [`docs/rc53-runtime-setup.md`](docs/rc53-runtime-setup.md) and [`docs/rc53-runtime-registry.json`](docs/rc53-runtime-registry.json).
-  - Task-based live qualifier: [`scripts/qualify_runtime_providers.py`](scripts/qualify_runtime_providers.py) (writes redacted `evidence/rc53-runtime-qualification.json`).
-  - **No new third-party dependencies** required (stdlib + existing pinned `httpx==0.29.0` & `pydantic==2.14.4`).
+## 1. Environment & Plane Isolation
+- **All 8 dedicated `MODELVERSE_RUNTIME_*` secrets + 3 Adaption runtime spend controls** imported securely via authenticated Vercel CLI (`--sensitive`, `Hidden / Secret`) into `hex-sembly/modelverse-rc51` for both `Production` and `Preview`. Zero development keys uploaded, zero secret values printed or committed.
+- **Note on `ADAPTION_1_API_KEY`:** Per owner instruction (2027-01-01), `ADAPTION_1_API_KEY` is retired from development worker usage and reassigned solely to runtime `adaption_deepseek`.
+- **OpenRouter catalog fix:** Replaced absent dated alias `z-ai/glm-5.3-20260816:free` with live `$0/$0` verified endpoint **`z-ai/glm-5.3:free`** (`provider.allow_fallbacks: false`).
+- **Gemini free-tier lock:** Free-tier only (`tools` omitted / no paid grounding, `reasoning_effort: "low"`).
 
-## 2. Correctness Closure (`N01–N15`)
-- **N01 (P0):** Deep mode second pass preserves immutable `structured_evidence`.
-- **N02 (P0):** Duplicate metric header columns block regardless of column order.
-- **N03 (P0):** Inline vs column currency mismatch and cross-source currency mismatch block without guessed FX.
-- **N04 (P0):** Revision blocked with HTTP `409` while parent has pending Irys sync or pending outbox ops.
-- **N05 (P1):** `independently_verified=True` requires full semantic binding (candidate, metric, unit/currency, numeric value) inside quoted passage.
-- **N06 (P1):** `/mo`, `/yr`, `/hr`, `per month`, `per year` normalized; prose period detection scoped strictly to metric/price lines.
-- **N07 (P1):** Quarantined rows excluded from comparability computation.
-- **N08 (P1):** Resumed Blackboard acknowledgement uses atomic `store.ack_outbox_and_save_if_generation()`.
-- **N09 (P1):** Neutral `NEUTRAL_OBJECTIVE` in `scripts/eval_rc51_challenge.py`.
-- **N12 (P2):** `RecordedReplay.tsx` clamps `eventIdx` cleanly on version change (`Event 45 / 45 → Event 1 / 43`).
-- **N14 (P1):** `README.md` quickstart updated to `modelverse-rc5.3`.
-- **N15 (P1):** `submission/JUDGE-GUIDE.md` uses package-relative links.
+## 2. Live Qualification Matrix (Real Tasks — Never "Hello World")
+Evidence files: [`evidence/rc53-deployed-council.json`](evidence/rc53-deployed-council.json), [`evidence/rc53-deployed-extraction.json`](evidence/rc53-deployed-extraction.json), [`evidence/rc53-runtime-qualification.json`](evidence/rc53-runtime-qualification.json).
+
+| Route ID | Model ID | Family | Role | Deployed Vercel Result | Local Qualification Result |
+|---|---|---|---|---|---|
+| `nvidia_2` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `nemotron` | Primary council | **QUALIFIED** (`1158.1 ms`, `165/98` tok, `cost=0`, `verdict: unknown`, cited `S1, S2`) | **QUALIFIED** (`2407.0 ms`, `172/84` tok, `verdict: conflict`) |
+| `groq_reserve` | `openai/gpt-oss-120b` | `gpt-oss` | Reserve | **QUALIFIED** (`856.7 ms`, `236/381` tok, `cost=0`, `verdict: conflict`, cited `['S1', 'S2']`) | `invalid_schema` prior to fence/list coercion |
+| `cloudflare_gemma` | `@cf/google/gemma-4-26b-a4b-it` | `gemma` | Extraction & verification | **QUALIFIED** (`3242.3 ms`, `105/431` tok, `cost=0`, `value: 212`, exact verbatim quote) | Fixed parser (`result.choices[0].message.content`) |
+| `adaption_deepseek` | `deepseek-v4.1-flash-1017` | `deepseek` | Primary council (metered) | `incomplete` (truncated in 22s serverless cap) | **QUALIFIED** (`2218.0 ms`, `178/253` tok, `provider_reported_usd: $0.000714`, `verdict: conflict`) |
+| `gemini_free` | `gemini-helium` | `gemini` | Primary council (free) | `timeout` (intermittent latency spike > 22s) | Catalog `HTTP 200`; direct probe `HTTP 200` (`57` out tok, `verdict: conflict`) |
+| `openrouter_glm_free` | `z-ai/glm-5.3:free` | `glm` | Replacement for `nvidia_1` | `rate_limit` (`HTTP 429`, upstream shared pool) | Catalog verified `$0/$0`, `HTTP 429` upstream |
+| `nvidia_1` | `z-ai/glm-5.3-flash` | `glm` | Primary council (free) | `timeout` (NVIDIA hosted queue stalled) | Catalog verified `HTTP 200`, `ReadTimeout` |
+
+### Deployed Advisory Demo Behavior
+- **Deterministic engine (`dissentra.quorum`):** **`blocked`** (`eligible: []`) on both `procurement-usd-eur` and `procurement-threshold-reopen`.
+- **Live council summary (`procurement-usd-eur`):** `2/3` distinct healthy families responded (`nemotron`, `gpt-oss`) → honestly returned **`quorum_met: false`**, `"Only 2/3 distinct healthy families responded; advisory only."`
+- **Honest labeling:** Always returns `LIVE_ADVISORY_NO_CUSTODY`, `verified_approval: false`, `irys_custody: "unavailable_public_serverless"`, `quota_store: "ephemeral_not_durable_on_serverless"`.
+- **Security negative controls (verified live on Vercel):**
+  - Unknown scenario → `HTTP 400`
+  - Arbitrary `prompt` field → `HTTP 400`
+  - Cross-origin `POST` (`Origin: https://evil.example.com`) → `HTTP 403`
 
 ## 3. Truthful Readiness Matrix
-| Surface | Status | Evidence / Blocker |
+| Surface | Status | Notes |
 |---|---|---|
-| Runtime pool, isolation, circuit breaker, spend caps, replacement routing | **IMPLEMENTED (simulated)** | Verified with injected `httpx.MockTransport` (`tests/test_rc53_free_runtime.py`); **awaiting owner `MODELVERSE_RUNTIME_*` keys** for live authenticated qualification |
-| Live authenticated provider qualification (`evidence/rc53-runtime-qualification.json`) | **PENDING OWNER KEYS** | All 8 dedicated runtime vars created empty in gitignored `.env` and `.env.example`; zero dev keys reused |
-| Correctness closure (`N01–N09`, `N12`, `N14`, `N15`) | **IMPLEMENTED & TESTED** | Verified locally + remote CI |
-| Local `#/connections` runtime status table | **IMPLEMENTED** | Renders `GET /v1/runtime/routes` with role, family, pricing tier, and status |
-| Public recorded replay (`https://modelverse.prathkap.in/`) | **LIVE (RC5.2)** | Untouched at `dpl_AoPmD6Ttvng3XGdNyeM2e44iqweX` until RC5.3 live runtime earns promotion |
-| Public multi-user live inference (`G7`) | **HOLD** | Requires durable public queue/auth/custody; loopback FastAPI never exposed |
-| Root `LICENSE` & portal submission | **OWNER ACTION** | Not auto-applied |
+| Public recorded replay (`https://modelverse.prathkap.in/`) | **LIVE** | Hero, Blender clips, 6-station Factory, Evidence Graph, Threshold Ruler, Replay, and dark Irys Archive preserved verbatim |
+| Protected public live advisory endpoint (`/api/live-demo`) | **LIVE (advisory only)** | Curated scenarios only, real Python `dissentra.quorum` + `runtime_providers`, zero secrets exposed, **no durable quota/approval/Irys custody** |
+| Local full loopback workbench (`python -m modelverse`) | **QUALIFIED** | Full Compare / Review / Reopen + atomic SQLite outbox + live Blackboard 1.1.0 MCP custody |
+| Public multi-user full approval (`G7`) | **HOLD** | Requires durable public DB/queue/auth/custody |
+| Root `LICENSE` & hackathon portal submission | **OWNER ACTION** | Reserved for final 15 minutes |

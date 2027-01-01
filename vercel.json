@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/live-demo", "destination": "/api/live_demo" }
+  ],
+  "functions": {
+    "api/live_demo.py": {
+      "maxDuration": 60
+    }
+  }
+}

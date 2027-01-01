@@ -10,6 +10,7 @@ import { DecisionFactoryStage } from "./components/DecisionFactoryStage";
 import { EvidenceOriginGraph } from "./components/EvidenceOriginGraph";
 import { ThresholdRuler } from "./components/ThresholdRuler";
 import { RecordedReplay } from "./components/RecordedReplay";
+import { LiveDemoPanel } from "./components/LiveDemoPanel";
 import { IrysArchiveLineage } from "./components/IrysArchiveLineage";
 import { SourceDrawer } from "./components/SourceDrawer";
 
@@ -134,6 +135,9 @@ export function App() {
           activeVersion={activeVersion}
           onToggleVersion={handleToggleVersion}
         />
+
+        {/* E2. RC5.3 Curated Live Advisory Demo (no custody / separate from recorded replay) */}
+        <LiveDemoPanel />
 
         {/* F. Dark Contrast Durable Archive & SVG Parent -> Child Lineage */}
         <IrysArchiveLineage data={replayData} />

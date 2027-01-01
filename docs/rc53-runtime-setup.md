@@ -14,7 +14,7 @@ The following development credentials are **never** loaded, resolved, logged, or
 | `nvidia_2` | NVIDIA NIM | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `nemotron` | Primary council | Free tier (hard zero-cost) | `MODELVERSE_RUNTIME_NVIDIA_2_API_KEY` |
 | `gemini_free` | Google AI Studio | `gemini-helium` *(fallbacks: `gemini-3.8-flash`, `gemini-3.5-flash-lite`)* | `gemini` | Primary council | **Free tier only; no paid grounding** | `MODELVERSE_RUNTIME_GEMINI_API_KEY` |
 | `adaption_deepseek` | Adaption | `deepseek-v4.1-flash-1017` | `deepseek` | Primary council | **Metered authorized** (separate caps) | `MODELVERSE_RUNTIME_ADAPTION_API_KEY` |
-| `openrouter_glm_free` | OpenRouter | `z-ai/glm-5.3-20260816:free` | `glm` | Replacement for `nvidia_1` *(not extra vote)* | **`:free` only; `allow_fallbacks: false`** | `MODELVERSE_RUNTIME_OPENROUTER_API_KEY` |
+| `openrouter_glm_free` | OpenRouter | `z-ai/glm-5.3:free` *(replaces retired `z-ai/glm-5.3-20260816:free`)* | `glm` | Replacement for `nvidia_1` *(not extra vote)* | **`:free` only ($0/$0 verified); `allow_fallbacks: false`** | `MODELVERSE_RUNTIME_OPENROUTER_API_KEY` |
 | `cloudflare_gemma` | Cloudflare Workers AI | `@cf/google/gemma-4-26b-a4b-it` | `gemma` | Bounded extraction & verification | Free allocation (hard zero-cost) | `MODELVERSE_RUNTIME_CLOUDFLARE_API_TOKEN` + `MODELVERSE_RUNTIME_CLOUDFLARE_ACCOUNT_ID` |
 | `groq_reserve` | Groq | `openai/gpt-oss-120b` | `gpt-oss` | Low-priority reserve | Free tier (hard zero-cost) | `MODELVERSE_RUNTIME_GROQ_API_KEY` |
 

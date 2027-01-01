@@ -64,7 +64,7 @@ def test_plane_isolation_ignores_all_dev_keys_and_enforces_free_locks(tmp_path):
         assert matrix[rid]["status"] == "missing", rid
     assert matrix["nvidia_1"]["model"] == "z-ai/glm-5.3-flash"
     assert matrix["nvidia_2"]["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
-    assert matrix["openrouter_glm_free"]["model"] == "z-ai/glm-5.3-20260816:free"
+    assert matrix["openrouter_glm_free"]["model"] == "z-ai/glm-5.3:free"
     assert matrix["openrouter_glm_free"]["replaces"] == "nvidia_1"
     assert matrix["adaption_deepseek"]["model"] == "deepseek-v4.1-flash-1017"
     assert matrix["cloudflare_gemma"]["model"] == "@cf/google/gemma-4-26b-a4b-it"
@@ -158,6 +158,7 @@ def test_provider_payload_contracts_and_no_paid_grounding_or_fallback(tmp_path):
     gem_body = seen["https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"]
     assert "chat_template_kwargs" not in gem_body
     assert "tools" not in gem_body  # No paid grounding!
+    assert gem_body["reasoning_effort"] == "low"
     assert r_gem["usage_status"] == "unknown" and r_gem["usage"]["input_tokens"] is None
 
     nim_body = seen["https://integrate.api.nvidia.com/v1/chat/completions"]
@@ -182,6 +183,34 @@ def test_provider_payload_contracts_and_no_paid_grounding_or_fallback(tmp_path):
     assert r_adp["provider_reported_usd"] == "0.000072"
     assert r_adp["usage_status"] == "reported"
     assert Decimal(r_adp["cost_credits"]) > 0
+
+
+def test_cloudflare_openai_style_choices_response(tmp_path):
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "result": {
+                    "model": "@cf/google/gemma-4-26b-a4b-it",
+                    "choices": [{"finish_reason": "stop", "message": {"content": '{"verdict":"pass","reason":"212 jobs/hr"}'}}],
+                    "usage": {"prompt_tokens": 48, "completion_tokens": 16},
+                }
+            },
+        )
+
+    reg, _ = _make_reg(
+        tmp_path,
+        {
+            "MODELVERSE_RUNTIME_CLOUDFLARE_API_TOKEN": "cf-rt-tok-123456",
+            "MODELVERSE_RUNTIME_CLOUDFLARE_ACCOUNT_ID": "cf-acct-002",
+        },
+        handler,
+    )
+    res = asyncio.run(reg.invoke("cloudflare_gemma", "JSON", {"x": 1}, 256, 5, schema=_DecisionCheck))
+    assert res["schema_ok"] is True
+    assert res["parsed"] == {"verdict": "pass", "reason": "212 jobs/hr"}
+    assert res["usage"] == {"input_tokens": 48, "output_tokens": 16}
+    assert res["usage_status"] == "reported"
 
 
 def test_adaption_uncertain_dispatch_never_retries_and_spend_caps_hold(tmp_path):
@@ -329,7 +358,7 @@ def test_circuit_breaker_and_error_redaction(tmp_path):
 
 def test_shared_key_cooldown_and_runtime_api_endpoints(tmp_path):
     assert canonical_runtime_family("z-ai/glm-5.3-flash") == "glm"
-    assert canonical_runtime_family("z-ai/glm-5.3-20260816:free") == "glm"
+    assert canonical_runtime_family("z-ai/glm-5.3:free") == "glm"
     assert canonical_runtime_family("nvidia/nemotron-3.5-super-vl-120b-a12b") == "nemotron"
     assert canonical_runtime_family("@cf/google/gemma-4-26b-a4b-it") == "gemma"
 

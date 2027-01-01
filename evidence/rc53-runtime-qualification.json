@@ -1,13 +1,13 @@
 {
   "schema_version": "rc5.3.1",
-  "generated_at": "2027-01-01T17:29:59.815904+00:00",
+  "generated_at": "2027-01-01T17:43:26.606426+00:00",
   "profile": "runtime_mixed_free_plus_authorized_adaption",
-  "allow_metered": false,
+  "allow_metered": true,
   "summary": {
     "total_routes": 7,
-    "qualified": 0,
-    "missing_credentials": 7,
-    "failed": 0
+    "qualified": 2,
+    "missing_credentials": 0,
+    "failed": 5
   },
   "results": [
     {
@@ -19,8 +19,10 @@
       "pricing_tier": "free_unconfirmed",
       "task": "council",
       "credential_env": "MODELVERSE_RUNTIME_NVIDIA_1_API_KEY",
-      "status": "missing_credentials",
-      "live_verified": false
+      "status": "failed",
+      "live_verified": false,
+      "error_code": "timeout",
+      "error_message": "Runtime provider timed out. Billing outcome may be uncertain."
     },
     {
       "route_id": "nvidia_2",
@@ -31,8 +33,26 @@
       "pricing_tier": "free_unconfirmed",
       "task": "council",
       "credential_env": "MODELVERSE_RUNTIME_NVIDIA_2_API_KEY",
-      "status": "missing_credentials",
-      "live_verified": false
+      "status": "qualified",
+      "live_verified": true,
+      "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "canonical_family": "nemotron",
+      "latency_ms": 2407.0,
+      "usage": {
+        "input_tokens": 172,
+        "output_tokens": 84
+      },
+      "usage_status": "reported",
+      "cost_credits": "0",
+      "provider_reported_usd": null,
+      "schema_ok": true,
+      "semantic_ok": true,
+      "parsed_summary": {
+        "candidate": "VendorA",
+        "verdict": "conflict",
+        "reason": "S1 indicates 80 USD, which satisfies cost <= 100 USD. S2 states 150 EUR/mo; without an exchange rate, this cannot be directly compared to the USD threshold, creating conflicting evidence regarding compliance.",
+        "cited_source_id": "S1, S2"
+      }
     },
     {
       "route_id": "gemini_free",
@@ -43,8 +63,10 @@
       "pricing_tier": "free_unconfirmed",
       "task": "council",
       "credential_env": "MODELVERSE_RUNTIME_GEMINI_API_KEY",
-      "status": "missing_credentials",
-      "live_verified": false
+      "status": "failed",
+      "live_verified": false,
+      "error_code": "timeout",
+      "error_message": "Runtime provider timed out. Billing outcome may be uncertain."
     },
     {
       "route_id": "adaption_deepseek",
@@ -55,20 +77,40 @@
       "pricing_tier": "metered_authorized",
       "task": "council",
       "credential_env": "MODELVERSE_RUNTIME_ADAPTION_API_KEY",
-      "status": "missing_credentials",
-      "live_verified": false
+      "status": "qualified",
+      "live_verified": true,
+      "effective_model": "deepseek-v4.1-flash-1017",
+      "canonical_family": "deepseek",
+      "latency_ms": 2218.0,
+      "usage": {
+        "input_tokens": 178,
+        "output_tokens": 253
+      },
+      "usage_status": "reported",
+      "cost_credits": "0.000357",
+      "provider_reported_usd": "0.000714",
+      "schema_ok": true,
+      "semantic_ok": true,
+      "parsed_summary": {
+        "candidate": "VendorA",
+        "verdict": "conflict",
+        "reason": "S1 states 80 USD/month while S2 states 150 EUR/month. Without a currency exchange rate, the EUR price cannot be compared to the 100 USD threshold, and the sources conflict on the cost.",
+        "cited_source_id": "S1,S2"
+      }
     },
     {
       "route_id": "openrouter_glm_free",
       "provider": "openrouter",
-      "requested_model": "z-ai/glm-5.3-20260816:free",
+      "requested_model": "z-ai/glm-5.3:free",
       "family": "glm",
       "role": "council_replacement",
-      "pricing_tier": "free_unconfirmed",
+      "pricing_tier": "free_confirmed",
       "task": "council",
       "credential_env": "MODELVERSE_RUNTIME_OPENROUTER_API_KEY",
-      "status": "missing_credentials",
-      "live_verified": false
+      "status": "failed",
+      "live_verified": false,
+      "error_code": "rate_limit",
+      "error_message": "Runtime provider rate limit reached."
     },
     {
       "route_id": "cloudflare_gemma",
@@ -79,8 +121,10 @@
       "pricing_tier": "free_unconfirmed",
       "task": "extraction",
       "credential_env": "MODELVERSE_RUNTIME_CLOUDFLARE_API_TOKEN",
-      "status": "missing_credentials",
-      "live_verified": false
+      "status": "failed",
+      "live_verified": false,
+      "error_code": "invalid_schema",
+      "error_message": "Runtime provider output failed JSON/schema validation."
     },
     {
       "route_id": "groq_reserve",
@@ -91,8 +135,10 @@
       "pricing_tier": "free_unconfirmed",
       "task": "council",
       "credential_env": "MODELVERSE_RUNTIME_GROQ_API_KEY",
-      "status": "missing_credentials",
-      "live_verified": false
+      "status": "failed",
+      "live_verified": false,
+      "error_code": "invalid_schema",
+      "error_message": "Runtime provider output failed JSON/schema validation."
     }
   ]
 }

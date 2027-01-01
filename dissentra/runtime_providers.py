@@ -702,6 +702,8 @@ class FreeRuntimeRegistry:
         if route.provider == "gemini":
             # Explicitly forbid paid grounding/search tools on Gemini free tier.
             body.pop("tools", None)
+            # Keep reasoning budget compact so structured JSON completes cleanly.
+            body["reasoning_effort"] = "low"
         if route.provider == "openrouter":
             headers["X-Title"] = "ModelVerse"
             body["provider"] = {"allow_fallbacks": False}
@@ -825,9 +827,16 @@ class FreeRuntimeRegistry:
                 provider_reported_usd = str(rep_dec) if rep_dec is not None and rep_dec.is_finite() and rep_dec >= 0 else None
             elif route.provider == "cloudflare":
                 result_obj = data.get("result") or {}
-                output_text = result_obj.get("response")
-                eff_model = route.model
-                finish = "stop" if output_text else "empty"
+                choices = result_obj.get("choices") or []
+                if choices and isinstance(choices[0], dict):
+                    choice = choices[0]
+                    output_text = (choice.get("message") or {}).get("content")
+                    finish = choice.get("finish_reason") or ("stop" if output_text else "empty")
+                    eff_model = result_obj.get("model") or route.model
+                else:
+                    output_text = result_obj.get("response")
+                    finish = "stop" if output_text else "empty"
+                    eff_model = route.model
                 usage_raw = result_obj.get("usage") if isinstance(result_obj.get("usage"), dict) else {}
                 in_tok = usage_raw.get("prompt_tokens") if isinstance(usage_raw.get("prompt_tokens"), int) else None
                 out_tok = usage_raw.get("completion_tokens") if isinstance(usage_raw.get("completion_tokens"), int) else None
@@ -871,7 +880,15 @@ class FreeRuntimeRegistry:
             schema_ok = True
             if require_json or schema is not None:
                 try:
-                    parsed = json.loads(output_text)
+                    raw_json = output_text.strip()
+                    if raw_json.startswith("```"):
+                        lines = raw_json.splitlines()
+                        if lines and lines[0].startswith("```"):
+                            lines = lines[1:]
+                        if lines and lines[-1].strip() == "```":
+                            lines = lines[:-1]
+                        raw_json = "\n".join(lines).strip()
+                    parsed = json.loads(raw_json)
                     if schema is not None:
                         parsed = schema.model_validate(parsed).model_dump()
                 except Exception:
