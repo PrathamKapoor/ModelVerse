@@ -1,0 +1,23 @@
+{
+  "task_id": "RC52-W6-LOCAL",
+  "packet": "w6-local-workspace-css",
+  "slot": "nim_4",
+  "account_ref": "NIM_4_API_KEY",
+  "requested_model": "thinkingmachines/inkling-2-small",
+  "effective_model": null,
+  "started_at": "2027-01-01T15:06:15.355197+00:00",
+  "completed_at": "2027-01-01T15:07:45.421026+00:00",
+  "latency_seconds": 90.08,
+  "http_status": null,
+  "status": "failed",
+  "finish": null,
+  "input_tokens": null,
+  "output_tokens": null,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "52052a68a2a11e8b6a4cb68e9948365e9c71d9c28c1000ef4e759d40011d5304",
+  "output_sha256": null,
+  "image_count": 0,
+  "error": "TimeoutError",
+  "output": null
+}

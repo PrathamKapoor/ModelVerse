@@ -1,0 +1,22 @@
+{
+  "task_id": "RC52-W2-STATE",
+  "packet": "w2-state-transitions",
+  "slot": "adaption_2",
+  "account_ref": "ADAPTION_2_API_KEY",
+  "requested_model": "deepseek-v4.1-flash-1017",
+  "effective_model": "deepseek-v4.1-flash-1017",
+  "started_at": "2027-01-01T15:06:15.294328+00:00",
+  "completed_at": "2027-01-01T15:06:30.256321+00:00",
+  "latency_seconds": 14.95,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 375,
+  "output_tokens": 843,
+  "provider_reported_usd": "0.0011240999999999998",
+  "estimated_tariff_usd": "0.0011241",
+  "context_sha256": "5f06d2438604a91f8fa24aeba0d007c268de712b3fe4bc8708ab6680e38e537c",
+  "output_sha256": "1616d12fc836d3c282ed0888f1f2a14a932f549ba763fe2c894241a000ba4660",
+  "image_count": 0,
+  "output": "{\n  \"shared_state_fields\": [\n    \"activeChapter: 0|1|2|3|4|5\",\n    \"activeVersion: 1|2\",\n    \"selectedSourceId: 'S1'|'S2'|'S3'|'S4'|null\",\n    \"replayTab: 'constraints'|'claims'|'council'|'sources'|'timeline'\",\n    \"isPlaying: boolean\"\n  ],\n  \"chapter_to_version_rules\": [\n    \"activeChapter 0-4 requires activeVersion=1; activeChapter=5 requires activeVersion=2\",\n    \"entering chapter 5 sets activeVersion=2; selectedSourceId S1-S3 retained\",\n    \"leaving chapter 5 to 0-4 sets activeVersion=1; if selectedSourceId='S4' clear to null\",\n    \"S4 selectable only when activeVersion=2; S1-S3 valid in both versions\",\n    \"replayTab persists across chapter/version changes; default 'constraints'\",\n    \"any invalid activeVersion/chapter pair coerces activeVersion to 1 unless activeChapter=5\"\n  ],\n  \"hash_sync_rules\": [\n    \"#replay-constraints|claims|council|sources|timeline sets replayTab and implies activeChapter=5, activeVersion=2\",\n    \"legacy v1 hash links remain valid; do not rewrite to v2 unless chapter 5 is entered\",\n    \"hashchange applies state once using a suppress flag; avoid pushState/replaceState loops\",\n    \"tab click uses pushState; programmatic state sync uses replaceState without new history entry\",\n    \"unknown hash preserves current state without error\"\n  ]\n}"
+}

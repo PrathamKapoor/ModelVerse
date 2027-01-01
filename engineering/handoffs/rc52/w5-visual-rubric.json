@@ -1,0 +1,22 @@
+{
+  "task_id": "RC52-W5-REVIEW",
+  "packet": "w5-visual-rubric",
+  "slot": "nim_3",
+  "account_ref": "NIM_3_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T15:06:15.353507+00:00",
+  "completed_at": "2027-01-01T15:06:18.178727+00:00",
+  "latency_seconds": 2.83,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 337,
+  "output_tokens": 265,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "2040eaed38938df8ba9fdb426aa9ce657fc0453991b9cf945b879ed3046dc2d6",
+  "output_sha256": "408f34c7a5a41a473032400775bd0642dbc9f3dbbc30ac74bfd23959a93ddb3e",
+  "image_count": 0,
+  "output": "{\n  \"delta_checks_vs_rc51\": [\n    \"Verify hero section freeze at base_sha\",\n    \"Confirm non-boxy sculptural silhouette across all chapters\",\n    \"Inspect SVG text clipping at 320px, 390px, 768px, 1024px, 1366px, 1440px, 1920px\",\n    \"Validate SVG text legibility at 200% zoom\",\n    \"Verify contrast ratio meets WCAG AA across all breakpoints\",\n    \"Test mobile control readability and target size at 320px and 390px\",\n    \"Compare RC5.2 SVG path complexity vs RC5.1 rectangular layouts\"\n  ],\n  \"critical_defect_triggers\": [\n    \"Hero section animation or content shift detected\",\n    \"Boxed layout elements persisting in any chapter\",\n    \"SVG text clipped at any viewport or 200% zoom\",\n    \"Contrast ratio below 4.5:1 for normal text\",\n    \"Mobile controls unreadable or undersized at 320px/390px\",\n    \"Hero freeze not applied at base_sha\"\n  ]\n}"
+}

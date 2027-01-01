@@ -1,0 +1,22 @@
+{
+  "task_id": "RC52-W1-DESIGN",
+  "packet": "w1-editorial-design",
+  "slot": "adaption_1",
+  "account_ref": "ADAPTION_1_API_KEY",
+  "requested_model": "glm-5.2",
+  "effective_model": "glm-5.2",
+  "started_at": "2027-01-01T15:06:15.292478+00:00",
+  "completed_at": "2027-01-01T15:06:36.131343+00:00",
+  "latency_seconds": 20.84,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 342,
+  "output_tokens": 943,
+  "provider_reported_usd": "0.004628",
+  "estimated_tariff_usd": "0.004628",
+  "context_sha256": "7f541777a695b0f7696e1e8826e4eaa0822a6d5d9aea6eb6c149bf1105f21339",
+  "output_sha256": "dcf226f2aa5eb65e877b034352f789d6365619243af19c6002664db64a9aeba0",
+  "image_count": 0,
+  "output": "```json\n{\n  \"stroke_hierarchy\": [\n    \"Primary structure & rollers: 2px solid #171717\",\n    \"Conveyor rails & threshold gate: 1.5px solid #24212E\",\n    \"Stage connectors: 1px dashed #7350C2\",\n    \"Irys cartridge cabinet edges: 1px solid #7350C2 with #DCD0FF inner glow\",\n    \"Stage labels & numerals: #171717 on #F5F5F5, 700 weight\",\n    \"Secondary captions: #24212E at 60% opacity, 500 weight\"\n  ],\n  \"section_rhythm\": [\n    \"Section padding: 96px top/bottom, 64px horizontal (max-width 1280px)\",\n    \"Stage gap along conveyor: 72px horizontal between six stages\",\n    \"Vertical stack between factory and cartridge cabinet: 48px\",\n    \"Micro-rhythm within stage: 16px label-to-icon, 8px icon-to-detail\",\n    \"Curved roller radius: 24px; gate threshold gap: 32px\",\n    \"Scroll cadence: one stage reveal per 80vh, pinned 0.4s\"\n  ],\n  \"anti_box_rules\": [\n    \"No rectangular cards around stages; use pedestal base + open-top sculptural form\",\n    \"Replace video container with inset conveyor trench; no bordered media frame\",\n    \"Report view: stacked cartridge slabs separated by 12px gap + shadow only, no panel border\",\n    \"No solid fills on stage bodies; use #E2E2E2 to #F5F5F5 gradient suggesting metal\",\n    \"Strokes only on machinery edges and data ink; never on background blocks\",\n    \"Corner radii minimum 16px; no sharp 0px boxes in below-fold\"\n  ]\n}\n```"
+}

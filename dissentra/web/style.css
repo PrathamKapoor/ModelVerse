@@ -282,3 +282,27 @@ summary { cursor: pointer; }
   .welcome h1 { font-size: clamp(2.52rem, 11vw, 4rem); }
   .welcome-copy > p { font-size: 1rem; }
 }
+
+
+/* ---------- RC5.2 Local Editorial Laboratory Polish (Silver x Amethyst) ---------- */
+.sidebar {
+  background: #24212e;
+  border-right: 1px solid #171717;
+}
+.sidebar nav a {
+  min-height: 44px;
+}
+.button, .top-action {
+  min-height: 44px;
+}
+table, .mono, .metric-value {
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  border: 1px solid #b4b4b4;
+  background: #f5f5f5;
+}
+@media (max-width: 420px) {
+  main { padding-inline: 12px; }
+  .topbar { padding-inline: 12px; }
+}

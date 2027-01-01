@@ -1,0 +1,19 @@
+{
+  "task_id": "RC52-W2-STATE",
+  "assigned_worker": "adaption_2",
+  "base_sha": "2841287eb4db37b1da5d3d1f345746f4fc3a048d",
+  "dependency": "none",
+  "goal": "Compact shared React state contract connecting the 6-chapter Decision Factory, ThresholdRuler, OriginGraph, and RecordedReplay v1/v2.",
+  "constraints": [
+    "Ultra-concise JSON (<250 words)",
+    "No prose preamble"
+  ],
+  "output_schema": {
+    "shared_state_fields": "list[str]",
+    "chapter_to_version_rules": "list[str]",
+    "hash_sync_rules": "list[str]"
+  },
+  "inference_budget": 4000,
+  "time_budget": 90,
+  "context_notes": "One state drives: activeChapter (0..5), activeVersion (1|2), selectedSourceId (S1..S4|null), replayTab, isPlaying. Chapter 5 (Reopen) switches activeVersion to 2; switching back to v1 resets S4 selection cleanly. Hash deep links remain compatible with #replay-constraints/#replay-claims/#replay-council/#replay-sources/#replay-timeline."
+}

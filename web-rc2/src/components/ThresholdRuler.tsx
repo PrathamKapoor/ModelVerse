@@ -12,8 +12,18 @@ function toX(value: number): number {
   return 60 + ((clamped - MIN_VAL) / (MAX_VAL - MIN_VAL)) * 700;
 }
 
-export function ThresholdRuler() {
-  const [phase, setPhase] = useState<"v1" | "v2">("v2");
+interface ThresholdRulerProps {
+  activeVersion?: 1 | 2;
+  onToggleVersion?: (ver: 1 | 2) => void;
+}
+
+export function ThresholdRuler({ activeVersion, onToggleVersion }: ThresholdRulerProps = {}) {
+  const [localPhase, setLocalPhase] = useState<"v1" | "v2">("v2");
+  const phase: "v1" | "v2" = activeVersion ? (activeVersion === 1 ? "v1" : "v2") : localPhase;
+  const setPhase = (next: "v1" | "v2") => {
+    setLocalPhase(next);
+    onToggleVersion?.(next === "v1" ? 1 : 2);
+  };
   const currentVal = phase === "v1" ? V1_VAL : V2_VAL;
   const xFloor = toX(THRESHOLD);
   const xV1 = toX(V1_VAL);

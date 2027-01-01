@@ -46,8 +46,17 @@ function CopyableId({ value, prefix }: { value: string; prefix: string }) {
   );
 }
 
-export function RecordedReplay({ data }: { data: ReplayDataset }) {
-  const [activeVersion, setActiveVersion] = useState<number>(1);
+export function RecordedReplay({
+  data,
+  activeVersion: controlledVersion,
+  onToggleVersion,
+}: {
+  data: ReplayDataset;
+  activeVersion?: 1 | 2;
+  onToggleVersion?: (ver: 1 | 2) => void;
+}) {
+  const [localVersion, setLocalVersion] = useState<number>(1);
+  const activeVersion = controlledVersion ?? localVersion;
   // F10: Derive selected tab from URL hash and sync with hashchange / popstate!
   const [tab, setTab] = useState<ReplayTab>(() => tabFromHash() ?? "constraints");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -91,7 +100,8 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
   const effectiveStatusFilter = statusFilter && statuses.includes(statusFilter) ? statusFilter : "";
 
   const switchVersion = (ver: number) => {
-    setActiveVersion(ver);
+    setLocalVersion(ver);
+    onToggleVersion?.(ver === 2 ? 2 : 1);
     setEventIdx(0);
     const nextRun = data.versions.find((v) => v.version === ver);
     if (nextRun && statusFilter && !nextRun.claims.some((c) => c.status === statusFilter)) {

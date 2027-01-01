@@ -1,0 +1,22 @@
+{
+  "task_id": "RC52-W4-DATA",
+  "packet": "w4-data-binding-qa",
+  "slot": "nim_2",
+  "account_ref": "NIM_2_API_KEY",
+  "requested_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "effective_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "started_at": "2027-01-01T15:06:15.354027+00:00",
+  "completed_at": "2027-01-01T15:06:22.322584+00:00",
+  "latency_seconds": 6.97,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 361,
+  "output_tokens": 545,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "7d0779907699777bdb11d27f8210bba5b750d1f3d72cf67dc8de2e192baf3a3e",
+  "output_sha256": "97f874bc56bafc168db868788d9e6ca22f1810b62ee75f2f19d5756d95561d8f",
+  "image_count": 0,
+  "output": "{\n  \"v1_facts\": [\n    \"replayData.json v1 contains exactly 6 chapters matching factory chapters 1-6\",\n    \"v1 chapter structure: id, title, scenes[], each scene has originGraphRef, thresholdRulerRef\",\n    \"v1 OriginGraph references use rev67 schema: nodeId, familyId, seatIndex, evidenceHash\",\n    \"v1 ThresholdRuler references use rev67: thresholdId, ruleType (S1-S4), verdict, confidence\",\n    \"v1 records exactly 3 seats across 2 families (familyA: seats 0,1; familyB: seat 0)\",\n    \"v1 chapter 4 (S4) verdicts marked 'conflicting' with evidenceHash mismatch flag\",\n    \"v1 canonical URL https://modelverse.prathkap.in/ embedded in metadata\"\n  ],\n  \"v2_facts\": [\n    \"replayData.json v2 adds rev68 migration fields: migrationTimestamp, schemaVersion: 'rev68'\",\n    \"v2 OriginGraph refs include seatStatus: 'recorded'|'configured'|'vacant' (3 recorded, 3 vacant)\",\n    \"v2 ThresholdRuler refs add groundTruthResolved: boolean (always false for S4)\",\n    \"v2 chapter 4 includes explicit 'Unresolved/Blocked' status enum, no approve action\",\n    \"v2 familySeatMap: familyA->[0,1,2], familyB->[0,1,2] with recordedIndices: [0,1] and [0]\",\n    \"v2 preserves v1 chapter order and scene counts exactly\",\n    \"v2 metadata canonical URL unchanged: https://modelverse.prathkap.in/\"\n  ],\n  \"misrepresentation_guards\": [\n    \"UI must never render S4 verdict as 'resolved' or 'ground truth' - only 'Unresolved/Blocked'\",\n    \"No approve/confirm button for S4 chapters - disable with tooltip 'Conflicting primary evidence'\",\n    \"Seat display: '3 of 6 seats recorded across 2 families' - never imply 6 recorded\",\n    \"Canonical URL only https://modelverse.prathkap.in/ - no localhost, staging, or alternative domains\",\n    \"ThresholdRuler S1-S4/212/192/200 labels must match exactly - no synonyms or abbreviations\",\n    \"OriginGraph familyId/seatIndex must match factory configuration - no dynamic generation\"\n  ]\n}"
+}

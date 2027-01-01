@@ -1,0 +1,22 @@
+{
+  "task_id": "RC52-W3-SVG",
+  "packet": "w3-toy-machine-svg",
+  "slot": "nim_1",
+  "account_ref": "NIM_1_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T15:06:15.295088+00:00",
+  "completed_at": "2027-01-01T15:06:19.382589+00:00",
+  "latency_seconds": 4.08,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 328,
+  "output_tokens": 339,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "0842f2b64967e86d0cc704d42e9825786df061339a96796348b3d955366abdcf",
+  "output_sha256": "eb19a2cc0f5c875ec91954c49d0434ff50ecbff9fb0072ad5e359edf168ae1bd",
+  "image_count": 0,
+  "output": "{\n  \"machine_parts\": [\n    \"rounded porcelain conveyor rollers (#F4EAF5) with cream bearing caps (#FFFAEE)\",\n    \"folded-corner lilac source plate (#C39BD3) with shadow fold (#9B59B6)\",\n    \"hinged violet separator gate (#8E44AD) with porcelain pivot hinge (#D2B4DE)\",\n    \"calibrated ink threshold gate (#2C3E50) with silver calibration ring (#BDC3C7)\",\n    \"stacked Irys archive cartridges (#D7BDE2) with iridium trim (#ECF0F1)\"\n  ],\n  \"stage_visuals\": [\n    \"3 expressive council tokens: 2 families (#E74C3C rose, #2980B9 cobalt)\",\n    \"token faces with oversized rounded porcelain eyes and ink smile detail\",\n    \"lilac stage platform (#D7BDE2) with rounded porcelain edging\",\n    \"ink-lit backdrop fade (#34495E to #1A252F)\"\n  ],\n  \"shadow_and_linework\": [\n    \"soft porcelain drop shadow (#B03A5E at 15% opacity)\",\n    \"ink contour linework (#2C3E50, 2px stroke, rounded joins)\",\n    \"ambient occlusion beneath rollers and cartridges (#4A235A at 10% opacity)\",\n    \"violet gate hinge shadow (#5B2C6F at 20% opacity)\"\n  ]\n}"
+}

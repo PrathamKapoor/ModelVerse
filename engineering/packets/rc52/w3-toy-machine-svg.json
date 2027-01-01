@@ -1,0 +1,20 @@
+{
+  "task_id": "RC52-W3-SVG",
+  "assigned_worker": "nim_1",
+  "base_sha": "2841287eb4db37b1da5d3d1f345746f4fc3a048d",
+  "dependency": "none",
+  "goal": "Specify original rounded porcelain/lilac/ink toy machine SVG primitives matching the Blender Clip A mascot world.",
+  "constraints": [
+    "Concise JSON",
+    "No ChainGPT copying",
+    "Editable SVG viewBox specs"
+  ],
+  "output_schema": {
+    "machine_parts": "list[str]",
+    "stage_visuals": "list[str]",
+    "shadow_and_linework": "list[str]"
+  },
+  "inference_budget": 2000,
+  "time_budget": 90,
+  "context_notes": "Keep the existing Blender hero clip A untouched. Below the fold, continue the same rounded porcelain toy machinery vocabulary: curved conveyor rollers, folded-corner source plates, hinged violet separator gate, 3 expressive council tokens (2 families), calibrated threshold gate, stacked Irys archive cartridges."
+}

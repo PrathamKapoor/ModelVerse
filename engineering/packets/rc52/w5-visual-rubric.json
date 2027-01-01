@@ -1,0 +1,18 @@
+{
+  "task_id": "RC52-W5-REVIEW",
+  "assigned_worker": "nim_3",
+  "base_sha": "2841287eb4db37b1da5d3d1f345746f4fc3a048d",
+  "dependency": "none",
+  "goal": "Define the concrete visual QA rubric distinguishing RC5.2 sculptural Decision Factory from RC5.1 boxed layout.",
+  "constraints": [
+    "Concise JSON",
+    "Check 320/390/768/1024/1366/1440/1920 + 200% zoom"
+  ],
+  "output_schema": {
+    "delta_checks_vs_rc51": "list[str]",
+    "critical_defect_triggers": "list[str]"
+  },
+  "inference_budget": 1800,
+  "time_budget": 90,
+  "context_notes": "W5 shares model family nemotron-3.5-super with W3 (disclosed transparently). Verify hero freeze, distinct non-boxy silhouette per chapter, no clipped SVG text, crisp contrast, readable mobile controls."
+}

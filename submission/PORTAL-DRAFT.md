@@ -1,4 +1,4 @@
-# ModelVerse 1.0 RC5.1 — Portal Draft (Copy-Paste Ready)
+# ModelVerse 1.0 RC5.2 — Portal Draft (Copy-Paste Ready)
 
 **Product name:** ModelVerse  
 **Tagline:** *Decisions that stay accountable when evidence changes.*  
@@ -38,10 +38,10 @@ Start with technical procurement and engineering reliability teams comparing ven
 
 | Field | Value / Action |
 |---|---|
-| Repository | `https://github.com/PrathamKapoor/ModelVerse` (branch **`modelverse-rc5.1`**, commit **`bd31ebf1825b0435dd23af5e85d9369ce41af058`**) |
-| Live Public Replay | **`https://modelverse-rc51.vercel.app/`** (RC4 fallback preserved at `https://modelverse-rc4.vercel.app/`) |
-| Offline Replay ZIP | `submission/ModelVerse-RC5.1-Offline-Replay.zip` |
-| Walkthrough Video | `submission/ModelVerse-RC5.1-Demo-90s.mp4` (`Fallback-30s.mp4`) |
-| Pitch Deck | `submission/ModelVerse-RC5.1-Pitch.pptx` / `ModelVerse-RC5.1-Pitch.pdf` |
-| Qualification & Ledger | `RELEASE-RC51.md`, `docs/rc51-findings-ledger.md`, `evidence/rc51-challenge-report.json` |
+| Repository | `https://github.com/PrathamKapoor/ModelVerse` (branch **`modelverse-rc5.2`**) |
+| Live Public Replay | **`https://modelverse.prathkap.in/`** (permanent custom domain on `hex-sembly/modelverse-rc51`; RC4 fallback `https://modelverse-rc4.vercel.app/`) |
+| Offline Replay ZIP | `submission/ModelVerse-RC5.2-Offline-Replay.zip` |
+| Walkthrough Video | `submission/ModelVerse-RC5.2-Demo-90s.mp4` (`Fallback-30s.mp4`) |
+| Pitch Deck | `submission/ModelVerse-RC5.2-Pitch.pptx` / `ModelVerse-RC5.2-Pitch.pdf` |
+| Qualification & Ledger | `RELEASE-RC52.md`, `docs/rc51-findings-ledger.md`, `evidence/rc51-challenge-report.json` |
 | **Owner action required** | Confirm official cutoff/terms on `https://hack2skill.com/event/irys_hackathon/dashboard/roadmap`, choose & apply root `LICENSE` if required, and submit final portal entry. |

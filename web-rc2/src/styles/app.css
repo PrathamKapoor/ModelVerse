@@ -1718,3 +1718,358 @@ summary {
   white-space: normal;
   line-height: 1.3;
 }
+
+
+/* ---------- RC5.2 Collectible Toy Decision Factory Overhaul ---------- */
+.proof-bridge {
+  border-bottom: var(--mv-rule);
+  background: var(--mv-surface);
+  padding: 0;
+}
+
+.proof-bridge-rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px clamp(16px, 2.5vw, 32px);
+  border-bottom: var(--mv-rule);
+  background: var(--mv-canvas);
+  position: relative;
+}
+
+.bridge-roller {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--mv-lavender);
+  border: 2px solid var(--mv-ink);
+  flex: none;
+}
+
+.bridge-track {
+  flex: 1;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--mv-deep-violet) 0 12px, transparent 12px 18px);
+}
+
+.bridge-token {
+  position: absolute;
+  left: 18%;
+  width: 26px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--mv-deep-violet);
+  border: 1.5px solid var(--mv-ink);
+  transition: left 480ms var(--mv-ease), background-color 300ms var(--mv-ease);
+}
+
+.bridge-token.is-v2 {
+  left: 72%;
+  background: #a22940;
+}
+
+.proof-bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: stretch;
+}
+
+.bridge-station {
+  padding: 14px clamp(14px, 2vw, 24px);
+  border-right: var(--mv-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bridge-idx {
+  font-family: var(--mv-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--mv-deep-violet);
+}
+
+.bridge-label {
+  font-family: var(--mv-font-mono);
+  font-size: 0.7rem;
+  color: var(--mv-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bridge-val {
+  font-family: var(--mv-font-display);
+  font-size: 0.96rem;
+  color: var(--mv-ink);
+  overflow-wrap: anywhere;
+}
+
+.bridge-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 24px;
+  border: 0;
+  background: var(--mv-lavender);
+  color: var(--mv-ink);
+  font-family: var(--mv-font-display);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bridge-cta:hover {
+  background: var(--mv-deep-violet);
+  color: #fff;
+}
+
+@media (max-width: 1020px) {
+  .proof-bridge-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bridge-station {
+    border-bottom: var(--mv-rule);
+  }
+  .bridge-cta {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .proof-bridge-grid {
+    grid-template-columns: 1fr;
+  }
+  .bridge-station {
+    border-right: 0;
+  }
+}
+
+/* Sculptural 6-chapter Decision Factory */
+.factory-v2-band {
+  border-bottom: var(--mv-rule);
+  background: var(--mv-canvas);
+  padding: clamp(32px, 4.5vw, 56px) clamp(16px, 3vw, 40px);
+}
+
+.factory-v2-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.factory-v2-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.factory-v2-grid {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr) 286px;
+  border: 2px solid var(--mv-ink);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--mv-surface-pure);
+}
+
+.factory-rail {
+  display: flex;
+  flex-direction: column;
+  border-right: 1.5px solid var(--mv-ink);
+  background: var(--mv-surface);
+}
+
+.fac-rail-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--mv-grid);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--mv-ink);
+  font-family: var(--mv-font-display);
+  font-weight: 600;
+}
+
+.fac-rail-btn:last-child {
+  border-bottom: 0;
+}
+
+.fac-rail-btn:hover {
+  background: #ebe4ff;
+}
+
+.fac-rail-btn.is-active {
+  background: var(--mv-deep-violet);
+  color: #ffffff;
+}
+
+.fac-rail-num {
+  font-family: var(--mv-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.fac-rail-title {
+  font-size: 0.96rem;
+}
+
+.factory-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 42%, #fafafa 0%, #eae8f2 100%);
+  border-right: 1.5px solid var(--mv-ink);
+  min-width: 0;
+}
+
+.factory-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fac-kicker {
+  font-family: var(--mv-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: #505056;
+  letter-spacing: 0.06em;
+}
+
+.fac-tag {
+  font-family: var(--mv-font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: #fafafa;
+}
+
+.fac-tag-light {
+  font-family: var(--mv-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  fill: #dcd0ff;
+  letter-spacing: 0.05em;
+}
+
+.fac-sub {
+  font-family: var(--mv-font-mono);
+  font-size: 12px;
+  fill: #171717;
+}
+
+.fac-title {
+  font-family: var(--mv-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  fill: #171717;
+}
+
+.fac-title-light {
+  font-family: var(--mv-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  fill: #fafafa;
+}
+
+.fac-title-lg {
+  font-family: var(--mv-font-display);
+  font-size: 20px;
+  font-weight: 700;
+  fill: #171717;
+}
+
+.fac-clip-overlay {
+  margin-top: 14px;
+  border: 1.5px solid var(--mv-ink);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--mv-canvas);
+}
+
+.fac-clip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--mv-surface);
+  border-bottom: 1px solid var(--mv-grid);
+}
+
+.factory-inspector {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--mv-surface);
+  min-width: 0;
+}
+
+.fac-insp-title {
+  margin: 0;
+  font-family: var(--mv-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.fac-insp-summary {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--mv-ink);
+}
+
+.fac-insp-detail {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--mv-muted);
+}
+
+.fac-insp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+@media (max-width: 1060px) {
+  .factory-v2-grid {
+    grid-template-columns: 1fr;
+  }
+  .factory-rail {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1.5px solid var(--mv-ink);
+  }
+  .fac-rail-btn {
+    border-bottom: 0;
+    border-right: 1px solid var(--mv-grid);
+    flex: none;
+    white-space: nowrap;
+  }
+  .factory-stage {
+    border-right: 0;
+    border-bottom: 1.5px solid var(--mv-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-token {
+    transition: none !important;
+  }
+}

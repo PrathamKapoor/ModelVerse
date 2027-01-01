@@ -1,0 +1,19 @@
+{
+  "task_id": "RC52-W1-DESIGN",
+  "assigned_worker": "adaption_1",
+  "base_sha": "2841287eb4db37b1da5d3d1f345746f4fc3a048d",
+  "dependency": "none",
+  "goal": "Return compact typography, stroke-weight, and rhythm spec for the Silver x Amethyst toy Decision Factory below-fold overhaul.",
+  "constraints": [
+    "Ultra-concise JSON (<250 words)",
+    "Preserve hero #E2E2E2/#F5F5F5/#171717/#7350C2/#DCD0FF/#24212E"
+  ],
+  "output_schema": {
+    "stroke_hierarchy": "list[str]",
+    "section_rhythm": "list[str]",
+    "anti_box_rules": "list[str]"
+  },
+  "inference_budget": 3800,
+  "time_budget": 90,
+  "context_notes": "RC5.2 replaces the legacy 4-card selector + big video and boxed report view with a sculptural 6-stage miniature conveyor factory (Ingest->Trace->Compare->Deliberate->Review->Reopen), curved toy rollers, physical threshold gate 212->192 vs 200, and stacked Irys cartridge cabinet."
+}

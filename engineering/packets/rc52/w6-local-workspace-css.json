@@ -1,0 +1,19 @@
+{
+  "task_id": "RC52-W6-LOCAL",
+  "assigned_worker": "nim_4",
+  "base_sha": "2841287eb4db37b1da5d3d1f345746f4fc3a048d",
+  "dependency": "none",
+  "goal": "Propose targeted CSS/a11y polish items for dissentra/web/style.css matching the Silver x Amethyst Editorial Laboratory system.",
+  "constraints": [
+    "Zero backend route changes",
+    "44px touch targets",
+    "WCAG AA contrast"
+  ],
+  "output_schema": {
+    "css_polish_rules": "list[str]",
+    "a11y_checks": "list[str]"
+  },
+  "inference_budget": 1800,
+  "time_budget": 90,
+  "context_notes": "dissentra/web/style.css already uses #e2e2e2/#f5f5f5/#171717/#7350c2/#dcd0ff. Polish sidebar depth (#24212e), crisp hairline table rules, tabular-nums, 44px controls, clean status pills, and 320px responsiveness."
+}

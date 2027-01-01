@@ -2,7 +2,7 @@
 
 ### *Decisions that stay accountable when evidence changes.*
 
-> **RC5.1 Update:** See [RELEASE-RC51.md](RELEASE-RC51.md) and [docs/rc51-findings-ledger.md](docs/rc51-findings-ledger.md) for the complete RC5.1 engineering closure (`E-R5-01..14`), `96/96` metamorphic matrix, Editorial Laboratory UI overhaul (`U-R5-01..06`), and live 6-case comparative evaluation (`evidence/rc51-challenge-report.json`). RC4 (`https://modelverse-rc4.vercel.app/`) remains preserved as the immutable fallback.
+> **RC5.2 Live Demo:** **[https://modelverse.prathkap.in/](https://modelverse.prathkap.in/)** (permanent custom domain on `hex-sembly/modelverse-rc51`) · Branch `modelverse-rc5.2`. See [RELEASE-RC52.md](RELEASE-RC52.md) for the collectible toy Decision Factory overhaul, frozen RC5.1 engine (`132/132` pytest, `96/96` numeric stress matrix), and live 6-case evaluation ([`evidence/rc51-challenge-report.json`](evidence/rc51-challenge-report.json)). RC4 (`https://modelverse-rc4.vercel.app/`), RC3, and RC1 GitHub Pages remain preserved untouched.
 
 ModelVerse is a local research and decision workspace. It lets a council of models review the same evidence independently, challenge one another, and produce a dossier whose claims, source lineage, and constraints can be checked before a human acts.
 
@@ -27,17 +27,17 @@ Brief + sources → Independent council → Anonymous objections
 
 ## Screenshot Gallery
 
-### RC5.1 Showcase — Evidence Origin Graph & Threshold Ruler (Desktop 1440px)
+### RC5.2 Showcase — The Collectible Toy Decision Factory (Desktop 1440px & Mobile 390px)
 
-![ModelVerse RC5.1 Evidence Origin Graph showing S1 and S2 deduplicating to one OmniScale root and S4 conflict](evidence/rc51-screenshots/rc51-origin-graph-1440.png)
+![ModelVerse 1.0 RC5.2 frozen hero and Conveyor of Proof bridge](evidence/rc52-browser/rc52-hero-bridge-1440.png)
 
-![ModelVerse RC5.1 Calibrated Threshold Ruler showing Bram 212 to 192 against the 200 floor](evidence/rc51-screenshots/rc51-ruler-1440.png)
+![ModelVerse 1.0 RC5.2 Station 02 Trace — shared OmniScale origin merge](evidence/rc52-browser/rc52-ch1-trace.png)
 
-### RC5.1 Showcase — Hero (Desktop 1440px) & Mobile (390px)
+![ModelVerse 1.0 RC5.2 Station 04 Deliberate — 3 council mascot tokens across 2 families](evidence/rc52-browser/rc52-ch3-deliberate.png)
 
-![ModelVerse 1.0 RC5.1 hero preserving the Decision Factory mascot and editorial grid](evidence/rc51-screenshots/rc51-hero-1440.png)
+![ModelVerse 1.0 RC5.2 Station 06 Reopen — v1 preserved vs v2 blocked](evidence/rc52-browser/rc52-ch5-reopen.png)
 
-![ModelVerse 1.0 RC5.1 mobile layout at 390px](evidence/rc51-screenshots/rc51-mobile-390.png)
+![ModelVerse 1.0 RC5.2 mobile layout at 390px](evidence/rc52-browser/rc52-mobile-390.png)
 
 ### Local FastAPI Workspace — Unified Theme (Desktop)
 

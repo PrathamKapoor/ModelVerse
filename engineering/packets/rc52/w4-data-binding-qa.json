@@ -1,0 +1,20 @@
+{
+  "task_id": "RC52-W4-DATA",
+  "assigned_worker": "nim_2",
+  "base_sha": "2841287eb4db37b1da5d3d1f345746f4fc3a048d",
+  "dependency": "none",
+  "goal": "Verify exact data-binding invariants between replayData.json v1/v2 and the 6-chapter factory, OriginGraph, and ThresholdRuler.",
+  "constraints": [
+    "Concise JSON",
+    "Never invent metrics or AI baselines",
+    "Use exact S1-S4/212/192/200/rev67/rev68 facts"
+  ],
+  "output_schema": {
+    "v1_facts": "list[str]",
+    "v2_facts": "list[str]",
+    "misrepresentation_guards": "list[str]"
+  },
+  "inference_budget": 2000,
+  "time_budget": 90,
+  "context_notes": "Ensure public UI never implies S4 resolves ground truth (it is conflicting primary evidence -> Unresolved/Blocked), never offers a fake live approve button, discloses 3 recorded seats across 2 families (6 configured), and uses https://modelverse.prathkap.in/ as canonical URL."
+}
