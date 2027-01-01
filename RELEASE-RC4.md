@@ -12,7 +12,7 @@
 | G7 Public multi-user live inference | HOLD | Deliberately out of scope. Public replay is strictly static, read-only, and credential-free. |
 | G8 Creative, UX & accessibility | GO | Frameless porcelain/lilac/violet/ink UI, 5 HD silent 720p24 Blender clips (retained from RC3), `F09/F10/F14` verified across click/Back/Forward/reload and 5 widths Tab/Shift+Tab/Escape, manual contrast `18/18`. |
 | G9 CI & reproducibility | PENDING_PUSH | Local verification running/complete; remote CI on `origin/modelverse-rc4` to run after final RC4 commit & push. |
-| G10 Public static release | PENDING_DEPLOY | Separate new Vercel Hobby project `modelverse-rc4` to be created without touching `modelverse-rc3` (`dpl_9zenAKRUwi5yYBUiEzVUMjwaQF5V`) or GitHub Pages (`0c98401a`). |
+| G10 Public static release | GO | Separate Vercel Hobby project `hex-sembly/modelverse-rc4`: **`https://modelverse-rc4.vercel.app`** (`dpl_J3PYQknrohkYdcwWCeVjcWVyX4jC`, immutable `https://modelverse-rc4-i44egb2vp-hex-sembly.vercel.app`), anonymous HTTP `200`, `index.html` SHA-256 `614eca69...` matches local build. `modelverse-rc3` and GitHub Pages (`0c98401a`) untouched. |
 
 ### Preserved Baselines (Untouched)
 - `main` / `modelverse-v1` (RC1): `0c98401a150a8af683a9b1207106ac7fd3cf9d9f` (`https://prathamkapoor.github.io/ModelVerse/`)

@@ -21,7 +21,7 @@
 | F10 | Hash-synced storyboard/tab routes across click, reload, Back, Forward | `verify_rc4_showcase.cjs` (`goBack`, `goForward`, `reload` all verified) | IMPLEMENTED_VERIFIED |
 | F11 | Hardened static replay checker + `/ModelVerse/` subpath mount | `build_static_replay.py --check --mount` + `test_f11` (2 corrupt controls fail) + `/ModelVerse/` subpath mount in `verify_rc4_showcase.cjs` | IMPLEMENTED_VERIFIED |
 | F12 | Independent Decimal feasibility oracle (100 cases, 3 domains) | `scripts/eval_rc4_benchmark.py` -> `100/100` Quorum vs `33/100` simulated plurality (`47` false approvals) vs `60/100` always-abstain. **`human_annotated_count: 0` (independent human annotation & 6-arm live paid sweep remain open).** | PARTIAL_PROGRAMMATIC_ORACLE |
-| F13 | Separate read-only RC4 Vercel deployment | Deployed to **new** project `modelverse-rc4` (RC3 & Pages untouched); see `RELEASE-RC4.md` for live URL & hashes | PENDING_DEPLOY_STEP |
+| F13 | Separate read-only RC4 Vercel deployment | Live at **`https://modelverse-rc4.vercel.app`** (`dpl_J3PYQknrohkYdcwWCeVjcWVyX4jC`, anonymous HTTP `200`, `index.html` SHA-256 `614eca69...`). RC3 (`modelverse-rc3.vercel.app`) & Pages (`0c98401a`) untouched | IMPLEMENTED_VERIFIED |
 | F14 | Native `<dialog>` Tab/Shift+Tab trap & Escape focus restore | `verify_rc4_showcase.cjs` across `320, 390, 768, 1366, 1920px` | IMPLEMENTED_VERIFIED |
 | F15 | Pinned `git checkout modelverse-rc4` + consistent `127.0.0.1:8765` | `web-rc2/src/App.tsx`, `README.md`, `scripts/browser-modelverse.cjs` | IMPLEMENTED_VERIFIED |
 

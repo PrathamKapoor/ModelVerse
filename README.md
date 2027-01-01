@@ -71,7 +71,8 @@ Python 3.12 and FastAPI serve the API and browser interface from one process. SQ
 
 ModelVerse provides four distinct paths — pick the one you need:
 
-- **Public static replay (read-only, zero keys):** [https://prathamkapoor.github.io/ModelVerse/](https://prathamkapoor.github.io/ModelVerse/) *(currently serves RC1 `0c98401a` until owner switches Pages to RC3)*
+- **Public RC4 replay (live, read-only, zero keys):** [https://modelverse-rc4.vercel.app/](https://modelverse-rc4.vercel.app/) *(separate Vercel project; RC3 fallback preserved at [https://modelverse-rc3.vercel.app/](https://modelverse-rc3.vercel.app/))*
+- **Historical RC1 Pages fallback (read-only, zero keys):** [https://prathamkapoor.github.io/ModelVerse/](https://prathamkapoor.github.io/ModelVerse/) *(RC1 `0c98401a`, preserved untouched)*
 - **Offline single-file replay (zero network/keys):** open [`submission/replay/index.html`](submission/replay/index.html) directly in a browser.
 - **Local interactive workspace (FastAPI + SQLite + Irys Blackboard):** follow steps 1–3 below (`http://127.0.0.1:8765`).
 - **Showcase & 3D animation rebuild (developers):** see step 4 below.

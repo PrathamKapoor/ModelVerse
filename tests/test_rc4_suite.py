@@ -11,9 +11,6 @@ import sqlite3
 
 import httpx
 import pytest
-from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter
-from reportlab.platypus import SimpleDocTemplate, Table, TableStyle
 
 from dissentra.api import create_app
 from dissentra.ingestion import IngestionError, parse_pdf_upload
@@ -101,14 +98,18 @@ def test_rc4_durable_reservations_survive_restart_and_block_unknown_retry(tmp_pa
 
 # --- G3: pdfplumber structured table + bbox extraction & explicit OCR 422 fallback ---
 def test_rc4_pdfplumber_extracts_table_and_bbox(tmp_path):
+    pytest.importorskip("pdfplumber")
+    rl_colors = pytest.importorskip("reportlab.lib.colors")
+    rl_pages = pytest.importorskip("reportlab.lib.pagesizes")
+    rl_plat = pytest.importorskip("reportlab.platypus")
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=letter)
-    tbl = Table([
+    doc = rl_plat.SimpleDocTemplate(buf, pagesize=rl_pages.letter)
+    tbl = rl_plat.Table([
         ["Vendor", "Metric", "Value", "Currency"],
         ["VendorA", "total cost", "1120 USD", "USD"],
         ["VendorB", "total cost", "1340 USD", "USD"],
     ])
-    tbl.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 1, colors.black)]))
+    tbl.setStyle(rl_plat.TableStyle([("GRID", (0, 0), (-1, -1), 1, rl_colors.black)]))
     doc.build([tbl])
     pdf_bytes = buf.getvalue()
 
@@ -125,7 +126,7 @@ def test_rc4_pdfplumber_extracts_table_and_bbox(tmp_path):
 
 def test_rc4_image_only_pdf_explicitly_refuses_ocr():
     # Generate a valid blank 1-page PDF via reportlab (zero text layer -> explicit OCR refusal)
-    from reportlab.pdfgen import canvas as pdf_canvas
+    pdf_canvas = pytest.importorskip("reportlab.pdfgen.canvas")
 
     buf = io.BytesIO()
     c = pdf_canvas.Canvas(buf, pagesize=(200, 200))
