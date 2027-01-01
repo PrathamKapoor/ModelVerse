@@ -1,6 +1,2 @@
 * text=auto eol=lf
 *.png -text
-engineering/OWNER-CAMPAIGN.md export-ignore
-engineering/handoffs/providers.json export-ignore
-engineering/handoffs/procurement.json export-ignore
-engineering/handoffs/quorum.json export-ignore

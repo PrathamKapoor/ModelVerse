@@ -1,46 +1,107 @@
 ﻿# Dissentra
 
-Dissentra is a local research and decision workspace. It gathers an inspectable dossier, runs isolated model assessments and anonymous reviews, checks the evidence behind the claims, and records the advisory outcome in Irys Blackboard. Its verification gate can exclude an option that misses a required constraint even when a council member favors it.
+### *Make disagreement inspectable.*
 
-## Start locally
+Dissentra is a local research and decision workspace. It lets a council of models review the same evidence independently, challenge one another, and produce a dossier whose claims, source lineage, and constraints can be checked before a human acts.
 
-Requires Python 3.12, Node.js 18 or later for Blackboard, and an authorized inference account. The tested development environment used Node.js 24.21.0. Open PowerShell in the repository and run:
+---
+
+## Why Dissentra?
+
+Three agents can agree while citing three copies of the same report. Dissentra shows how many agents agreed, which passages they cited, and where those passages came from. If a recommendation misses a hard requirement, the measured result governs the decision.
+
+## The Product Loop
+
+```text
+Brief + sources → Independent council → Anonymous objections
+       → Evidence and constraint checks → Human review → Irys Blackboard
+```
+
+1. **Frame** the question, allowed corpus, candidates and hard limits.
+2. **Deliberate** in separate model contexts, then review anonymized positions and record revisions.
+3. **Verify** exact quotes, source origins, conflicting measurements and hard requirements.
+4. **Decide** whether to recommend a candidate, qualify the result or abstain.
+5. **Review and reopen** versioned decisions with real Blackboard records and exports.
+
+## Screenshot Gallery
+
+### Evidence Desk
+
+![Dissentra evidence desk showing published and measured throughput](evidence/browser/measurement-disputes.png)
+
+### Decision Dossier
+
+![Dissentra decision dossier showing the selected and excluded options](evidence/browser/decision-desktop.png)
+
+## Core Capabilities
+
+| Capability | What you can inspect |
+| --- | --- |
+| MOSAIC research | Frozen brief, supplied sources, research questions and validation experiments |
+| Council | Isolated openings, anonymous peer objections, revisions and dissent |
+| Quorum | Quote integrity, model-assisted semantic support, shared origins and deterministic constraint checks |
+| Irys Blackboard | Versioned records, links, challenges, persistent packets and exports |
+| Recovery | Checkpoints, cancellation, a bounded retry amendment and version-specific review |
+| Evaluation | Single model, majority vote, council and verified council on the same labelled case |
+
+## System Architecture
+
+```mermaid
+flowchart LR
+    UI[Browser workspace] --> API[FastAPI]
+    API --> DB[(SQLite and local corpus)]
+    API --> Run[Run coordinator]
+    Run --> Model[Direct provider or OmniRoute]
+    Run --> Q[Quorum evidence gate]
+    Q --> BB[Irys Blackboard MCP]
+    API --> Crossref[Opt-in Crossref discovery]
+```
+
+Python 3.12 and FastAPI serve the API and browser interface from one process. SQLite stores investigations and checkpoints. The pinned Blackboard server runs as a local Node.js subprocess. Playwright covers the browser workflow.
+
+## Quickstart
+
+### 1. Clone and install
+
+Install Python 3.12, Node.js 18 or later, and Git. The recorded setup used Windows and Node.js 24.
 
 ```powershell
+git clone https://github.com/PrathamKapoor/Dissentra.git
+cd Dissentra
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 .\.venv\Scripts\python.exe scripts\install_blackboard.py
+```
+
+### 2. Configure models
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Get an API key from [NVIDIA Build](https://build.nvidia.com/) and set `NVIDIA_API_KEY` locally for the default demo. `NIM_2_API_KEY` and `NIM_3_API_KEY` override that key for their respective slots. You can open the workspace without credentials. Model execution requires a configured route and explicit consent to send the corpus.
+
+Optional Adaption routes use `ADAPTION_1_API_KEY` for GLM-5.2 and `ADAPTION_2_API_KEY` for DeepSeek. Their credit-priced calls require `DISSENTRA_ENABLE_METERED=true` and explicit authorization with a positive credit ceiling. The shared Adaption key is opt-in. For the optional gateway, see the [OmniRoute evidence and reproducible probe](evidence/omniroute.json).
+
+### 3. Start the workspace
+
+```powershell
 .\.venv\Scripts\python.exe -m dissentra
 ```
 
-Open **http://127.0.0.1:8765**. Run history and Blackboard data are stored under the ignored `.dissentra/data` directory. Set `DISSENTRA_DATA_DIR` to use a dedicated local state directory. Keep that directory when restarting.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). This serves both the UI and API. The database initializes automatically under the ignored `.dissentra/data` directory. Set `DISSENTRA_DATA_DIR` to use a different local directory. Retain that directory to reopen investigations after a restart.
 
-To configure models, copy `.env.example` to `.env` and populate your authorized numbered keys. A checkout inside the supplied launcher directory can read the existing launcher environment file at runtime. Numbered NVIDIA keys take precedence over `NVIDIA_API_KEY`. Use `ADAPTION_1_API_KEY` for GLM-5.2 and `ADAPTION_2_API_KEY` for DeepSeek. The Adaption shared key is used only with `DISSENTRA_ADAPTION_SHARED=true`. Direct Adaption calls need both `DISSENTRA_ENABLE_METERED=true` and explicit run authorization with a positive credit ceiling. Do not copy credential files into a release package.
+## Demo Flow
 
-The Connections page shows configured resources, metered policy restrictions, and real Blackboard discovery. Use **Test route** to verify NVIDIA inference with a bounded request. Verified mode requires remote inference consent and a corpus. The app sends only the phase's allowed context to the selected providers.
+1. Select **New investigation** and **Load demo dossier**. The procurement case is synthetic.
+2. Inspect the corpus and the budget, then authorize inference and start the verified council. The default uses three independent seats across two model families.
+3. In **Evidence**, compare the reports that cite the same bulletin with the independent lab measurements.
+4. In **Decision**, inspect Bram's 1,120 USD cost and 212 jobs/hour throughput, the excluded candidates and the uncertainty that remains.
+5. Record a version-specific advisory review, download a dossier or Blackboard report, and reopen the run after restarting the service.
 
-## Demo
+The [candidate dossier](evidence/candidate-procurement.json) and [revision proof](evidence/candidate-revision-proof.json) capture the real workflow. A [public-source architecture dossier](evidence/public-database-dossier.json) captures an abstention.
 
-1. Open **New investigation** and choose **Load demo dossier**. It is a controlled procurement scenario with two secondary reports and one primary lab source.
-2. Review the source preview and hard requirements. Select the default three verified seats. They use two effective models across three separate requests. Authorize remote inference and start.
-3. Follow the timeline through research, independent openings, anonymous objections, revisions, and Quorum verification. Inspect Evidence for shared origin, quote checks, and the discrepant measurements.
-4. Open Decision. The expected feasible candidate is **Bram**, measured at **1,120 USD** and **212 jobs/hour**. The gate excludes Aster for throughput and Cinder for cost. Any unresolved claims remain visible.
-5. Download JSON, Markdown, HTML, or the actual Blackboard report. Use the advisory review control to approve, reject, or request a revision. Each review applies to the displayed dossier version.
-6. Restart the app with the same local data directory. Reopen the same history entry and check the board and revision in the dossier. [Recorded process restart proof](evidence/procurement-restart.json)
-
-When a provider produces invalid output or reaches an execution cap, the run retains valid checkpoints. Resume from the same phase. The recovery control can authorize one bounded time and attempt increase while leaving the original brief, token ceiling, and spend ceiling intact.
-
-For a second scenario, use [the public-source database fixture](fixtures/public-database-architecture.json). It compares a shared SQLite WAL file, a SQLite proxy, and PostgreSQL using official documentation. The saved live run abstained because its unresolved material claims prevented an unconditional recommendation. See [its dossier](evidence/public-database-dossier.json).
-
-```powershell
-.\.venv\Scripts\python.exe scripts\run_dossier.py fixtures\public-database-architecture.json --consent
-```
-
-## Evidence intake
-
-Upload text or Markdown, paste a corpus, or opt into Crossref bibliographic discovery. Crossref results remain metadata-only. For a hard numeric gate, a primary source passage must contain one unambiguous row in the form `Candidate metric: value unit`. For example, `Bram total cost: 1120 USD`. Dissentra preserves the verbatim passage and a line locator. General qualitative claims use isolated semantic review, with explicit abstention when evidence is insufficient.
-
-## Verification
+## Verification & Testing
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pytest==9.0.2
@@ -53,17 +114,22 @@ $env:DISSENTRA_ASSERT_FULL = '1'
 node scripts/browser-smoke.cjs YOUR_VERIFIED_RUN_ID
 ```
 
-The model comparison uses the same labelled dossier and reports actual invocation usage, budget differences, claim integrity, origins, and hard-constraint checks. It makes real developer-tier NVIDIA requests with explicit authorization.
+The browser assets are served directly and require no frontend build. The recorded candidate passed 42 deterministic and API tests plus live MCP, browser and process recovery checks. The [benchmark](evidence/benchmark.json) covers one synthetic case. All four strategies selected Bram.
 
-```powershell
-.\.venv\Scripts\python.exe scripts\benchmark.py --live-consent --url http://127.0.0.1:8765
-```
+## Documentation
 
-OmniRoute is an optional external gateway. The probe boots a separate authenticated, NVIDIA-only instance on loopback and tests the pinned route. Use a free-only single-provider gateway configuration for `DISSENTRA_OMNI_FREE_NVIDIA`. Other gateway routes with unbounded cost are withheld. The direct provider adapter remains the default.
+| Document | What it covers |
+| --- | --- |
+| [Architecture and recovery](FLOW.md) | Pipeline, persistence and checkpoints |
+| [Release qualification](RELEASE.md) | Live evidence and release boundaries |
+| [Verification evidence](TEST-RESULTS.json) | Commands, results and test scope |
+| [Security](SECURITY.md) | Local trust boundaries and advisories |
+| [Third-party notices](THIRD_PARTY.md) | Upstream dependencies, licenses and references |
+| [Engineering handoff](HANDOFF.md) | Implementation ownership and continuation |
 
-```powershell
-npm install --prefix .dissentra/omniroute --save-exact omniroute@3.8.56
-.\.venv\Scripts\python.exe scripts\omniroute_probe.py --consent --product-run
-```
+## Known Limitations
 
-[Architecture and recovery](FLOW.md) · [Verification evidence](TEST-RESULTS.json) · [Release qualification](RELEASE.md) · [Resume development](HANDOFF.md) · [Attribution](THIRD_PARTY.md)
+- The server targets a single local operator on loopback.
+- Crossref discovery returns bibliographic metadata. The supported corpus inputs are pasted text and text or Markdown uploads.
+- Hard numeric limits use exact primary lines such as `Bram total cost: 1120 USD`. Semantic review is model-assisted and can abstain.
+- The comparison covers one synthetic case. Adaption inference, AO, Promptfoo and PDF ingestion are outside the qualified workflow.
