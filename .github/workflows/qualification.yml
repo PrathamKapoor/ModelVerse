@@ -1,0 +1,83 @@
+name: ModelVerse qualification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local:
+    name: Local profile on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.12.16'
+          - os: windows-2025
+            python: '3.12.10'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.21.0'
+      - name: Install version-pinned dependencies
+        run: >
+          python -m pip install -r requirements.lock.txt
+          pytest==9.0.2 packaging==26.4 pluggy==1.7.0
+          iniconfig==2.3.1 Pygments==2.21.1 "colorama==0.4.6; sys_platform == 'win32'"
+      - name: Check Python package compatibility
+        run: python -m pip check
+      - name: Compile Python sources
+        run: python -m compileall -q dissentra modelverse scripts tests
+      - name: Test without provider credentials
+        run: python -m pytest -q --basetemp .dissentra/ci-pytest tests
+      - name: Score synthetic Quorum cases
+        run: python -m scripts.quorum_benchmark
+      - name: Verify generated static replay copies
+        run: python scripts/build_static_replay.py --check
+      - name: Install Playwright dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium on Linux
+        if: runner.os == 'Linux'
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Install Chromium on Windows
+        if: runner.os == 'Windows'
+        run: npx --no-install playwright install chromium
+      - name: Recorded replay browser check
+        run: node scripts/ci_browser_smoke.cjs
+
+  container:
+    name: Loopback container smoke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build source image
+        run: docker build -t modelverse:ci .
+      - name: Check application, Blackboard bootstrap and captured replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          container="$(docker run --detach --read-only --tmpfs /tmp:rw,nosuid,nodev,mode=1777 --publish 127.0.0.1::8765 modelverse:ci)"
+          trap 'docker logs "$container"; docker stop "$container" >/dev/null; docker rm -v "$container" >/dev/null' EXIT
+          address="$(docker port "$container" 8765/tcp)"
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 "http://$address/health"
+          curl --fail --silent --show-error --max-time 30 "http://$address/ready"
+          curl --fail --silent --show-error "http://$address/v1/replay" | python3 -c 'import json,sys; assert json.load(sys.stdin)["replay"] is True'

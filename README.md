@@ -1,14 +1,14 @@
-﻿# Dissentra
+# ModelVerse
 
-### *Make disagreement inspectable.*
+### *Intelligence through disagreement.*
 
-Dissentra is a local research and decision workspace. It lets a council of models review the same evidence independently, challenge one another, and produce a dossier whose claims, source lineage, and constraints can be checked before a human acts.
+ModelVerse is a local research and decision workspace. It lets a council of models review the same evidence independently, challenge one another, and produce a dossier whose claims, source lineage, and constraints can be checked before a human acts.
 
 ---
 
-## Why Dissentra?
+## Why ModelVerse?
 
-Three agents can agree while citing three copies of the same report. Dissentra shows how many agents agreed, which passages they cited, and where those passages came from. If a recommendation misses a hard requirement, the measured result governs the decision.
+Three agents can agree while citing three copies of the same report. ModelVerse shows how many agents agreed, which passages they cited, and where those passages came from. If a recommendation misses a hard requirement, the measured result governs the decision.
 
 ## The Product Loop
 
@@ -27,11 +27,11 @@ Brief + sources → Independent council → Anonymous objections
 
 ### Evidence Desk
 
-![Dissentra evidence desk showing published and measured throughput](evidence/browser/measurement-disputes.png)
+![ModelVerse evidence desk showing published and measured throughput](evidence/modelverse-browser/measurement-dispute.png)
 
 ### Decision Dossier
 
-![Dissentra decision dossier showing the selected and excluded options](evidence/browser/decision-desktop.png)
+![ModelVerse decision dossier showing the selected and excluded options](evidence/modelverse-browser/replay-decision.png)
 
 ## Core Capabilities
 
@@ -66,8 +66,8 @@ Python 3.12 and FastAPI serve the API and browser interface from one process. SQ
 Install Python 3.12, Node.js 18 or later, and Git. The recorded setup used Windows and Node.js 24.
 
 ```powershell
-git clone https://github.com/PrathamKapoor/Dissentra.git
-cd Dissentra
+git clone https://github.com/PrathamKapoor/ModelVerse.git
+cd ModelVerse
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 .\.venv\Scripts\python.exe scripts\install_blackboard.py
@@ -81,15 +81,17 @@ Copy-Item .env.example .env
 
 Get an API key from [NVIDIA Build](https://build.nvidia.com/) and set `NVIDIA_API_KEY` locally for the default demo. `NIM_2_API_KEY` and `NIM_3_API_KEY` override that key for their respective slots. You can open the workspace without credentials. Model execution requires a configured route and explicit consent to send the corpus.
 
-Optional Adaption routes use `ADAPTION_1_API_KEY` for GLM-5.2 and `ADAPTION_2_API_KEY` for DeepSeek. Their credit-priced calls require `DISSENTRA_ENABLE_METERED=true` and explicit authorization with a positive credit ceiling. The shared Adaption key is opt-in. For the optional gateway, see the [OmniRoute evidence and reproducible probe](evidence/omniroute.json).
+Optional Adaption routes use `ADAPTION_1_API_KEY` for GLM-5.2 and `ADAPTION_2_API_KEY` for DeepSeek. Their credit-priced calls require `MODELVERSE_ENABLE_METERED=true` and explicit authorization with a positive credit ceiling. The shared Adaption key is opt-in. Account and global credit reservations apply per local UTC day. Provider balances remain unknown when unavailable. For the optional gateway, see the [OmniRoute evidence and reproducible probe](evidence/omniroute.json).
 
 ### 3. Start the workspace
 
 ```powershell
-.\.venv\Scripts\python.exe -m dissentra
+.\.venv\Scripts\python.exe -m modelverse
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765). This serves both the UI and API. The database initializes automatically under the ignored `.dissentra/data` directory. Set `DISSENTRA_DATA_DIR` to use a different local directory. Retain that directory to reopen investigations after a restart.
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The same service serves the browser and API. The previous `.dissentra/data` path and `DISSENTRA_DATA_DIR` remain supported. `MODELVERSE_DATA_DIR` explicitly selects a different directory. The legacy CLI and Python imports still work.
+
+Select **Explore recorded case** for a read-only view of the captured synthetic investigation and subsequent reopening. Replay requires no API key. An optional offline [judge replay](submission/replay/index.html) ships with the source.
 
 ## Demo Flow
 
@@ -99,7 +101,7 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765). This serves both the UI and
 4. In **Decision**, inspect Bram's 1,120 USD cost and 212 jobs/hour throughput, the excluded candidates and the uncertainty that remains.
 5. Record a version-specific advisory review, download a dossier or Blackboard report, and reopen the run after restarting the service.
 
-The [candidate dossier](evidence/candidate-procurement.json) and [revision proof](evidence/candidate-revision-proof.json) capture the real workflow. A [public-source architecture dossier](evidence/public-database-dossier.json) captures an abstention.
+The [candidate dossier](evidence/candidate-procurement.json) and [revision proof](evidence/modelverse-live/living-decision.json) capture the real workflow. A [public-source architecture dossier](evidence/public-database-dossier.json) captures an abstention.
 
 ## Verification & Testing
 
@@ -110,11 +112,11 @@ The [candidate dossier](evidence/candidate-procurement.json) and [revision proof
 .\.venv\Scripts\python.exe -m scripts.test_irys_recovery
 npm ci
 npx playwright install chromium
-$env:DISSENTRA_ASSERT_FULL = '1'
-node scripts/browser-smoke.cjs YOUR_VERIFIED_RUN_ID
+$env:MODELVERSE_BROWSER_INGESTION = '1'
+node scripts/browser-modelverse.cjs
 ```
 
-The browser assets are served directly and require no frontend build. The recorded candidate passed 42 deterministic and API tests plus live MCP, browser and process recovery checks. The [benchmark](evidence/benchmark.json) covers one synthetic case. All four strategies selected Bram.
+The browser assets are served directly and require no frontend build. The [current test ledger](TEST-RESULTS.json) separates deterministic checks from real provider, browser and Irys evidence. The [live benchmark](evidence/modelverse-live/comparison.json) covers one synthetic case. All four strategies selected Bram.
 
 ## Documentation
 
@@ -130,6 +132,20 @@ The browser assets are served directly and require no frontend build. The record
 ## Known Limitations
 
 - The server targets a single local operator on loopback.
-- Crossref discovery returns bibliographic metadata. The supported corpus inputs are pasted text and text or Markdown uploads.
+- Crossref discovery returns bibliographic metadata. Add pasted text, local text/Markdown files, two vetted plain-text RFC URLs with consent, or text-layer PDFs up to 1 MiB and 20 pages. PDF evidence uses page-qualified locators. Scanned or encrypted PDFs require a usable text excerpt.
 - Hard numeric limits use exact primary lines such as `Bram total cost: 1120 USD`. Semantic review is model-assisted and can abstain.
-- The comparison covers one synthetic case. Adaption inference, AO, Promptfoo and PDF ingestion are outside the qualified workflow.
+- The comparison covers one synthetic case. AO, Promptfoo, arbitrary URL retrieval, OCR, and a hosted multi-user inference service are outside the qualified scope.
+
+
+## Backup and rollback
+
+Stop the local server that owns the data directory before backing up. The command creates a verified snapshot in a new directory. Restore always targets a new directory, so rollback is selecting your previous data directory again rather than overwriting it.
+
+```powershell
+.\.venv\Scripts\python.exe -m modelverse.state backup .dissentra\data .dissentra/backup-1
+.\.venv\Scripts\python.exe -m modelverse.state restore .dissentra/backup-1 .dissentra/restored-data
+$env:MODELVERSE_DATA_DIR = (Resolve-Path .dissentra/restored-data).Path
+.\.venv\Scripts\python.exe -m modelverse
+```
+
+Keep state snapshots private. For the verified deployment boundary and container instructions, see the [submission kit](submission/README.md).

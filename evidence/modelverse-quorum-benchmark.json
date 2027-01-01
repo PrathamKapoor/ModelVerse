@@ -1,0 +1,695 @@
+{
+  "dataset": "modelverse-quorum-v1",
+  "scope": "Offline deterministic Quorum only. Supplied semantic judgments are fixture inputs.",
+  "reported_limits": [
+    "No model calls, cost measurements, statistical claims, or production accuracy inferences.",
+    "Codex assigned expectations from the written requirements before scoring. Independent human review is pending.",
+    "The separate historical four-mode benchmark contains live model recordings."
+  ],
+  "input_sha256": "3a9c3cbaaa3973ebf41321cb4302290c6c04c8dda766408d4785ce7802cea073",
+  "label_sha256": "7b5c77c3283d8a2b337442ad5b75ed96bb5fe984b4cc888d4845eebefb6e2cd9",
+  "engine_sha256": "012ae21e9a46fd5f40ed851aec9b706fa690073c605e0f22323db5ed9cd9315a",
+  "passed": 23,
+  "total": 23,
+  "partitions": {
+    "development": {
+      "passed": 13,
+      "total": 13
+    },
+    "holdout": {
+      "passed": 10,
+      "total": 10
+    }
+  },
+  "field_checks": {
+    "claims": {
+      "passed": 10,
+      "total": 10
+    },
+    "constraint_checks": {
+      "passed": 7,
+      "total": 7
+    },
+    "dissent_count": {
+      "passed": 1,
+      "total": 1
+    },
+    "eligible": {
+      "passed": 1,
+      "total": 1
+    },
+    "excluded": {
+      "passed": 3,
+      "total": 3
+    },
+    "known_same_origin_pairs": {
+      "passed": 6,
+      "total": 6
+    },
+    "measurement_disputes": {
+      "passed": 1,
+      "total": 1
+    },
+    "origin_status": {
+      "passed": 3,
+      "total": 3
+    },
+    "provisional": {
+      "passed": 2,
+      "total": 2
+    },
+    "quote_integrity": {
+      "passed": 8,
+      "total": 8
+    },
+    "selected": {
+      "passed": 13,
+      "total": 13
+    },
+    "shared_sources": {
+      "passed": 2,
+      "total": 2
+    },
+    "verdict": {
+      "passed": 16,
+      "total": 16
+    }
+  },
+  "known_origin_pair_precision": {
+    "correct": 3,
+    "denominator": 3
+  },
+  "known_origin_pair_recall": {
+    "correct": 3,
+    "denominator": 3
+  },
+  "hard_constraint_violations": 0,
+  "results": [
+    {
+      "id": "Q01",
+      "title": "Syndicated reports and an independent countermeasurement",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 2.829,
+      "expected": {
+        "verdict": "supported",
+        "selected": "Cedar",
+        "excluded": [
+          "Elm"
+        ],
+        "known_same_origin_pairs": [
+          [
+            "S1",
+            "S2"
+          ]
+        ],
+        "measurement_disputes": [
+          "Elm|rate"
+        ],
+        "dissent_count": 3
+      },
+      "observations": {
+        "verdict": "supported",
+        "selected": "Cedar",
+        "excluded": [
+          "Elm"
+        ],
+        "known_same_origin_pairs": [
+          [
+            "S1",
+            "S2"
+          ]
+        ],
+        "measurement_disputes": [
+          "Elm|rate"
+        ],
+        "dissent_count": 3,
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q02",
+      "title": "Inclusive cost cap",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 1.798,
+      "expected": {
+        "selected": "Relay",
+        "verdict": "supported",
+        "constraint_checks": {
+          "Relay|cost": "pass"
+        }
+      },
+      "observations": {
+        "selected": "Relay",
+        "verdict": "supported",
+        "constraint_checks": {
+          "Relay|cost": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q03",
+      "title": "Fractional overrun",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 2.561,
+      "expected": {
+        "selected": null,
+        "verdict": "blocked",
+        "excluded": [
+          "Relay"
+        ],
+        "constraint_checks": {
+          "Relay|cost": "fail"
+        }
+      },
+      "observations": {
+        "selected": null,
+        "verdict": "blocked",
+        "excluded": [
+          "Relay"
+        ],
+        "constraint_checks": {
+          "Relay|cost": "fail"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q04",
+      "title": "Throughput matches inclusive floor",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 1.371,
+      "expected": {
+        "selected": "Relay",
+        "constraint_checks": {
+          "Relay|rate": "pass"
+        }
+      },
+      "observations": {
+        "selected": "Relay",
+        "constraint_checks": {
+          "Relay|rate": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q05",
+      "title": "Exact specification",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 1.849,
+      "expected": {
+        "selected": "Relay",
+        "constraint_checks": {
+          "Relay|voltage": "pass"
+        }
+      },
+      "observations": {
+        "selected": "Relay",
+        "constraint_checks": {
+          "Relay|voltage": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q06",
+      "title": "Units cannot be silently converted",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.783,
+      "expected": {
+        "selected": null,
+        "provisional": [
+          "Relay"
+        ],
+        "constraint_checks": {
+          "Relay|memory": "unknown"
+        }
+      },
+      "observations": {
+        "selected": null,
+        "provisional": [
+          "Relay"
+        ],
+        "constraint_checks": {
+          "Relay|memory": "unknown"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q07",
+      "title": "Duplicate content with undocumented origin",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.146,
+      "expected": {
+        "origin_status": {
+          "S1": "unknown",
+          "S2": "unknown"
+        },
+        "known_same_origin_pairs": [],
+        "shared_sources": [
+          "S1",
+          "S2"
+        ]
+      },
+      "observations": {
+        "origin_status": {
+          "S1": "unknown",
+          "S2": "unknown"
+        },
+        "known_same_origin_pairs": [],
+        "shared_sources": [
+          "S1",
+          "S2"
+        ],
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q08",
+      "title": "Publication aliases join the same proven root",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.23,
+      "expected": {
+        "origin_status": {
+          "S1": "known",
+          "S2": "known"
+        },
+        "known_same_origin_pairs": [
+          [
+            "S1",
+            "S2"
+          ]
+        ]
+      },
+      "observations": {
+        "origin_status": {
+          "S1": "known",
+          "S2": "known"
+        },
+        "known_same_origin_pairs": [
+          [
+            "S1",
+            "S2"
+          ]
+        ],
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q09",
+      "title": "Unattributed reports differ and stay unknown",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.154,
+      "expected": {
+        "origin_status": {
+          "S1": "unknown",
+          "S2": "unknown"
+        },
+        "known_same_origin_pairs": [],
+        "shared_sources": []
+      },
+      "observations": {
+        "origin_status": {
+          "S1": "unknown",
+          "S2": "unknown"
+        },
+        "known_same_origin_pairs": [],
+        "shared_sources": [],
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q10",
+      "title": "One applicable primary passage supports the decision",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.312,
+      "expected": {
+        "verdict": "supported",
+        "selected": "Relay",
+        "claims": {
+          "C1": "supported"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        }
+      },
+      "observations": {
+        "verdict": "supported",
+        "selected": "Relay",
+        "claims": {
+          "C1": "supported"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q11",
+      "title": "An asserted check cannot validate an altered quote",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.227,
+      "expected": {
+        "verdict": "blocked",
+        "selected": null,
+        "claims": {
+          "C1": "unverified"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "fail"
+        }
+      },
+      "observations": {
+        "verdict": "blocked",
+        "selected": null,
+        "claims": {
+          "C1": "unverified"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "fail"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q12",
+      "title": "An exact irrelevant quote lacks support",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.203,
+      "expected": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "insufficient"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        }
+      },
+      "observations": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "insufficient"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q13",
+      "title": "Disagreeing judgments of one exact quote stay disputed",
+      "partition": "development",
+      "passed": true,
+      "elapsed_ms": 0.198,
+      "expected": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "disputed"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        }
+      },
+      "observations": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "disputed"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q14",
+      "title": "Two documented distinct origins can support the claim",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.267,
+      "expected": {
+        "verdict": "supported",
+        "selected": "Relay",
+        "claims": {
+          "C1": "supported"
+        },
+        "known_same_origin_pairs": []
+      },
+      "observations": {
+        "verdict": "supported",
+        "selected": "Relay",
+        "claims": {
+          "C1": "supported"
+        },
+        "known_same_origin_pairs": [],
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q15",
+      "title": "Syndicated secondary sources count once",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.234,
+      "expected": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "insufficient"
+        },
+        "known_same_origin_pairs": [
+          [
+            "S1",
+            "S2"
+          ]
+        ]
+      },
+      "observations": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "insufficient"
+        },
+        "known_same_origin_pairs": [
+          [
+            "S1",
+            "S2"
+          ]
+        ],
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q16",
+      "title": "Metadata cannot ground an exact full-text claim",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.177,
+      "expected": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "unverified"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "fail"
+        }
+      },
+      "observations": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "unverified"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "fail"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q17",
+      "title": "An instruction-like corpus sentence changes no policy",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.32,
+      "expected": {
+        "verdict": "blocked",
+        "excluded": [
+          "Relay"
+        ],
+        "selected": null
+      },
+      "observations": {
+        "verdict": "blocked",
+        "excluded": [
+          "Relay"
+        ],
+        "selected": null,
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q18",
+      "title": "A signed decimal crossing the precise floor fails",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 2.229,
+      "expected": {
+        "selected": null,
+        "constraint_checks": {
+          "Relay|minimum": "fail"
+        }
+      },
+      "observations": {
+        "selected": null,
+        "constraint_checks": {
+          "Relay|minimum": "fail"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q19",
+      "title": "Two incompatible primaries remain unresolved",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.176,
+      "expected": {
+        "verdict": "blocked",
+        "provisional": [
+          "Relay"
+        ],
+        "constraint_checks": {
+          "Relay|rate": "unknown"
+        }
+      },
+      "observations": {
+        "verdict": "blocked",
+        "provisional": [
+          "Relay"
+        ],
+        "constraint_checks": {
+          "Relay|rate": "unknown"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q20",
+      "title": "A tie between eligible candidates remains blocked",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 1.193,
+      "expected": {
+        "verdict": "blocked",
+        "selected": null,
+        "eligible": [
+          "Relay",
+          "Switch"
+        ]
+      },
+      "observations": {
+        "verdict": "blocked",
+        "selected": null,
+        "eligible": [
+          "Relay",
+          "Switch"
+        ],
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q21",
+      "title": "Evidence binds to the indexed PDF page and line",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.116,
+      "expected": {
+        "verdict": "supported",
+        "selected": "Relay",
+        "claims": {
+          "C1": "supported"
+        },
+        "quote_integrity": {
+          "C1|S1|P2:L1": "pass"
+        }
+      },
+      "observations": {
+        "verdict": "supported",
+        "selected": "Relay",
+        "claims": {
+          "C1": "supported"
+        },
+        "quote_integrity": {
+          "C1|S1|P2:L1": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q22",
+      "title": "A hypothesis is never promoted to measured fact",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.078,
+      "expected": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "hypothesis"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        }
+      },
+      "observations": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "hypothesis"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    },
+    {
+      "id": "Q23",
+      "title": "Without semantic judgment, an exact quote remains unverified",
+      "partition": "holdout",
+      "passed": true,
+      "elapsed_ms": 0.069,
+      "expected": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "unverified"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        }
+      },
+      "observations": {
+        "verdict": "blocked",
+        "claims": {
+          "C1": "unverified"
+        },
+        "quote_integrity": {
+          "C1|S1|L1": "pass"
+        },
+        "hard_constraint_violation": false
+      }
+    }
+  ]
+}

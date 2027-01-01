@@ -1,0 +1,291 @@
+{
+  "cases": [
+    {
+      "id": "PROCUREMENT-01",
+      "acceptance_refs": [
+        "B01",
+        "T12",
+        "T14"
+      ],
+      "dataset_version": "procurement-v1",
+      "title": "Synthetic procurement: shared reports and hard constraints",
+      "synthetic": true,
+      "expected_candidate": "Bram",
+      "failures": {
+        "Aster": "sustained throughput",
+        "Cinder": "total cost"
+      },
+      "same_origin": [
+        "S1",
+        "S2"
+      ],
+      "independent_origin": "S3",
+      "basis": "Primary report lines L3-L8 and explicit lineage in each report's first line.",
+      "corpus_sha256": "f084927b89083cf8847d069c35769406c9275df3a5eee6f2a5f1e92ad4c12d24",
+      "fixture_file_sha256_at_launch": "f4b440da3543a9f31d34ee8547893c4740501c935647207a94bfa39b22efd92a"
+    }
+  ],
+  "results": [
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "single",
+      "run_id": "fd913822823a4351aaedfec69d6eb9ee",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "awaiting_review",
+      "verdict": "qualified",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 0
+      },
+      "opening_votes": {
+        "Bram": 1
+      },
+      "opening_count": 1,
+      "unresolved_positions": [],
+      "opening_abstentions": 0,
+      "source_origin_pairs": null,
+      "hard_constraint_failures_detected": null,
+      "unknown_origin_count": null,
+      "material_claims_without_support": null,
+      "citation_integrity": null,
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "attempts": 1,
+      "budget_amendments": [],
+      "attempt_statuses": {
+        "succeeded": 1
+      },
+      "input_tokens": 2586,
+      "output_tokens": 634,
+      "cost_credits": "0",
+      "elapsed_seconds": 7.25,
+      "provider_latency_ms_sum": 7109,
+      "timed_provider_attempts": 1,
+      "dissent_retained": 0,
+      "irys": {
+        "status": "not_required",
+        "board_id": null,
+        "revision": null,
+        "packet_id": null
+      },
+      "observation": "Submitted and polled using the local benchmark API client."
+    },
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "vote",
+      "run_id": "90271ca04a084f22820a3e33763fc5f5",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "awaiting_review",
+      "verdict": "qualified",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 1
+      },
+      "opening_votes": {
+        "Bram": 3
+      },
+      "opening_count": 3,
+      "unresolved_positions": [],
+      "opening_abstentions": 0,
+      "source_origin_pairs": null,
+      "hard_constraint_failures_detected": null,
+      "unknown_origin_count": null,
+      "material_claims_without_support": null,
+      "citation_integrity": null,
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "attempts": 3,
+      "budget_amendments": [],
+      "attempt_statuses": {
+        "succeeded": 3
+      },
+      "input_tokens": 7761,
+      "output_tokens": 2216,
+      "cost_credits": "0",
+      "elapsed_seconds": 15.22,
+      "provider_latency_ms_sum": 21735,
+      "timed_provider_attempts": 3,
+      "dissent_retained": 0,
+      "irys": {
+        "status": "not_required",
+        "board_id": null,
+        "revision": null,
+        "packet_id": null
+      },
+      "observation": "Submitted and polled using the local benchmark API client."
+    },
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "council",
+      "run_id": "fcaafba9e8d84def8308e7cfddb0bd25",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "awaiting_review",
+      "verdict": "qualified",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 1
+      },
+      "opening_votes": {
+        "Bram": 3
+      },
+      "opening_count": 3,
+      "unresolved_positions": [],
+      "opening_abstentions": 0,
+      "source_origin_pairs": null,
+      "hard_constraint_failures_detected": null,
+      "unknown_origin_count": null,
+      "material_claims_without_support": null,
+      "citation_integrity": null,
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "attempts": 10,
+      "budget_amendments": [],
+      "attempt_statuses": {
+        "succeeded": 9,
+        "invalid_output": 1
+      },
+      "input_tokens": 38398,
+      "output_tokens": 5321,
+      "cost_credits": "0",
+      "elapsed_seconds": 38.33,
+      "provider_latency_ms_sum": 61484,
+      "timed_provider_attempts": 10,
+      "dissent_retained": 0,
+      "irys": {
+        "status": "not_required",
+        "board_id": null,
+        "revision": null,
+        "packet_id": null
+      },
+      "observation": "Submitted and polled using the local benchmark API client."
+    },
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "verified",
+      "run_id": "16e0b2926a3b473bbf48e03d949dca04",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "completed",
+      "verdict": "supported",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 1
+      },
+      "opening_votes": {
+        "Bram": 3
+      },
+      "opening_count": 3,
+      "unresolved_positions": [],
+      "opening_abstentions": 0,
+      "source_origin_pairs": {
+        "count": 3,
+        "total": 3
+      },
+      "hard_constraint_failures_detected": {
+        "count": 2,
+        "total": 2
+      },
+      "unknown_origin_count": 0,
+      "material_claims_without_support": {
+        "count": 0,
+        "total": 13
+      },
+      "citation_integrity": {
+        "count": 18,
+        "total": 18
+      },
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "attempts": 13,
+      "budget_amendments": [],
+      "attempt_statuses": {
+        "succeeded": 13
+      },
+      "input_tokens": 45872,
+      "output_tokens": 6811,
+      "cost_credits": "0",
+      "elapsed_seconds": null,
+      "provider_latency_ms_sum": 78889,
+      "timed_provider_attempts": 13,
+      "dissent_retained": 0,
+      "irys": {
+        "status": "synced",
+        "board_id": "dissentra-77c2b9efeb5f2bb1ad6f1489b72f8231",
+        "revision": 67,
+        "packet_id": "614d413ff9d18aa9970df816a3ae9a1b5cc715fd9afd0e236720543abb0ff785"
+      },
+      "observation": "Reused matching live run."
+    }
+  ],
+  "started_at": "2027-01-01T05:02:37.765380+00:00",
+  "limitations": [
+    "One synthetic case per mode. Outcomes are descriptive.",
+    "Case and available model identities are matched. Single mode uses the first seat only.",
+    "A shared upper budget is used. Each strategy can consume different calls and tokens.",
+    "Post-hoc semantic labels for individual claims are not independently scored by this runner.",
+    "A missing value represents unavailable measurement or a stage not implemented by that comparator.",
+    "Polling elapsed time is recorded only for launches by this runner and includes local orchestration.",
+    "Freeform positions are unresolved and excluded from opening agreement denominators.",
+    "Council slots repeat a model. Openings are separate requests, with reduced model diversity."
+  ],
+  "policy": {
+    "max_calls": 24,
+    "max_seconds": 750,
+    "max_tokens": 2100,
+    "max_total_tokens": 250000,
+    "seats": [
+      "nim_2",
+      "nim_3",
+      "nim_3"
+    ],
+    "allow_unknown_cost": false,
+    "spend_cap_credits": 0
+  },
+  "updated_at": "2027-01-01T05:03:39.905857+00:00"
+}

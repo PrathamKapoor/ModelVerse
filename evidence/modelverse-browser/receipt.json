@@ -1,0 +1,15 @@
+{
+  "kind": "Playwright real loopback API",
+  "passed": 7,
+  "checks": [
+    "Landing uses recorded values, keyboard skip works, and 320–1440px layouts fit",
+    "Archived claims are searchable and recorded shared origin and dispute are visible",
+    "Original approval and recorded Blackboard export are visible without live decision controls",
+    "Archived revision shows Blackboard reopening, survives reload, and links back to the original",
+    "Real PDF upload preserved extracted text; vetted web options require consent",
+    "Consent-bound allowlisted RFC retrieval adds actual source text",
+    "No uncaught browser errors and no model execution or run mutation issued"
+  ],
+  "base": "http://127.0.0.1:8767",
+  "browser": "143.0.7499.4"
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ModelVerse · Recorded procurement replay</title>
+<style>
+:root { font-family: system-ui,sans-serif; color: #171a2b; background: #f5f3ee; line-height: 1.65; }
+body { margin: 0; } main { width: min(92%, 58rem); margin: 2rem auto 5rem; }
+h1, h2 { line-height: 1.15; } h1 { font-family: Georgia,serif; font-size: clamp(2.1rem,6vw,3.7rem); }
+h2 { font-size: clamp(1.4rem,4vw,2rem); } section { margin: 2rem 0; padding-top: 1.6rem; border-top: 1px solid #928fa0; }
+nav a { margin-right: 1rem; } a { color: #30226a; } a:focus-visible { outline: 3px solid #30226a; outline-offset: 3px; }
+table { width: 100%; border-collapse: collapse; overflow-wrap: anywhere; }
+th,td { padding: 0.55rem; border-bottom: 1px solid #c4bfcb; text-align: left; vertical-align: top; }
+caption { text-align: left; font-weight: 700; margin: .5rem 0; }
+.notice { background: #e8e1f6; color: #25184e; padding: .75rem 1rem; border-left: 5px solid #4b2f8d; }
+code { overflow-wrap: anywhere; } summary { cursor: pointer; font-weight: 700; }
+@media (max-width: 420px) { th,td { padding: .4rem; } table { font-size: .9rem; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+<p><strong>ModelVerse</strong></p>
+<h1>The three-vendor procurement test</h1>
+<p class="notice"><strong>Recorded replay.</strong> Read-only synthetic dossier captured during an earlier run. Opening this file makes no model calls or board changes.</p>
+<nav aria-label="Replay sections"><a href="#evidence">Evidence</a> <a href="#original">Original decision</a> <a href="#revision">Reopened decision</a></nav>
+</header>
+<section id="evidence">
+<h2>Evidence and source origin</h2>
+<p>Reports S1 and S2 trace to OmniScale Bulletin Q3. S3 is the independent primary lab measurement. The discrepancy remains marked as scope unresolved.</p>
+<table><caption>Measurement dispute</caption><thead><tr><th scope="col">Kind</th><th scope="col">Locator</th><th scope="col">Recorded passage</th></tr></thead><tbody><tr><td>Reported</td><td>S1 · L2</td><td>Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.</td></tr><tr><td>Reported</td><td>S2 · L2</td><td>Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.</td></tr><tr><td>Primary</td><td>S3 · L3</td><td>Aster sustained throughput: 178 jobs/hour.</td></tr></tbody></table>
+</section>
+<section id="original">
+<h2>Version 1 · Bram selected</h2>
+<p>Advance Bram for advisory human review.</p>
+<table><caption>Decisive requirements</caption><thead><tr><th scope="col">Candidate</th><th scope="col">Metric</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Aster</td><td>sustained throughput</td><td>&gt;= 200 jobs/hour</td><td>Fail</td></tr><tr><td>Bram</td><td>total cost</td><td>&lt;= 1200 USD</td><td>Pass</td></tr><tr><td>Bram</td><td>sustained throughput</td><td>&gt;= 200 jobs/hour</td><td>Pass</td></tr><tr><td>Cinder</td><td>total cost</td><td>&lt;= 1200 USD</td><td>Fail</td></tr></tbody></table>
+<p>Approval: approve. Original Blackboard revision: 55.</p>
+</section>
+<section id="revision">
+<h2>Version 2 · Blocked</h2>
+<p>New primary measurement: New primary replication on same target workload measured Bram at 192 jobs/hour.</p>
+<p>Abstain until the unresolved constraints, evidence or candidate tie are addressed.</p>
+<table><caption>Requirements after revision</caption><thead><tr><th scope="col">Candidate</th><th scope="col">Metric</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Aster</td><td>sustained throughput</td><td>&gt;= 200 jobs/hour</td><td>Fail</td></tr><tr><td>Bram</td><td>sustained throughput</td><td>&gt;= 200 jobs/hour</td><td>Unknown</td></tr><tr><td>Cinder</td><td>total cost</td><td>&lt;= 1200 USD</td><td>Fail</td></tr></tbody></table>
+<p>Parent Blackboard revision 56 reopened records r47. The prior approval and decision digest were retained.</p>
+<details><summary>Captured board receipts</summary>
+<p>Parent board: <code>dissentra-5c8a83a9e697244862372db129f4fa49</code><br>Reopened packet: <code>097916e65e2e1c158789dd997b9d543201240da6be537ae3dd0623109012d8ee</code></p>
+<p>Child board: <code>dissentra-0716aeb328a4515d6006d9947dad9597</code><br>Child revision: 80<br>Child packet: <code>58a2145182df5b398c69d22021483754076b4a58d2bc2860b1931472dee8fbcc</code></p>
+<p>Approved decision digest: <code>5df19e3bc1895063344eec24b1341d8293b18f2b76186e3ef4f6d9271c48e38c</code></p>
+</details>
+</section>
+<footer><p>Capture sources: <code>candidate-reviewed.json</code>, <code>candidate-revised.json</code>, <code>candidate-revision-proof.json</code>.</p></footer>
+</main>
+</body>
+</html>

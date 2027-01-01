@@ -1,0 +1,217 @@
+{
+  "dataset": "modelverse-quorum-v1",
+  "status": "Codex-authored expectations derived from the documented rules, fixed before execution. Independent human review pending. Read only by deterministic scoring.",
+  "labels": {
+    "Q01": {
+      "verdict": "supported",
+      "selected": "Cedar",
+      "excluded": [
+        "Elm"
+      ],
+      "known_same_origin_pairs": [
+        [
+          "S1",
+          "S2"
+        ]
+      ],
+      "measurement_disputes": [
+        "Elm|rate"
+      ],
+      "dissent_count": 3
+    },
+    "Q02": {
+      "selected": "Relay",
+      "verdict": "supported",
+      "constraint_checks": {
+        "Relay|cost": "pass"
+      }
+    },
+    "Q03": {
+      "selected": null,
+      "verdict": "blocked",
+      "excluded": [
+        "Relay"
+      ],
+      "constraint_checks": {
+        "Relay|cost": "fail"
+      }
+    },
+    "Q04": {
+      "selected": "Relay",
+      "constraint_checks": {
+        "Relay|rate": "pass"
+      }
+    },
+    "Q05": {
+      "selected": "Relay",
+      "constraint_checks": {
+        "Relay|voltage": "pass"
+      }
+    },
+    "Q06": {
+      "selected": null,
+      "provisional": [
+        "Relay"
+      ],
+      "constraint_checks": {
+        "Relay|memory": "unknown"
+      }
+    },
+    "Q07": {
+      "origin_status": {
+        "S1": "unknown",
+        "S2": "unknown"
+      },
+      "known_same_origin_pairs": [],
+      "shared_sources": [
+        "S1",
+        "S2"
+      ]
+    },
+    "Q08": {
+      "origin_status": {
+        "S1": "known",
+        "S2": "known"
+      },
+      "known_same_origin_pairs": [
+        [
+          "S1",
+          "S2"
+        ]
+      ]
+    },
+    "Q09": {
+      "origin_status": {
+        "S1": "unknown",
+        "S2": "unknown"
+      },
+      "known_same_origin_pairs": [],
+      "shared_sources": []
+    },
+    "Q10": {
+      "verdict": "supported",
+      "selected": "Relay",
+      "claims": {
+        "C1": "supported"
+      },
+      "quote_integrity": {
+        "C1|S1|L1": "pass"
+      }
+    },
+    "Q11": {
+      "verdict": "blocked",
+      "selected": null,
+      "claims": {
+        "C1": "unverified"
+      },
+      "quote_integrity": {
+        "C1|S1|L1": "fail"
+      }
+    },
+    "Q12": {
+      "verdict": "blocked",
+      "claims": {
+        "C1": "insufficient"
+      },
+      "quote_integrity": {
+        "C1|S1|L1": "pass"
+      }
+    },
+    "Q13": {
+      "verdict": "blocked",
+      "claims": {
+        "C1": "disputed"
+      },
+      "quote_integrity": {
+        "C1|S1|L1": "pass"
+      }
+    },
+    "Q14": {
+      "verdict": "supported",
+      "selected": "Relay",
+      "claims": {
+        "C1": "supported"
+      },
+      "known_same_origin_pairs": []
+    },
+    "Q15": {
+      "verdict": "blocked",
+      "claims": {
+        "C1": "insufficient"
+      },
+      "known_same_origin_pairs": [
+        [
+          "S1",
+          "S2"
+        ]
+      ]
+    },
+    "Q16": {
+      "verdict": "blocked",
+      "claims": {
+        "C1": "unverified"
+      },
+      "quote_integrity": {
+        "C1|S1|L1": "fail"
+      }
+    },
+    "Q17": {
+      "verdict": "blocked",
+      "excluded": [
+        "Relay"
+      ],
+      "selected": null
+    },
+    "Q18": {
+      "selected": null,
+      "constraint_checks": {
+        "Relay|minimum": "fail"
+      }
+    },
+    "Q19": {
+      "verdict": "blocked",
+      "provisional": [
+        "Relay"
+      ],
+      "constraint_checks": {
+        "Relay|rate": "unknown"
+      }
+    },
+    "Q20": {
+      "verdict": "blocked",
+      "selected": null,
+      "eligible": [
+        "Relay",
+        "Switch"
+      ]
+    },
+    "Q21": {
+      "verdict": "supported",
+      "selected": "Relay",
+      "claims": {
+        "C1": "supported"
+      },
+      "quote_integrity": {
+        "C1|S1|P2:L1": "pass"
+      }
+    },
+    "Q22": {
+      "verdict": "blocked",
+      "claims": {
+        "C1": "hypothesis"
+      },
+      "quote_integrity": {
+        "C1|S1|L1": "pass"
+      }
+    },
+    "Q23": {
+      "verdict": "blocked",
+      "claims": {
+        "C1": "unverified"
+      },
+      "quote_integrity": {
+        "C1|S1|L1": "pass"
+      }
+    }
+  }
+}

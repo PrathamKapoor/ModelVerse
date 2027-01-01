@@ -1,0 +1,381 @@
+{
+  "timestamp": "2027-01-01T05:00:44.197787+00:00",
+  "kind": "live-local-mcp-with-synthetic-corpus",
+  "command": "python -m scripts.test_blackboard",
+  "runtime": {
+    "node": "v24.21.0",
+    "python_mcp": "2.4.1"
+  },
+  "connection": {
+    "status": "available",
+    "version": "1.1.0",
+    "protocol": "2025-11-25",
+    "tools": [
+      "bb_check",
+      "bb_export",
+      "bb_links",
+      "bb_open",
+      "bb_packet",
+      "bb_record"
+    ],
+    "schemas": {
+      "bb_open": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "open",
+              "list"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Creation-time labels for later discovery; trimmed, lowercased, and deduplicated."
+          },
+          "tag": {
+            "type": "string",
+            "description": "List mode only: return boards carrying exactly this tag."
+          },
+          "atlas": {
+            "type": "object",
+            "properties": {
+              "corpus_dir": {
+                "type": "string"
+              },
+              "gen_cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "corpus_dir",
+              "gen_cursor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "bb_record": {
+        "type": "object",
+        "properties": {
+          "blackboard_id": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "challenge",
+              "withdraw",
+              "dispute",
+              "resolve"
+            ]
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "claim",
+              "decision",
+              "challenge",
+              "resolution",
+              "observation",
+              "question",
+              "handoff"
+            ],
+            "description": "question: open item, closed with action='resolve'. handoff: session-boundary summary; explicitly link the key records needed for continuation via links or closure_basis."
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "established",
+              "derived",
+              "hypothesis"
+            ],
+            "description": "Optional epistemic standing: established = verified from primary source; derived = computed or inferred; hypothesis = unconfirmed conjecture or theory."
+          },
+          "content": {
+            "type": "string"
+          },
+          "target_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "anchors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "provenance": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "atlas_ptr": {
+                "type": "string"
+              },
+              "verification_status": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "failed",
+                  "unknown"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "closure_basis": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target_id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "target_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "constraint_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Positional IDs such as constraint_1 returned by bb_open (preferred), or exact constraint text."
+          }
+        },
+        "required": [
+          "blackboard_id",
+          "idempotency_key"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "bb_links": {
+        "type": "object",
+        "properties": {
+          "blackboard_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "blackboard_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "bb_check": {
+        "type": "object",
+        "properties": {
+          "blackboard_id": {
+            "type": "string"
+          },
+          "atlas": {
+            "type": "object",
+            "properties": {
+              "corpus_dir": {
+                "type": "string"
+              },
+              "gen_cursor": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "corpus_dir",
+              "gen_cursor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "blackboard_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "bb_packet": {
+        "type": "object",
+        "properties": {
+          "blackboard_id": {
+            "type": "string"
+          },
+          "record_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "blackboard_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "bb_export": {
+        "type": "object",
+        "properties": {
+          "blackboard_id": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "blackboard_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  },
+  "fixture": "fixtures/procurement.json plus an HTML-escaping sentinel",
+  "checks": [
+    {
+      "id": "T20",
+      "status": "pass",
+      "actual": "6 tools initialized and listed"
+    },
+    {
+      "id": "T21",
+      "status": "pass",
+      "actual": {
+        "status": "failed",
+        "record_counts": {
+          "verified": 15,
+          "unknown": 19,
+          "failed": 1
+        },
+        "distinct_corpus_files_verified": 4,
+        "unmatched_constraint_ids": []
+      }
+    },
+    {
+      "id": "T22",
+      "status": "pass",
+      "actual": {
+        "revision": 36,
+        "replayed_events": 35
+      }
+    },
+    {
+      "id": "T23",
+      "status": "pass",
+      "actual": {
+        "challenge_event": "939bed58-0ab1-41c5-a4cc-b5e87efbb94b",
+        "reopened_decisions": [
+          "r33"
+        ]
+      }
+    },
+    {
+      "id": "T23-scope",
+      "status": "pass",
+      "actual": {
+        "status": "scope_unresolved",
+        "records_linked": 3,
+        "recommendation_status": "active"
+      }
+    },
+    {
+      "id": "T23-revision",
+      "status": "pass",
+      "actual": {
+        "parent_revision": 37,
+        "child_board_id": "dissentra-c183ad0562f042c04c96880986b8a264",
+        "reopened_decisions": [
+          "r33"
+        ],
+        "same_event_replayed": true
+      }
+    },
+    {
+      "id": "T24",
+      "status": "pass",
+      "actual": {
+        "before": "57f05300fd9d3b8ee0ea30aeda3d606ed15e7e56e924d7f90c9c7ac53f24e370",
+        "after_process_restart": "57f05300fd9d3b8ee0ea30aeda3d606ed15e7e56e924d7f90c9c7ac53f24e370"
+      }
+    },
+    {
+      "id": "T25-local",
+      "status": "pass",
+      "actual": {
+        "lost_acks_reconciled": 1
+      }
+    },
+    {
+      "id": "T35-blackboard",
+      "status": "pass",
+      "actual": {
+        "export_receipt": {
+          "schema_version": 3,
+          "blackboard_id": "dissentra-5b4ca3e7e8f4abcfcc39d895bc6d58da",
+          "revision": 36,
+          "last_event_id": "468d0678-6622-4e9b-b932-7a712208e446",
+          "records": 35,
+          "links": 36,
+          "sha256": "57f05300fd9d3b8ee0ea30aeda3d606ed15e7e56e924d7f90c9c7ac53f24e370",
+          "html": "blackboard-r36.html"
+        },
+        "raw_html_sentinel": "escaped"
+      }
+    }
+  ],
+  "snapshot": {
+    "board_id": "dissentra-5b4ca3e7e8f4abcfcc39d895bc6d58da",
+    "before_challenge": "57f05300fd9d3b8ee0ea30aeda3d606ed15e7e56e924d7f90c9c7ac53f24e370",
+    "after_challenge": "855adad3a2a450562af68e7303f8fe7e5ae63ca7bc27a4a78ead338d53a73f42"
+  },
+  "scope": "T25-local drops an actual MCP acknowledgement at the adapter boundary. The complete SQLite checkpoint/API crash requires a separate integrated test."
+}

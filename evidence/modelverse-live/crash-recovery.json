@@ -1,0 +1,25 @@
+{
+  "id": "T25",
+  "status": "pass",
+  "timestamp": "2027-01-01T05:01:13.125360+00:00",
+  "kind": "live-local-mcp-asgi-restart-with-checkpointed-inference-fixture",
+  "command": "python -m scripts.test_irys_recovery",
+  "conditions": [
+    "dossier acknowledgement interrupted",
+    "original execution deadline expired",
+    "human review acknowledgement interrupted"
+  ],
+  "dossier": {
+    "revision": 36,
+    "digest": "475bf6b5b325bef37a2817f35ea3a546c7a89f2b5ace3bcce3672321bf39c98f",
+    "replayed": 35
+  },
+  "review": {
+    "revision": 37,
+    "digest": "0806640495c2e44ea2842e9b82926a066771b3aaac943bb707cb82a27be1b839",
+    "status_after_restart": "completed"
+  },
+  "inference_dispatches": 0,
+  "app_processes_started": 3,
+  "abrupt_process_exits": 2
+}

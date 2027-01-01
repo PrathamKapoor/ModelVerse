@@ -1,27 +1,18 @@
-# Release handoff
+﻿# ModelVerse engineering handoff
 
-This repository contains the standalone project and its release evidence. Local databases, credentials and dependency installations are ignored.
+The release branch descends directly from the published Dissentra commit `e41003fb58e3e642accf67b654c92362af82ceef`. GitHub renamed the same repository to [PrathamKapoor/ModelVerse](https://github.com/PrathamKapoor/ModelVerse). An authenticated read verified that repository ID 1520151808 and the base `main` SHA stayed the same. Old and new Git URLs resolved to the same branch during verification. Local backup branches, tags, and unrelated projects were preserved.
 
-## Responsibilities and evidence
+## Reproduce
 
-- The native Codex coordinator implemented contracts, lifecycle, security boundaries, integration, and release review.
-- NVIDIA `nim_2` drafted the provider adapter. NVIDIA `nim_3` drafted the controlled procurement dossier and initial Quorum implementation. The coordinator reviewed and corrected protocol shapes, typed model output, provenance and gate logic. Exact worker receipts and packets are under `engineering/`.
-- Independent delegated workstreams implemented and tested the browser workspace, Blackboard MCP boundary and release verification. Structured handoffs are under `engineering/handoffs/`.
-- Development used external workers for bounded source proposals from assigned task packets. Those model API calls had no filesystem access. Their candidate output was reviewed and integrated locally.
-- The external provider routing, exact configured/effective model IDs and one repeated model family in the comparison are documented in RESOURCE-STATUS.md.
-- [Qualification](RELEASE.md) and [machine-readable evidence](TEST-RESULTS.json) give the gate decisions. [Benchmark](evidence/benchmark.json) gives exact comparison data.
+- Use the [README](README.md) to install locked dependencies and the pinned Irys bundle, then run `python -m modelverse`. `python -m dissentra` is the compatibility alias.
+- Use **Explore recorded case** for the read-only archive. Use the procurement fixture and authorized credentials to run a live decision.
+- Shut down the serving process before an offline backup. `python -m modelverse.state backup SOURCE DESTINATION` verifies a new snapshot. Restore to a new directory with `python -m modelverse.state restore BACKUP NEW_STATE`, then select it with `MODELVERSE_DATA_DIR`. Roll back by selecting the prior directory and prior source revision.
+- The existing `.dissentra/data` default and `DISSENTRA_DATA_DIR` work without a move. Irys keys and record IDs keep their historical namespace for idempotency.
+- Use [the container profile](submission/LOCAL-CONTAINER.md) only on loopback. Confirm exact hosted and CI results separately.
 
-## Resume
+## Evidence and next actions
 
-Run the setup in README.md. The contract is in engineering/contracts.md. App behavior lives in dissentra/runner.py and dissentra/quorum.py. Blackboard snapshot and challenge reconciliation live in dissentra/blackboard.py. Test the exact route or checkpoint before changing it.
-
-For a blocked run, inspect the timeline and phase artifact first. Invalid provider output shows validation locations and types. Resume keeps valid checkpoints. A budget amendment is explicit and bounded. An Irys-only retry reuses the prior dossier and outbox event identity.
-
-G0 and G6 depend on the participant portal's exact submission cutoff, deliverables and publication terms. Keep the public push, hosted deployment and portal submission pending owner authorization. The release pack is local.
-
-## Focused continuation
-
-1. Confirm eligibility, required artifacts and the clock shown by the participant portal.
-2. If desired, add separately labelled held-out live cases and independent human semantic grading before making performance claims.
-3. Recheck pinned upstream dependency findings and rerun the live recovery ladder when updating Blackboard.
-4. Add fine-grained constraints and richer retrieval formats as independent increments. The current exact numeric format makes the provided demo reproducible.
+- [Worker and usage record](evidence/modelverse-live/worker-usage.json) separates actual calls, model proposals, cost units and test execution. Provider balances were not reported. The private campaign checkpoint holds original packets and attempts.
+- [Verification ledger](TEST-RESULTS.json), [traceability](engineering/MODELVERSE-TRACEABILITY.md) and [release gates](RELEASE.md) map actual results to source and evidence.
+- The participant dashboard remains the authority for cutoff, reuse, licensing, and required fields. Submit only when these conditions are verified. [Submission kit](submission/README.md)
+- A later full hosting campaign needs tenant isolation, secure session handling, documented cost accounting, production persistence, limits against abusive clients, and independently verified remote recovery. Until then use local live mode and static replay.

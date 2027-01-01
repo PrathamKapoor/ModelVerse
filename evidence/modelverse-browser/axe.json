@@ -1,0 +1,29 @@
+{
+  "version": "4.11.1",
+  "audits": [
+    {
+      "name": "Landing desktop",
+      "width": 1440,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "Archived evidence mobile",
+      "width": 360,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    {
+      "name": "Research Studio desktop",
+      "width": 1440,
+      "violations": [],
+      "incomplete": [
+        "color-contrast"
+      ]
+    }
+  ]
+}

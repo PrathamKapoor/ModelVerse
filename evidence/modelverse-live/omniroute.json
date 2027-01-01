@@ -1,0 +1,62 @@
+{
+  "version": "3.8.56",
+  "local_url": "http://127.0.0.1:20128/v1",
+  "requested_provider": "nvidia",
+  "requested_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "discovery_status": "available",
+  "discovered_count": 386,
+  "status": "live",
+  "gateway_requested_route": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+  "product_adapter": true,
+  "receipt": {
+    "requested_model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "effective_model": "nvidia/nemotron-3-ultra-550b-a55b",
+    "effective_provider": null,
+    "provider": "omniroute",
+    "cost_status": "free",
+    "latency_ms": 3625,
+    "usage": {
+      "input_tokens": 32,
+      "output_tokens": 15
+    },
+    "finish": "stop",
+    "provider_reported_usd": null,
+    "cost_credits": "0",
+    "cost_basis": "developer_tier"
+  },
+  "product_run": {
+    "status": "awaiting_review",
+    "id": "d36ffc203e5e436692266b8edcd35585",
+    "phase": "decision",
+    "error": null,
+    "selected": "Bram",
+    "invocations": [
+      {
+        "charged_credits": "0",
+        "charged_tokens": 4234,
+        "context_digest": "acab968899b0e960a62e031a6d0141012c2646b57304c2b3dbfc11f1e68cf742",
+        "cost_basis": "developer_tier",
+        "cost_credits": "0",
+        "cost_status": "free",
+        "effective_model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "effective_provider": null,
+        "ended_at": "2027-01-01T05:01:48.467317+00:00",
+        "finish": "stop",
+        "key": "seat-1-opening",
+        "latency_ms": 16656,
+        "provider": "omniroute",
+        "provider_reported_usd": null,
+        "requested_model": "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+        "skill_version": "1.0.0",
+        "slot": "omniroute",
+        "stage": "opening",
+        "started_at": "2027-01-01T05:01:31.809339+00:00",
+        "status": "succeeded",
+        "usage": {
+          "input_tokens": 2577,
+          "output_tokens": 1657
+        }
+      }
+    ]
+  }
+}

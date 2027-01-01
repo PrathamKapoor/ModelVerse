@@ -1,0 +1,90 @@
+{
+  "results": {
+    "adaption_1": {
+      "status": "awaiting_review",
+      "invocations": [
+        {
+          "account_ref": "adaption_1",
+          "charged_credits": "0.0186944",
+          "charged_tokens": 855,
+          "context_digest": "3402d3a33c8de317add4894c797aaa7bfac3e9d38a236dff27f1d86a83e0ce33",
+          "cost_basis": "tariff_estimate",
+          "cost_credits": "0.001629",
+          "cost_status": "metered",
+          "effective_model": "glm-5.2",
+          "effective_provider": "adaption",
+          "ended_at": "2027-01-01T05:00:59.111614+00:00",
+          "finish": "completed",
+          "key": "seat-1-opening",
+          "latency_ms": 7079,
+          "provider": "adaption",
+          "provider_reported_usd": "0.00104532",
+          "requested_model": "glm-5.2",
+          "reservation_id": "09d8db9280424a0abd29f96d8f7afa96",
+          "skill_version": "1.0.0",
+          "slot": "adaption_1",
+          "stage": "opening",
+          "started_at": "2027-01-01T05:00:51.991914+00:00",
+          "status": "succeeded",
+          "usage": {
+            "input_tokens": 711,
+            "output_tokens": 144
+          }
+        }
+      ],
+      "selected": "Confirm"
+    },
+    "adaption_2": {
+      "status": "awaiting_review",
+      "invocations": [
+        {
+          "account_ref": "adaption_2",
+          "charged_credits": "0.0048288",
+          "charged_tokens": 1028,
+          "context_digest": "3402d3a33c8de317add4894c797aaa7bfac3e9d38a236dff27f1d86a83e0ce33",
+          "cost_basis": "tariff_estimate",
+          "cost_credits": "0.0005298",
+          "cost_status": "metered",
+          "effective_model": "deepseek-v4.1-flash-1017",
+          "effective_provider": "adaption",
+          "ended_at": "2027-01-01T05:01:13.866721+00:00",
+          "finish": "completed",
+          "key": "seat-1-opening",
+          "latency_ms": 14688,
+          "provider": "adaption",
+          "provider_reported_usd": "0.0005298",
+          "requested_model": "deepseek-v4.1-flash-1017",
+          "reservation_id": "e92cf68defd84bfebc5deecb5d467435",
+          "skill_version": "1.0.0",
+          "slot": "adaption_2",
+          "stage": "opening",
+          "started_at": "2027-01-01T05:00:59.153242+00:00",
+          "status": "succeeded",
+          "usage": {
+            "input_tokens": 782,
+            "output_tokens": 246
+          }
+        }
+      ],
+      "selected": "Confirm"
+    }
+  },
+  "credit_policy": {
+    "unit": "Adaption credits",
+    "local_window_utc": "2027-01-01",
+    "next_local_window_utc": "2027-01-02",
+    "provider_balance": null,
+    "accounts": {
+      "adaption_1": {
+        "settled": "0",
+        "reserved": "0",
+        "uncertain": "0.0186944"
+      },
+      "adaption_2": {
+        "settled": "0",
+        "reserved": "0",
+        "uncertain": "0.0048288"
+      }
+    }
+  }
+}

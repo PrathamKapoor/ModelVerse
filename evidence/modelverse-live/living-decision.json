@@ -1,0 +1,43 @@
+{
+  "kind": "new ModelVerse live synthetic procurement with historical approval preserved",
+  "parent": "16e0b2926a3b473bbf48e03d949dca04",
+  "selected": "Bram",
+  "original_responses": 13,
+  "approval_revision": 67,
+  "child": "4138007930834dbd890aa82b5c345bf3",
+  "child_verdict": "blocked",
+  "child_responses": 13,
+  "child_revision": 84,
+  "child_packet": "a51b57b20a688f3b76bc212a1c495ec0332d1eeda708be775ed8edfc86251c91",
+  "child_export_sha256": "a51b57b20a688f3b76bc212a1c495ec0332d1eeda708be775ed8edfc86251c91",
+  "reconciliation": {
+    "challenges": [
+      {
+        "board_id": "dissentra-77c2b9efeb5f2bb1ad6f1489b72f8231",
+        "event_id": "c79f118e-f29c-46bf-bc92-62e0c36c3ebd",
+        "evidence_refs": [
+          "blackboard:dissentra-2fb98de56aaba401598ad3fedfb4517d:S4:L3:2f5dd27184fa9f8d4c630f4b4bd9ff182a1a166a6d96dde5f93fabe5d011fc5f"
+        ],
+        "metric": "sustained throughput",
+        "record_id": "r67",
+        "reopened_decisions": [
+          "r59"
+        ],
+        "replayed": false,
+        "revision": 68
+      }
+    ],
+    "child_board_id": "dissentra-2fb98de56aaba401598ad3fedfb4517d",
+    "packet_id": "29c0a1b71187ca09cdb000680ee326707d614c0ca204590a22ebd27fd9dcf9ed",
+    "parent_board_id": "dissentra-77c2b9efeb5f2bb1ad6f1489b72f8231",
+    "reopened_decisions": [
+      "r59"
+    ],
+    "revision": 68,
+    "status": "reconciled"
+  },
+  "rejected_approvals": [
+    409,
+    409
+  ]
+}

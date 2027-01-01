@@ -12,3 +12,11 @@
 - The validated six-tool Blackboard server requires an exact upstream Git package revision. The 0.2.4 published npm package exposed the legacy fourteen-tool API and is excluded.
 - OmniRoute is optional and tested with an isolated authenticated NVIDIA route. General gateway billing remains unknown and is denied by the strict default.
 - The original MOSAIC workflow is adapted to user-reviewed evidence intake and verified scholarly metadata. Full-text web acquisition and generic natural-language hard-constraint grading remain unqualified.
+
+## ModelVerse candidate
+
+- Rename applied in place to GitHub repository ID 1520151808. Base ancestry and local history remain intact.
+- The legacy package imports, CLI alias, state directory and internal Irys namespace remain deliberately stable. The public CLI and ASGI module use `modelverse`. Candidate software version is `1.0.0rc1`.
+- Public launch is a labelled static replay. The live backend is single-operator and loopback. Shared live hosting has an independent release gate.
+- The participant dashboard and exact cutoff remain unverified. Public registration timing was verified, and the previous owner estimate is not treated as the portal deadline.
+- Dependency and review findings are documented by actual scope. Metered API USD receipts are separate from local credit reservations, incomplete provider generations cannot checkpoint, and unknown metered outcomes require explicit retry.

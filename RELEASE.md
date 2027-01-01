@@ -1,43 +1,34 @@
-﻿# Release qualification
+# ModelVerse release qualification
 
-Dissentra is a local release candidate for the Irys Prove & Build engineering track. The end-to-end verified workflow, actual model calls, API and browser workflows, and real Blackboard custody have been exercised. Compare the evidence before submitting.
+The ModelVerse 1.0 release candidate is a single-operator decision-intelligence workspace. The predecessor release and its evidence remain in the original Git history. The new candidate preserves the SQLite layout, Irys board identifiers, and the prior CLI and environment aliases.
 
-## Gate results
+## Scope and gates
 
-| Gate | Result | Evidence |
-|---|---|---|
-| G0 rules and setup | Pending participant verification | Public listing gives a registration date. Exact submission cutoff, deliverables, reuse permissions, and hosting requirements must come from the participant dashboard. |
-| G1 live dependencies | Passed on tested routes | Direct NVIDIA inference. Pinned OmniRoute 3.8.56 discovery, product-adapter smoke and a real routed API run. Irys Blackboard 1.1.0 exact six-tool wire contract, persistence, restart and export. |
-| G2 functional vertical slice | Passed on the controlled demo | Three isolated openings across two effective model families, anonymous peer review, argument revision, source integrity and origin audit, hard-constraint decision and Irys record. |
-| G3 security and recovery | Passed on recorded local checks, upstream advisories remain open | Host/origin/body limits, controlled browser text safety, credential precedence, budget authorization, cancellation, stale reviews, stage resume and real dropped acknowledgements. See SECURITY.md and THIRD_PARTY.md. |
-| G4 browser usability | Passed on recorded checks | Integrated Playwright coverage on desktop and mobile, including evidence, proposals, Crossref, controlled review actions and real downloadable export. |
-| G5 reproducible local package | Qualified in the tested Windows environment | Pinned Python and npm dependencies, verified Blackboard bundle installer and portable local source archive. Linux and other operating systems were not qualified. |
-| G6 submission | Pending owner and portal action | Local source, demo instructions, screenshots and evidence are prepared. No public publication, deployment or portal submission was performed. |
+| Gate | Disposition | Evidence and scope |
+| --- | --- | --- |
+| G0 Eligibility | BLOCKED | The public site describes registration and judging. The participant portal cutoff, deliverables, reuse and licensing terms remain unverified. |
+| G1 Live dependencies | PASS for tested routes | Numbered NVIDIA and Adaption routes, actual Irys tool calls, PDF page grounding, and local OmniRoute probe. Effective identity is shown when the provider reports it. |
+| G2 Functional | PASS on synthetic live workflow | Independent council, evidence gate, version-bound approval and a live primary measurement reopening the prior decision. |
+| G3 Security and recovery | PASS for the tested local profile | Separate currency and credit accounting, metered retry approval, bounded parser, fixed-host retrieval, verified backups, interrupted Irys acknowledgements and real reopen after restore. |
+| G4 Usability | PASS on recorded browser scope | Desktop and mobile workspace, keyboard, PDF, consented retrieval, searchable evidence, actual downloads and labelled replay. Manual accessibility coverage remains limited. |
+| G5 Reproducibility | Windows verified, Linux/container require CI receipt | Pinned runtime, source packaging, clean startup and state restore. Check the remote workflow for exact platform results. |
+| G6 Submission | Draft ready, portal blocked | Submission kit, judge walkthrough and screenshots are available. Portal fields, submission and organizer confirmation remain owner actions. |
+| G7 Public multi-user hosting | HOLD | A static recorded replay carries no runtime credentials. Shared hosted inference, tenant controls, and remote durable jobs need separate qualification. |
+| G8 Independent review | PASS for closed local findings | Corrected currency mismatch, ambiguous metered retries, and incomplete provider checkpoints. The local trust boundary remains in force. |
 
-The public contest information was checked on 1 January 2027. The working schedule used the owner's approximately 20-hour estimate with a two-hour buffer. [Irys Prove & Build event page](https://hack2skill.com/event/irys_hackathon/)
+## Live case and comparison
 
-## Demonstrated behaviors
+The new synthetic procurement run selected Bram and recorded an advisory approval. A new primary replication measured Bram below the performance floor. The revised dossier blocked an unconditional choice, retained the original approval, and reopened the exact parent Blackboard decision. ModelVerse restored a backup into a new directory and read the same Irys packet, export digest and inference receipts. [Living decision proof](evidence/modelverse-live/living-decision.json) · [Backup and restart proof](evidence/modelverse-live/restore.json)
 
-- The final clean procurement dossier recommends Bram. Aster fails the 200 jobs/hour floor. Cinder exceeds the 1,200 USD budget. The final candidate used 12 validated responses and arrived at Irys revision 54 before advisory review.
-- Both secondary reports cite one bulletin. The application and Blackboard retain the two reported measurements and the primary observation. They record that measurement scope remains unresolved and use the primary lab evidence for the hard decision.
-- The earlier verified run recovered from incomplete model output, a separately authorized cap amendment, and a real process restart. The restart preserved the exact board, packet, decision digest and MCP export hash.
-- Independent process-fault checks killed the application after Blackboard committed two mutations and before SQLite recorded the acknowledgements. Recovery reconciled both, including the version-specific approval, with zero new inference.
-- The controlled synthetic advisory approval was recorded at revision 55. A second live investigation added a same-workload primary result of 192 jobs/hour for Bram. The child dossier abstained, preserved the original approval and decision digest, and reopened the parent Blackboard decision at revision 56. Both a stale approval and approval of the blocked child returned HTTP 409. [Revision proof](evidence/candidate-revision-proof.json)
-- A separately labelled public-source run compared SQLite and PostgreSQL documentation. It reached a blocked advisory output and persisted the reasons to Blackboard revision 41.
-- Crossref discovery returned five real DOI records in the captured search. These sources remain metadata-only.
+The comparison uses one synthetic dossier across four strategies. The separate deterministic Quorum suite tests 23 labelled synthetic cases, including ten held-out cases. Labels were prepared from the specification before execution and are kept outside inference context. They have no independent human grading. This evidence does not establish a general accuracy advantage. [ModelVerse live comparison](evidence/modelverse-live/comparison.json) ? [Predecessor comparison](evidence/benchmark.json) · [Current controlled Quorum suite](evidence/modelverse-quorum-benchmark.json)
 
-## Comparison and limitations
+## Limits
 
-Each of the single, vote, council and verified strategies selected the ground-truth candidate on one synthetic case. All scored 1/1. Verified mode added explicit source custody, source-origin relations and constraint deductions, with higher inference use. The historical comparison run used 19 attempts and disclosed a budget amendment. The clean release demo later used 12 successful calls. The two executions are recorded separately. [Benchmark results](evidence/benchmark.json)
+- The local deployment has one trusted operator and an advisory-only decision model. Hosting the inference API remains on hold.
+- PDF extraction reads the text layer. Vetted web intake is limited to two exact plain-text RFC URLs. Crossref results are bibliographic metadata.
+- The Adaption provider reports USD and tokens. The local credit budget uses token tariffs and keeps unsettled reservations until the local UTC window rotates. Provider balances and true credit settlement are unavailable.
+- The Irys upstream package and optional OmniRoute tree have the documented advisory exposure. OmniRoute remains outside the exposed static demo.
+- Similar software names already exist. This is a collision check, and trademark clearance remains with the owner. [Generative Intelligence Lab Modelverse](https://github.com/generative-intelligence-lab/modelverse) · [Modelverse model catalogue](https://modelverse.com/)
+- The participant dashboard must confirm its submission and licensing requirements. No contest submission or promotional statement was sent.
 
-The comparison is too small to establish an accuracy advantage. Some structured model outputs fail validation and may require recovery. Semantic support is model-assisted, with deterministic quote checks. Hard numeric gating requires the documented exact primary-passage format. The system keeps uncertainty around unsupported claims and new evidence. Corpus eligibility and author classifications come from the user or authorized retrieval metadata.
-
-AO bounded sessions, Promptfoo, PDF parsing, arbitrary URL ingestion, and Blackbox continuous campaigns are outside the tested release. Crossref supplies bibliographic metadata. Optional Adaption inference is credit-priced and was not authorized. Authenticated catalogue discovery confirmed both numbered keys and exact configured models. The public Git repository, hosted UI, contest deliverables and adoption metrics remain pending owner or portal action.
-
-## Demo materials
-
-1. [Startup and closed-corpus walkthrough](README.md)
-2. [Clean candidate JSON dossier](evidence/candidate-procurement.json), [HTML dossier](evidence/candidate-procurement.html), [actual Irys export](evidence/candidate-procurement-irys.json)
-3. [Evidence desk screenshot](evidence/browser/measurement-disputes.png), [decision screenshot](evidence/browser/decision-desktop.png)
-4. [Test evidence index](TEST-RESULTS.json), [security record](SECURITY.md), [independent verification map](engineering/handoffs/verification.md)
-5. [Handoff and resume guidance](HANDOFF.md)
+[Owner submission kit](submission/README.md) · [Security boundary](SECURITY.md) · [Traceability](engineering/MODELVERSE-TRACEABILITY.md)
