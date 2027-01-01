@@ -1,0 +1,19 @@
+{
+  "task_id": "RC51-W2-CUSTODY",
+  "assigned_worker": "adaption_2",
+  "base_sha": "a2b484fc8c2b16b8e7acd8b828fe5ac4f3633116",
+  "dependency": "none",
+  "goal": "Compact SQLite + Irys custody review for E-R5-01, E-R5-02, E-R5-07, E-R5-10.",
+  "constraints": [
+    "Be ultra-concise (<350 words JSON)",
+    "No prose preamble"
+  ],
+  "output_schema": {
+    "custody_checks": "list[str]",
+    "atomic_ack_sql": "str",
+    "state_machine_fixes": "list[str]"
+  },
+  "inference_budget": 4500,
+  "time_budget": 90,
+  "context_notes": "1) Escalated adaptive mode skips live Blackboard snapshot check on approval because run.mode stays 'adaptive'. 2) Blackboard record JSON nests digest inside json.loads(record['content'])['digest'], not top-level record['dossier_digest']. 3) On review sync failure+resume, outbox stays 'pending' even after run becomes 'completed/synced'; post-ack fault marks outbox 'synced' before run CAS commits. Return concise exact checks and atomic SQLite transaction fix."
+}

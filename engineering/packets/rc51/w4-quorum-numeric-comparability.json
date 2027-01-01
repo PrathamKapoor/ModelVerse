@@ -1,0 +1,22 @@
+{
+  "task_id": "RC51-W4-QUORUM-NUMERIC",
+  "assigned_worker": "nim_2",
+  "base_sha": "a2b484fc8c2b16b8e7acd8b828fe5ac4f3633116",
+  "dependency": "none",
+  "goal": "Specify exact Decimal measurement parsing, conflict blocking, and material comparability rules fixing E-R5-04 and E-R5-08.",
+  "constraints": [
+    "Exact Decimal arithmetic",
+    "Case-sensitive SI (mW != MW)",
+    "Currency case-insensitive ISO only (usd->USD)",
+    "Never drop conflicting report/scientific values"
+  ],
+  "output_schema": {
+    "regex_patterns": "list",
+    "conflict_rules": "list",
+    "comparability_matrix": "list",
+    "edge_cases": "list"
+  },
+  "inference_budget": 2400,
+  "time_budget": 90,
+  "context_notes": "96-case matrix scored 36 correct, 36 false advances, 24 unnecessary abstentions. Failures: 1) Primary 'A cost: 80 USD.' vs report 'A cost: 200 USD.' allowed pass/approval. 2) 'A cost: 200 usd.' (lowercase currency) ignored. 3) 'A cost: 2.00e2 USD.' (scientific notation) ignored. 4) Prose 'Vendor A's cost is 80 USD.' abstained. 5) Plaintext table 'Vendor | Cost | Currency\\nA | 80 | USD' abstained. 6) Unknown period vs annual (unknown_vs_annual) silently passed."
+}

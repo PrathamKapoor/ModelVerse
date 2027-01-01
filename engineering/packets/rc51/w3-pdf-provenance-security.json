@@ -1,0 +1,21 @@
+{
+  "task_id": "RC51-W3-PDF-EVIDENCE",
+  "assigned_worker": "nim_1",
+  "base_sha": "a2b484fc8c2b16b8e7acd8b828fe5ac4f3633116",
+  "dependency": "none",
+  "goal": "Specify strict server-authoritative pdfplumber table measurement extraction and StructuredRow validation rules for E-R5-03 and E-R5-06.",
+  "constraints": [
+    "Return concise structured JSON",
+    "Zero fake claims",
+    "Reject forged/unconfirmed self-certification"
+  ],
+  "output_schema": {
+    "table_header_matching": "list",
+    "locator_binding_rules": "list",
+    "rejection_vs_quarantine": "list",
+    "edge_cases": "list"
+  },
+  "inference_budget": 2400,
+  "time_budget": 90,
+  "context_notes": "E-R5-03: ReportLab PDF table [['Vendor','Metric','Value','Currency'],['A','cost','80','USD'],['B','cost','200','USD']] extracts via pdfplumber with bbox/cells, but quorum.py only parses prose 'A cost: 80 USD.', leaving both constraints unknown. E-R5-06: Unconfirmed row with locator P99:L99 or unrelated footer quote was marked independently_verified=true; duplicate row_id accepted; malformed raw accepted."
+}

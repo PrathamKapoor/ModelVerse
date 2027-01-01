@@ -1,0 +1,22 @@
+{
+  "task_id": "RC51-W2-CUSTODY",
+  "packet": "w2-irys-custody-outbox",
+  "slot": "adaption_2",
+  "account_ref": "ADAPTION_2_API_KEY",
+  "requested_model": "deepseek-v4.1-flash-1017",
+  "effective_model": "deepseek-v4.1-flash-1017",
+  "started_at": "2027-01-01T14:17:06.749783+00:00",
+  "completed_at": "2027-01-01T14:17:39.425417+00:00",
+  "latency_seconds": 32.67,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 394,
+  "output_tokens": 1861,
+  "provider_reported_usd": "0.0023514",
+  "estimated_tariff_usd": "0.0023514",
+  "context_sha256": "ad2a4593959add4562343bcbfc2c38ddcd85b93c6d4bbfe947bfdb997208fcc5",
+  "output_sha256": "4fb9710970b66dca426c91338c795b00083736b1c7ba7583040e44b33da955b6",
+  "image_count": 0,
+  "output": "{\n  \"custody_checks\": [\n    \"E-R5-01: approval path must fetch and compare live Blackboard snapshot even when run.mode='adaptive'; never gate snapshot check on run.mode.\",\n    \"E-R5-02: extract digest as json.loads(record['content'])['digest']; validate presence/format; never use record['dossier_digest'] top-level key.\",\n    \"E-R5-07: on review-sync failure/resume, reconcile pending outbox when run is already completed/synced; ack exactly once.\",\n    \"E-R5-10: outbox='synced' must commit atomically with run CAS; post-ack fault before commit must roll back both, not leave outbox acked.\"\n  ],\n  \"atomic_ack_sql\": \"BEGIN IMMEDIATE;\\nUPDATE runs SET status='completed', sync_status='synced', completed_at=:ts WHERE id=:run_id AND status='running';\\nUPDATE outbox SET status='synced', acked_at=:ts WHERE id=:outbox_id AND status='pending' AND EXISTS (SELECT 1 FROM runs WHERE id=:run_id AND status='completed' AND sync_status='synced');\\nCOMMIT;\",\n  \"state_machine_fixes\": [\n    \"Adaptive approval: always perform live snapshot check; run.mode is not a bypass condition.\",\n    \"Digest custody: canonical digest is nested in content JSON; reject missing/invalid digest before ack.\",\n    \"Review-sync resume: transactionally ack pending outbox if run already completed/synced.\",\n    \"Ack ordering: run CAS first, then outbox ack, same BEGIN IMMEDIATE tx; rollback both on any fault.\"\n  ]\n}"
+}

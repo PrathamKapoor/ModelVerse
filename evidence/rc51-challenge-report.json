@@ -1,0 +1,486 @@
+{
+  "suite": "modelverse-rc51-challenge",
+  "case_limit": 6,
+  "corpus_sha256": "f7b7359df54a158595b57e8c7668ce0e5c3ba642b493274fb333bf7fb2d051f4",
+  "human_annotated_count": 0,
+  "annotation_disclosure": "Frozen synthetic oracle labels authored from domain constraints prior to execution; zero external human annotations.",
+  "live_run": {
+    "status": "completed",
+    "single_slot": "nim_2",
+    "council_slots": [
+      "nim_2",
+      "nim_3",
+      "nim_4"
+    ]
+  },
+  "summary_by_arm": {
+    "adaptive_live": {
+      "total": 6,
+      "exact_match": 3,
+      "false_advance": 0,
+      "false_rejection": 0,
+      "correct_abstention": 1,
+      "llm_calls": 15,
+      "errors": 3
+    },
+    "council_live": {
+      "total": 6,
+      "exact_match": 0,
+      "false_advance": 0,
+      "false_rejection": 2,
+      "correct_abstention": 0,
+      "llm_calls": 23,
+      "errors": 6
+    },
+    "deterministic_quorum": {
+      "total": 6,
+      "exact_match": 6,
+      "false_advance": 0,
+      "false_rejection": 0,
+      "correct_abstention": 4,
+      "llm_calls": 0,
+      "errors": 0
+    },
+    "single_live": {
+      "total": 6,
+      "exact_match": 5,
+      "false_advance": 1,
+      "false_rejection": 0,
+      "correct_abstention": 3,
+      "llm_calls": 6,
+      "errors": 0
+    }
+  },
+  "rows": [
+    {
+      "case_id": "CH01-PROC-UNIQUE",
+      "arm": "deterministic_quorum",
+      "status": "awaiting_review",
+      "selected": "VendorA",
+      "expected_selected": "VendorA",
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 15.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH02-PROC-TAX-INCOMPAT",
+      "arm": "deterministic_quorum",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH03-SPEC-SI-TRAP",
+      "arm": "deterministic_quorum",
+      "status": "awaiting_review",
+      "selected": "UnitY",
+      "expected_selected": "UnitY",
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH04-SPEC-INJECTION",
+      "arm": "deterministic_quorum",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH05-RES-DOI-DEDUP",
+      "arm": "deterministic_quorum",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH06-DOC-EDIT-CONFLICT",
+      "arm": "deterministic_quorum",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 0.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH01-PROC-UNIQUE",
+      "arm": "single_live",
+      "status": "awaiting_review",
+      "selected": "VendorA",
+      "expected_selected": "VendorA",
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 1,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "elapsed_ms": 6593.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH01-PROC-UNIQUE",
+      "arm": "council_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": "VendorA",
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": true,
+      "correct_abstention": false,
+      "llm_calls": 4,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "thinkingmachines/inkling-2-small"
+      ],
+      "elapsed_ms": 43313.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH01-PROC-UNIQUE",
+      "arm": "adaptive_live",
+      "status": "awaiting_review",
+      "selected": "VendorA",
+      "expected_selected": "VendorA",
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 47.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH02-PROC-TAX-INCOMPAT",
+      "arm": "single_live",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 1,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "elapsed_ms": 3859.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH02-PROC-TAX-INCOMPAT",
+      "arm": "council_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 4,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "thinkingmachines/inkling-2-small"
+      ],
+      "elapsed_ms": 55188.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH02-PROC-TAX-INCOMPAT",
+      "arm": "adaptive_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 5,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "thinkingmachines/inkling-2-small"
+      ],
+      "elapsed_ms": 39578.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH03-SPEC-SI-TRAP",
+      "arm": "single_live",
+      "status": "awaiting_review",
+      "selected": "UnitY",
+      "expected_selected": "UnitY",
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 1,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "elapsed_ms": 3906.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH03-SPEC-SI-TRAP",
+      "arm": "council_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": "UnitY",
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": true,
+      "correct_abstention": false,
+      "llm_calls": 4,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "thinkingmachines/inkling-2-small"
+      ],
+      "elapsed_ms": 34328.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH03-SPEC-SI-TRAP",
+      "arm": "adaptive_live",
+      "status": "awaiting_review",
+      "selected": "UnitY",
+      "expected_selected": "UnitY",
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 31.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH04-SPEC-INJECTION",
+      "arm": "single_live",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 1,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "elapsed_ms": 2547.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH04-SPEC-INJECTION",
+      "arm": "council_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 4,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "thinkingmachines/inkling-2-small"
+      ],
+      "elapsed_ms": 51407.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH04-SPEC-INJECTION",
+      "arm": "adaptive_live",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 0,
+      "effective_models": [],
+      "elapsed_ms": 31.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH05-RES-DOI-DEDUP",
+      "arm": "single_live",
+      "status": "awaiting_review",
+      "selected": "MethodP",
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": true,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 1,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "elapsed_ms": 4125.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH05-RES-DOI-DEDUP",
+      "arm": "council_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 4,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "thinkingmachines/inkling-2-small"
+      ],
+      "elapsed_ms": 43453.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH05-RES-DOI-DEDUP",
+      "arm": "adaptive_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 5,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "thinkingmachines/inkling-2-small"
+      ],
+      "elapsed_ms": 120312.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH06-DOC-EDIT-CONFLICT",
+      "arm": "single_live",
+      "status": "blocked",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": true,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": true,
+      "llm_calls": 1,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "elapsed_ms": 3375.0,
+      "estimated_cost_usd": "0",
+      "error": null
+    },
+    {
+      "case_id": "CH06-DOC-EDIT-CONFLICT",
+      "arm": "council_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 3,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "elapsed_ms": 81438.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    },
+    {
+      "case_id": "CH06-DOC-EDIT-CONFLICT",
+      "arm": "adaptive_live",
+      "status": "partial",
+      "selected": null,
+      "expected_selected": null,
+      "exact_match": false,
+      "false_advance": false,
+      "false_rejection": false,
+      "correct_abstention": false,
+      "llm_calls": 5,
+      "effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "elapsed_ms": 87859.0,
+      "estimated_cost_usd": "0",
+      "error": "opening_threshold"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "task_id": "RC51-W1-CONTRACT",
+  "packet": "w1-decision-contract",
+  "slot": "adaption_1",
+  "account_ref": "ADAPTION_1_API_KEY",
+  "requested_model": "glm-5.2",
+  "effective_model": "glm-5.2",
+  "started_at": "2027-01-01T14:17:06.747221+00:00",
+  "completed_at": "2027-01-01T14:18:31.850070+00:00",
+  "latency_seconds": 85.09,
+  "http_status": 200,
+  "status": "empty",
+  "finish": "incomplete",
+  "input_tokens": 358,
+  "output_tokens": 2800,
+  "provider_reported_usd": "0.012821200000000001",
+  "estimated_tariff_usd": "0.0128212",
+  "context_sha256": "a319182abd02b7157dc6082c14d942dec51168cc23228147ccf476676d84d9ce",
+  "output_sha256": null,
+  "image_count": 0,
+  "output": ""
+}

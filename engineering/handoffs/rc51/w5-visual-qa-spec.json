@@ -1,0 +1,22 @@
+{
+  "task_id": "RC51-W5-VISUAL-QA",
+  "packet": "w5-visual-qa-spec",
+  "slot": "nim_3",
+  "account_ref": "NIM_3_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T14:17:06.753253+00:00",
+  "completed_at": "2027-01-01T14:17:15.463149+00:00",
+  "latency_seconds": 8.72,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 454,
+  "output_tokens": 753,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "8e321401daf4d62accea95b57148ef1d45dd0afe1a09cc183afb4452ac441630",
+  "output_sha256": "73ed94250096ba73b8691a288f443f60a41e6c9700b54f74a43942e774f98e04",
+  "image_count": 0,
+  "output": "{\n  \"must_verify_checks\": [\n    \"RC4 hero and all 5 Blender clips remain unmodified and play correctly\",\n    \"Palette compliance: Silver #E2E2E2, Paper #F5F5F5, Ink #171717, Violet #7350C2 across all U-R5-01..06 components\",\n    \"U-R5-01 below-fold 6-chapter Decision Factory workbench renders with cohesive visual hierarchy\",\n    \"Original SVG Evidence Origin Graph: S1/S2 -> OmniScale, S3 primary source, S4 conflict indicator visible\",\n    \"Calibrated Threshold Ruler shows 212 -> 192 vs 200; unresolved and approval-blocked states display correctly\",\n    \"U-R5-04 compact 3-column council debate layout maintains column balance and readability\",\n    \"U-R5-05 Irys archive lineage SVG renders with connected nodes and correct directional flow\",\n    \"WAI-ARIA tablist roles, keyboard navigation, and aria-selected states functional at 320/390/768/1024/1440/1920 breakpoints\",\n    \"200% zoom: no text clipping, overlap, or horizontal scroll across all below-fold chapters\",\n    \"Focus indicators visible in Ink #171717 with 3:1 contrast ratio against Paper #F5F5F5\",\n    \"Reduced motion preference disables clip autoplay and SVG animations\",\n    \"Color contrast ratios meet WCAG AA for all Ink #171717 text on Paper #F5F5F5 backgrounds\"\n  ],\n  \"breakpoint_risks\": [\n    \"320px: 3-column council debate may collapse into single column, risking loss of comparative context\",\n    \"390px: SVG Evidence Origin Graph node labels may overflow or become illegible\",\n    \"768px: Threshold Ruler slider handle may become difficult to manipulate at 192 vs 200 precision\",\n    \"1024px: 6-chapter workbench grid alignment may shift between tablet and desktop breakpoints\",\n    \"1440px: Violet #7350C2 accent elements may compete for visual attention with Silver #E2E2E2 dividers\",\n    \"1920px: excessive whitespace in below-fold chapters may weaken visual cohesion\",\n    \"200% zoom at 320px: tablist labels may wrap unpredictably, breaking ARIA expected behavior\"\n  ],\n  \"anti_slop_guards\": [\n    \"Reject any placeholder imagery or lorem ipsum text in final U-R5-01..06 deliverables\",\n    \"Reject hardcoded pixel values for spacing; use design tokens tied to Silver/Paper/Ink/Violet palette\",\n    \"Reject SVG assets without embedded title/desc elements for accessibility\",\n    \"Reject tablist implementations lacking arrow key navigation and Enter/Space activation\",\n    \"Reject threshold ruler states where unresolved and approval-blocked are visually indistinguishable\",\n    \"Reject council debate layouts where column content heights diverge beyond 15% variance\",\n    \"Reject any deviation from the exact hex values #E2E2E2, #F5F5F5, #171717, #7350C2\",\n    \"Reject clip autoplay when prefers-reduced-motion is set to reduce\"\n  ]\n}"
+}

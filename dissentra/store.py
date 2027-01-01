@@ -97,26 +97,66 @@ class Store:
                 current = self._load(db, parent["id"])
                 if not current or current["version"] != parent["version"] or current.get("superseded_by"):
                     raise Conflict("This dossier already has a newer revision.")
+            raw_policy = spec.get("custody_policy", "auto")
+            if spec["mode"] in VERIFIED_MODES:
+                custody_policy = "required"
+            elif spec["mode"] == "adaptive":
+                custody_policy = "offline_advisory" if raw_policy == "offline_advisory" else "required"
+            else:
+                custody_policy = "not_required"
+            corpus_manifest = [
+                {
+                    "id": source["id"],
+                    "hash": source["hash"],
+                    "title": source.get("title"),
+                    "kind": source.get("kind"),
+                    "origin": source.get("origin"),
+                    "origin_basis": source.get("origin_basis"),
+                    "identifier": source.get("identifier"),
+                    "access": source.get("access"),
+                    "document_sha256": source.get("document_sha256"),
+                    "pdf_page_starts": source.get("pdf_page_starts") or [],
+                    "pdf_tables_digest": digest(source.get("pdf_tables") or []),
+                    "passage_set_digest": digest(source.get("passages") or []),
+                }
+                for source in sources
+            ]
+            brief = {
+                "objective": spec["objective"],
+                "constraints": spec["constraints"],
+                "domain": spec.get("domain", ""),
+                "target_users": spec.get("target_users", ""),
+                "desired_output": spec.get("desired_output", ""),
+                "rubric": spec["rubric"],
+                "candidates": spec["candidates"],
+                "structured_evidence": spec.get("structured_evidence") or [],
+                "requested_mode": spec["mode"],
+                "custody_policy": custody_policy,
+                "corpus": [{"id": source["id"], "hash": source["hash"]} for source in sources],
+                "corpus_full_digest": digest(corpus_manifest),
+                "privacy": "remote consent recorded" if spec["consent"] else "local only",
+                "consent": bool(spec["consent"]),
+                "allow_unknown_cost": bool(spec.get("allow_unknown_cost")),
+                "budget": {name: spec[name] for name in
+                           ("max_calls", "max_tokens", "max_total_tokens", "max_seconds", "spend_cap_credits")},
+            }
+            brief["digest"] = digest(brief)
             run = {
                 "id": uuid4().hex, "title": spec["title"], "objective": spec["objective"],
                 "created_at": now(), "phase": "preflight", "status": "queued",
-                "mode": spec["mode"], "version": parent["version"] + 1 if parent else 1,
+                "mode": spec["mode"],
+                "requested_mode": spec["mode"],
+                "effective_mode": spec["mode"],
+                "custody_policy": custody_policy,
+                "version": parent["version"] + 1 if parent else 1,
                 "parent_id": parent["id"] if parent else None, "superseded_by": None,
                 "events": [], "invocations": [], "artifacts": {}, "artifact_digests": {},
                 "sources": sources, "decision": None, "review": None, "error": None,
-                "irys": {"status": "pending" if spec["mode"] in VERIFIED_MODES else "not_required"},
+                "irys": {"status": "pending" if custody_policy == "required" else "not_required"},
                 "verdict": None, "request": spec, "deadline": timestamp() + spec["max_seconds"],
                 "checkpoints": {}, "cancel_requested": False,
-                "brief": {"objective": spec["objective"], "constraints": spec["constraints"],
-                          "domain": spec.get("domain", ""), "target_users": spec.get("target_users", ""),
-                          "desired_output": spec.get("desired_output", ""),
-                          "rubric": spec["rubric"], "candidates": spec["candidates"],
-                          "corpus": [{"id": source["id"], "hash": source["hash"]} for source in sources],
-                          "privacy": "remote consent recorded" if spec["consent"] else "local only",
-                          "budget": {name: spec[name] for name in
-                            ("max_calls", "max_tokens", "max_total_tokens", "max_seconds", "spend_cap_credits")}},
+                "brief": brief,
             }
-            run["brief"]["digest"] = digest(run["brief"])
             event(run, "preflight", "Investigation queued and brief frozen.")
             db.execute("INSERT INTO runs(id, created, payload, generation) VALUES(?,?,?,?)",
                        (run["id"], run["created_at"], canonical(run), 1))
@@ -207,18 +247,63 @@ class Store:
             )
             if cur.rowcount != 1:
                 raise Conflict("Concurrent update conflict during atomic commit.")
+            existing_op = db.execute(
+                "SELECT run_id, op_type, payload_digest FROM modelverse_outbox WHERE op_id=?",
+                (outbox_op["op_id"],),
+            ).fetchone()
+            if existing_op:
+                if existing_op != (run["id"], outbox_op["op_type"], outbox_op["payload_digest"]):
+                    raise Conflict("Outbox operation ID collision with mismatched payload or run.")
+            else:
+                db.execute(
+                    "INSERT INTO modelverse_outbox(op_id, run_id, op_type, payload_digest, state, attempts, created_at, updated_at) "
+                    "VALUES(?,?,?,?, 'pending', 0, ?, ?)",
+                    (outbox_op["op_id"], run["id"], outbox_op["op_type"], outbox_op["payload_digest"], stamp, stamp),
+                )
+            return expected_generation + 1
+
+    def ack_outbox_and_save_if_generation(
+        self,
+        run,
+        expected_generation: int,
+        op_id: str,
+        state: str,
+        error: str | None = None,
+    ) -> int:
+        """E-R5-10: Atomically update BOTH outbox operation state AND canonical run payload in ONE SQLite tx."""
+        stamp = now()
+        with self.connection(write=True) as db:
+            current, gen = self._load_with_gen(db, run["id"])
+            if current is None or gen != expected_generation:
+                raise Conflict("The dossier changed concurrently during outbox acknowledgement.")
+            op_row = db.execute("SELECT run_id FROM modelverse_outbox WHERE op_id=?", (op_id,)).fetchone()
+            if not op_row or op_row[0] != run["id"]:
+                raise Conflict("Outbox operation missing or belongs to another run.")
+            cur = db.execute(
+                "UPDATE runs SET payload=?, generation=generation+1 WHERE id=? AND generation=?",
+                (canonical(run), run["id"], expected_generation),
+            )
+            if cur.rowcount != 1:
+                raise Conflict("Concurrent update conflict during atomic acknowledgement.")
             db.execute(
-                "INSERT OR IGNORE INTO modelverse_outbox(op_id, run_id, op_type, payload_digest, state, attempts, created_at, updated_at) "
-                "VALUES(?,?,?,?, 'pending', 0, ?, ?)",
-                (outbox_op["op_id"], run["id"], outbox_op["op_type"], outbox_op["payload_digest"], stamp, stamp),
+                "UPDATE modelverse_outbox SET state=?, attempts=attempts+1, last_error=?, updated_at=? WHERE op_id=?",
+                (state, error, stamp, op_id),
             )
             return expected_generation + 1
 
     def enqueue_outbox(self, op_id: str, run_id: str, op_type: str, payload_digest: str) -> None:
         stamp = now()
         with self.connection(write=True) as db:
+            existing_op = db.execute(
+                "SELECT run_id, op_type, payload_digest FROM modelverse_outbox WHERE op_id=?",
+                (op_id,),
+            ).fetchone()
+            if existing_op:
+                if existing_op != (run_id, op_type, payload_digest):
+                    raise Conflict("Outbox operation ID collision with mismatched payload or run.")
+                return
             db.execute(
-                "INSERT OR IGNORE INTO modelverse_outbox(op_id, run_id, op_type, payload_digest, state, attempts, created_at, updated_at) "
+                "INSERT INTO modelverse_outbox(op_id, run_id, op_type, payload_digest, state, attempts, created_at, updated_at) "
                 "VALUES(?,?,?,?, 'pending', 0, ?, ?)",
                 (op_id, run_id, op_type, payload_digest, stamp, stamp),
             )

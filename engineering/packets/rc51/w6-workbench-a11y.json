@@ -1,0 +1,20 @@
+{
+  "task_id": "RC51-W6-A11Y-WORKBENCH",
+  "assigned_worker": "nim_4",
+  "base_sha": "a2b484fc8c2b16b8e7acd8b828fe5ac4f3633116",
+  "dependency": "none",
+  "goal": "Review WAI-ARIA tablist keyboard behavior and SVG accessibility requirements for the React 19 Decision Factory & Replay Workbench (U-R5-03..05).",
+  "constraints": [
+    "Concise TypeScript/ARIA notes",
+    "WCAG 2.2 AA",
+    "44px touch targets"
+  ],
+  "output_schema": {
+    "tablist_handler_rules": "list",
+    "svg_a11y_rules": "list",
+    "focus_and_zoom_checks": "list"
+  },
+  "inference_budget": 2000,
+  "time_budget": 90,
+  "context_notes": "Existing web-rc2/src/components/RecordedReplay.tsx and App.tsx use role='tablist' without ArrowLeft/Right/Home/End or roving tabIndex. New components: EvidenceOriginGraph (interactive SVG + list toggle), ThresholdRuler (212->192 vs 200 min, accessible live text equivalent), CouncilDebateTable (3-column structured comparison), IrysArchiveLineage (parent->child SVG + copyable hashes)."
+}

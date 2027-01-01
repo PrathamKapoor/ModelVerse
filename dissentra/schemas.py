@@ -86,6 +86,7 @@ class RunInput(Input):
     candidates: list[str] = Field(default_factory=list, max_length=8)
     rubric: list[str] = Field(default_factory=list, max_length=10)
     mode: Mode = "verified"
+    custody_policy: Literal["auto", "required", "offline_advisory"] = "auto"
     seats: list[Slot] = Field(min_length=1, max_length=6)
     consent: bool = False
     max_calls: int = Field(default=13, ge=1, le=32)

@@ -37,31 +37,71 @@ REPLAYS = {
 }
 
 
-INTEGRITY_MANIFEST_VERSION = "1.0"
+INTEGRITY_MANIFEST_VERSION = "2.0"
+
+
+def _requires_custody(run) -> bool:
+    policy = run.get("custody_policy")
+    if policy == "required":
+        return True
+    if policy == "offline_advisory" or policy == "not_required":
+        return False
+    mode = run.get("effective_mode") or run.get("mode")
+    return mode in VERIFIED_MODES or run.get("mode") in VERIFIED_MODES
 
 
 def decision_class(run) -> str:
-    """E01: Explicitly classify every run/decision state into one of 6 distinct trust levels."""
+    """E01/E-R5-12: Truth table classifying runs across lifecycle, verification, custody & review."""
+    status = run.get("status")
     review = run.get("review") or {}
-    if review.get("decision") == "approve" and run.get("status") == "completed":
-        return "human_approved"
+    decision = run.get("decision") or {}
+    if status in {"queued", "running", "waiting", "cancelled", "failed"}:
+        return "not_verified"
     if (run.get("error") or {}).get("code") == "irys_pending" or (
-        run.get("status") == "partial" and (run.get("irys") or {}).get("status") == "pending"
+        status == "partial" and (run.get("irys") or {}).get("status") == "pending"
     ):
         return "awaiting_persistence"
-    decision = run.get("decision") or {}
-    if run.get("status") == "blocked" or decision.get("verdict") == "blocked":
+    if status == "partial":
+        return "not_verified"
+    if status == "blocked" or decision.get("verdict") == "blocked":
         return "blocked"
+    if review.get("decision") == "approve" and status == "completed":
+        return "human_approved"
+    if not decision or not decision.get("verdict"):
+        return "not_verified"
     mode = run.get("mode")
-    if mode == "adaptive" and not (run.get("invocations") or []):
+    eff = run.get("effective_mode") or mode
+    if status not in {"awaiting_review", "completed"}:
+        return "not_verified"
+    if mode == "adaptive" and eff != "verified" and not (run.get("invocations") or []):
         return "deterministically_verified"
-    if mode in VERIFIED_MODES or mode == "adaptive":
+    if mode in VERIFIED_MODES or eff in VERIFIED_MODES or mode == "adaptive":
         return "model_assisted_verified"
     return "unverified_baseline"
 
 
+def _corpus_manifest_for(sources: list[dict]) -> list[dict]:
+    return [
+        {
+            "id": source["id"],
+            "hash": source.get("hash"),
+            "title": source.get("title"),
+            "kind": source.get("kind"),
+            "origin": source.get("origin"),
+            "origin_basis": source.get("origin_basis"),
+            "identifier": source.get("identifier"),
+            "access": source.get("access"),
+            "document_sha256": source.get("document_sha256"),
+            "pdf_page_starts": source.get("pdf_page_starts") or [],
+            "pdf_tables_digest": digest(source.get("pdf_tables") or []),
+            "passage_set_digest": digest(source.get("passages") or []),
+        }
+        for source in sources
+    ]
+
+
 def build_integrity_manifest(run) -> dict:
-    """E09: Versioned integrity manifest binding sources, artifacts, decision, and review."""
+    """E09/E-R5-05: Versioned integrity manifest binding request, sources, passages, all artifacts, decision & review."""
     artifacts = run.get("artifacts") or {}
     digests = run.get("artifact_digests") or {}
     return {
@@ -69,7 +109,11 @@ def build_integrity_manifest(run) -> dict:
         "run_id": run.get("id"),
         "version": run.get("version"),
         "mode": run.get("mode"),
+        "requested_mode": run.get("requested_mode") or run.get("mode"),
+        "effective_mode": run.get("effective_mode") or run.get("mode"),
+        "custody_policy": run.get("custody_policy") or ("required" if _requires_custody(run) else "not_required"),
         "brief_digest": (run.get("brief") or {}).get("digest"),
+        "corpus_full_digest": (run.get("brief") or {}).get("corpus_full_digest") or digest(_corpus_manifest_for(run.get("sources") or [])),
         "source_hashes": {s["id"]: s.get("hash") for s in (run.get("sources") or []) if s.get("id")},
         "artifact_digests": {k: digests.get(k) for k in sorted(set(artifacts) | set(digests))},
         "decision_digest": (run.get("decision") or {}).get("digest"),
@@ -85,13 +129,13 @@ def verify_artifact_integrity(run):
         if name not in artifacts or digest(artifacts[name]) != expected:
             return False
     for name, value in artifacts.items():
-        if name in digests and digest(value) != digests[name]:
+        if name not in digests or digest(value) != digests[name]:
             return False
     return True
 
 
 def verify_integrity_manifest(run, manifest: dict | None = None) -> tuple[bool, list[str]]:
-    """E09: Strictly validate mandatory artifacts, digests, versions, and bindings."""
+    """E09/E-R5-05: Strictly validate request closure, source/passage hashes, ALL artifacts & digests."""
     errors: list[str] = []
     mode = run.get("mode")
     if mode not in (*VERIFIED_MODES, "adaptive"):
@@ -108,6 +152,27 @@ def verify_integrity_manifest(run, manifest: dict | None = None) -> tuple[bool, 
             errors.append(f"missing_digest:{req}")
         elif digest(artifacts[req]) != digests[req]:
             errors.append(f"digest_mismatch:{req}")
+    # E-R5-05: Check ALL nonmandatory/optional artifacts too (openings, reviews, revisions, research, independence)!
+    for name in sorted(set(artifacts) | set(digests)):
+        if name in mandatory:
+            continue
+        if name not in artifacts:
+            errors.append(f"missing_artifact:{name}")
+        elif name not in digests:
+            errors.append(f"missing_digest:{name}")
+        elif digest(artifacts[name]) != digests[name]:
+            errors.append(f"digest_mismatch:{name}")
+    # Verify actual source bytes & passage sets whenever present on the run
+    for src in run.get("sources") or []:
+        if "text" in src and src.get("hash") is not None:
+            if sha256(src["text"].encode("utf-8")).hexdigest() != src.get("hash"):
+                errors.append(f"source_hash_mismatch:{src.get('id', '?')}")
+        if src.get("access") == "full" and src.get("text", "").strip() and not (src.get("passages") or []):
+            errors.append(f"missing_passages:{src.get('id', '?')}")
+        for passage in src.get("passages") or []:
+            if sha256(passage["excerpt"].encode("utf-8")).hexdigest() != passage.get("hash"):
+                errors.append(f"passage_hash_mismatch:{src.get('id', '?')}:{passage.get('locator', '?')}")
+    # Check manifest bindings if supplied
     if manifest is not None:
         if manifest.get("manifest_version") != INTEGRITY_MANIFEST_VERSION:
             errors.append("unsupported_manifest_version")
@@ -117,10 +182,33 @@ def verify_integrity_manifest(run, manifest: dict | None = None) -> tuple[bool, 
             errors.append("manifest_decision_digest_mismatch")
         if manifest.get("brief_digest") != (run.get("brief") or {}).get("digest"):
             errors.append("manifest_brief_digest_mismatch")
+        if "source_hashes" in manifest:
+            actual_sh = {s["id"]: s.get("hash") for s in (run.get("sources") or []) if s.get("id")}
+            if manifest.get("source_hashes") != actual_sh:
+                errors.append("manifest_source_hashes_mismatch")
+        if "artifact_digests" in manifest:
+            if manifest.get("artifact_digests") != {k: digests.get(k) for k in sorted(set(artifacts) | set(digests))}:
+                errors.append("manifest_artifact_digests_mismatch")
+        if "mode" in manifest and manifest.get("mode") != run.get("mode"):
+            errors.append("manifest_mode_mismatch")
+        if "irys_status" in manifest and manifest.get("irys_status") != (run.get("irys") or {}).get("status"):
+            errors.append("manifest_irys_status_mismatch")
+        if "review_dossier_digest" in manifest and manifest.get("review_dossier_digest") != (run.get("review") or {}).get("dossier_digest"):
+            errors.append("manifest_review_digest_mismatch")
     review = run.get("review")
     if review and run.get("decision"):
         if review.get("dossier_digest") != run["decision"].get("digest"):
             errors.append("review_digest_mismatch")
+    # Also verify brief canonical closure against request if present
+    req = run.get("request")
+    brief = run.get("brief") or {}
+    if isinstance(req, dict) and brief:
+        if "constraints" in brief and brief.get("constraints") != req.get("constraints"):
+            errors.append("request_constraints_mismatch")
+        if "structured_evidence" in brief and brief.get("structured_evidence") != (req.get("structured_evidence") or []):
+            errors.append("request_structured_mismatch")
+        if "corpus_full_digest" in brief and brief.get("corpus_full_digest") != digest(_corpus_manifest_for(run.get("sources") or [])):
+            errors.append("corpus_full_digest_mismatch")
     return len(errors) == 0, errors
 
 
@@ -129,16 +217,23 @@ def verify_record_consistency(run):
     if mode not in (*VERIFIED_MODES, "adaptive"):
         return True
     brief = run.get("brief") or {}
+    req = run.get("request") or {}
     sources = run.get("sources") or []
-    req_sources = (run.get("request") or {}).get("sources") or []
+    req_sources = req.get("sources") or []
     if not brief.get("digest"):
         return False
     if digest({k: v for k, v in brief.items() if k != "digest"}) != brief["digest"]:
         return False
-    if brief.get("candidates") != (run.get("request") or {}).get("candidates"):
+    if brief.get("candidates") != req.get("candidates"):
+        return False
+    if "constraints" in brief and brief.get("constraints") != req.get("constraints"):
+        return False
+    if "structured_evidence" in brief and brief.get("structured_evidence") != (req.get("structured_evidence") or []):
         return False
     expected_corpus = [{"id": s["id"], "hash": s["hash"]} for s in sources]
     if brief.get("corpus") != expected_corpus:
+        return False
+    if "corpus_full_digest" in brief and brief.get("corpus_full_digest") != digest(_corpus_manifest_for(sources)):
         return False
     if len(sources) != len(req_sources):
         return False
@@ -150,6 +245,8 @@ def verify_record_consistency(run):
         for field in ("title", "kind", "origin", "origin_basis", "identifier"):
             if orig.get(field) is not None and src.get(field) != orig.get(field):
                 return False
+        if src.get("access") == "full" and src.get("text", "").strip() and not (src.get("passages") or []):
+            return False
         for passage in src.get("passages") or []:
             if sha256(passage["excerpt"].encode("utf-8")).hexdigest() != passage.get("hash"):
                 return False
@@ -166,8 +263,8 @@ def verify_record_consistency(run):
         return False
     if run.get("verdict") != decision.get("verdict") or run.get("verdict") == "blocked":
         return False
-    # Deterministic zero-call adaptive runs do not require remote Irys sync unless escalated.
-    if mode in VERIFIED_MODES and (run.get("irys") or {}).get("status") != "synced":
+    # E-R5-01/E-R5-02: Require synced Irys receipt whenever custody_policy == 'required' (incl. adaptive!)
+    if _requires_custody(run) and (run.get("irys") or {}).get("status") != "synced":
         return False
     return True
 
@@ -257,7 +354,7 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             await runner.shutdown()
             lease.close()
 
-    app = FastAPI(title="ModelVerse", version="1.0.0rc1", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="ModelVerse", version="1.0.0rc5.1", lifespan=lifespan, docs_url=None, redoc_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(LOOPBACK))
     app.state.store = store
     app.state.runner = runner
@@ -484,7 +581,7 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             if spec.decision == "approve" and run["mode"] in (*VERIFIED_MODES, "adaptive"):
                 if not verify_record_consistency(run):
                     raise HTTPException(409, "Verified dossier records are inconsistent and cannot be approved.")
-                if run["mode"] in VERIFIED_MODES and hasattr(blackboard, "snapshot"):
+                if _requires_custody(run) and hasattr(blackboard, "snapshot"):
                     try:
                         live_snap = await blackboard.snapshot(run_id)
                     except Exception:
@@ -495,20 +592,35 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                         raise HTTPException(409, "Blackboard identity mismatch.")
                     records = (live_snap.get("snapshot") or {}).get("records") or []
                     decision_records = [r for r in records if r.get("type") == "decision"]
-                    # E05: fail closed if the expected decision custody record is missing!
+                    # E05/E-R5-07: fail closed if the expected decision custody record is missing or duplicated!
                     if not decision_records:
                         raise HTTPException(409, "Expected decision custody record is absent on Blackboard.")
+                    if len(decision_records) != 1:
+                        raise HTTPException(409, "Ambiguous duplicate decision custody records on Blackboard.")
                     if any(r.get("status") != "active" for r in decision_records):
                         raise HTTPException(409, "Decision custody has been reopened or changed on Blackboard.")
-                    for r in decision_records:
-                        if r.get("dossier_digest") and r.get("dossier_digest") != run["decision"]["digest"]:
-                            raise HTTPException(409, "Blackboard decision digest does not match local dossier.")
+                    rec = decision_records[0]
+                    parsed_digest = rec.get("dossier_digest")
+                    if not parsed_digest and isinstance(rec.get("content"), str):
+                        try:
+                            parsed_body = json.loads(rec["content"])
+                            if isinstance(parsed_body, dict):
+                                parsed_digest = parsed_body.get("digest")
+                                # Also verify internal content digest matches recomputed canonical body (W7 catch!)
+                                if parsed_digest and digest({k: v for k, v in parsed_body.items() if k != "digest"}) != parsed_digest:
+                                    raise HTTPException(409, "Blackboard decision content digest failed recomputation.")
+                        except ValueError:
+                            raise HTTPException(409, "Blackboard decision record content is invalid JSON.") from None
+                    elif not parsed_digest and isinstance(rec.get("content"), dict):
+                        parsed_digest = rec["content"].get("digest")
+                    if parsed_digest != run["decision"]["digest"]:
+                        raise HTTPException(409, "Blackboard decision digest does not match local dossier.")
             decision_digest = run["decision"]["digest"]
             run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": decision_digest}
             run["status"] = "completed"
             event(run, "decision", f"Recorded advisory review: {spec.decision}.")
             op_id = None
-            if run["mode"] in VERIFIED_MODES:
+            if _requires_custody(run):
                 outbox_key = digest(run["review"])
                 op_id = f"review:{run_id}:v{run['version']}:{outbox_key[:16]}"
                 run["irys"]["status"] = "pending"
@@ -534,12 +646,17 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                     err_code = getattr(exc, "code", type(exc).__name__)
                     run["irys"]["error"] = err_code
                     store.update_outbox(op_id, "pending", err_code)
+                    store.save_if_generation(run, expected_gen)
+                else:
+                    if run["irys"].get("status") == "synced":
+                        run.update(status="completed", error=None)
+                        # E-R5-10: Atomically update BOTH outbox state AND run state in ONE SQLite tx!
+                        store.ack_outbox_and_save_if_generation(run, expected_gen, op_id, "synced", None)
+                    else:
+                        store.update_outbox(op_id, "pending", "irys_unacknowledged")
+                        store.save_if_generation(run, expected_gen)
                 finally:
                     review_jobs.discard(run_id)
-                if run["irys"]["status"] == "synced":
-                    run.update(status="completed", error=None)
-                    store.update_outbox(op_id, "synced", None)
-                store.save_if_generation(run, expected_gen)
             else:
                 store.save_if_generation(
                     run, expected_gen,

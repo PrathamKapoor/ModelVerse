@@ -149,6 +149,7 @@ def test_f04_concurrent_review_and_revise_preserve_lineage(tmp_path):
         async def sync(self, run):
             saved = await super().sync(run)
             self.saved = saved
+            self.decision = dict(run["decision"])
             return saved
 
         async def snapshot(self, run_id):
@@ -156,7 +157,7 @@ def test_f04_concurrent_review_and_revise_preserve_lineage(tmp_path):
             await self.release.wait()
             return {
                 "blackboard_id": self.saved["board_id"],
-                "snapshot": {"records": [{"type": "decision", "status": "active"}]},
+                "snapshot": {"records": [{"type": "decision", "status": "active", "content": json.dumps(self.decision)}]},
             }
 
     async def scenario():

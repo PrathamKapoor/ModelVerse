@@ -1,0 +1,21 @@
+{
+  "task_id": "RC51-W1-CONTRACT",
+  "assigned_worker": "adaption_1",
+  "base_sha": "a2b484fc8c2b16b8e7acd8b828fe5ac4f3633116",
+  "dependency": "none",
+  "goal": "Design the minimal exact manifest v2.0 closure and decision_class() truth table fixing E-R5-05 and E-R5-12.",
+  "constraints": [
+    "Return concise JSON/bullets only",
+    "Do not claim execution",
+    "Preserve backward replay compatibility"
+  ],
+  "output_schema": {
+    "manifest_fields": "list",
+    "verification_checks": "list",
+    "decision_class_truth_table": "list",
+    "negative_controls": "list"
+  },
+  "inference_budget": 2800,
+  "time_budget": 90,
+  "context_notes": "E-R5-05: request constraints/structured_evidence tampering, passage set deletion, and nonmandatory openings tampering still passed verify_record_consistency() and GET /manifest returned valid=true even when source text was tampered. E-R5-12: decision_class() returned deterministically_verified/model_assisted_verified for queued/running/cancelled/failed runs. Propose exact canonical input digest fields, mandatory+optional artifact closure check, and strict decision_class() truth table."
+}

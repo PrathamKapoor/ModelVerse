@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Archive, Check, Copy, FileText, GitBranch, Search } from "lucide-react";
 import type { ReplayDataset, SourceRecord } from "../types/modelverse";
 import { StatusPill } from "./StatusPill";
@@ -50,6 +50,7 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
   const [activeVersion, setActiveVersion] = useState<number>(1);
   // F10: Derive selected tab from URL hash and sync with hashchange / popstate!
   const [tab, setTab] = useState<ReplayTab>(() => tabFromHash() ?? "constraints");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [eventIdx, setEventIdx] = useState(0);
@@ -237,9 +238,33 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
         })}
       </div>
 
-      {/* Section tabs (hash-synced for F10) */}
+      {/* Section tabs (hash-synced F10 + WAI-ARIA roving tabIndex & Arrow/Home/End U-R5-05) */}
       <div className="replay-toolbar">
-        <div className="seg-group" role="tablist" aria-label="Investigation sections">
+        <div
+          className="seg-group"
+          role="tablist"
+          aria-label="Investigation sections"
+          onKeyDown={(e) => {
+            const tabs: readonly [ReplayTab, string, string][] = [
+              ["constraints", "Constraints", "replay-constraints"],
+              ["claims", "Claims", "replay-claims"],
+              ["council", "Council", "replay-council"],
+              ["sources", "Sources", "replay-sources"],
+              ["timeline", "Timeline", "replay-timeline"],
+            ];
+            const idx = tabs.findIndex(([k]) => k === tab);
+            let next = -1;
+            if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") next = 0;
+            else if (e.key === "End") next = tabs.length - 1;
+            if (next >= 0) {
+              e.preventDefault();
+              selectTab(tabs[next][0], tabs[next][2]);
+              tabRefs.current[next]?.focus();
+            }
+          }}
+        >
           {(
             [
               ["constraints", "Constraints", "replay-constraints"],
@@ -248,14 +273,17 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
               ["sources", "Sources", "replay-sources"],
               ["timeline", "Timeline", "replay-timeline"],
             ] as const
-          ).map(([key, label, domId]) => (
+          ).map(([key, label, domId], idx) => (
             <button
               key={key}
+              ref={(el) => { tabRefs.current[idx] = el; }}
               id={domId}
               type="button"
               role="tab"
               className="seg-btn"
               aria-selected={tab === key}
+              aria-controls="replay-tabpanel"
+              tabIndex={tab === key ? 0 : -1}
               onClick={() => selectTab(key, domId)}
             >
               {label}
@@ -275,7 +303,12 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
         </div>
       </div>
 
-      <div className="workbench-surface" role="tabpanel">
+      <div
+        id="replay-tabpanel"
+        className="workbench-surface"
+        role="tabpanel"
+        aria-labelledby={`replay-${tab}`}
+      >
         {tab === "claims" && (
           <div>
             <div className="filter-row">
@@ -357,37 +390,54 @@ export function RecordedReplay({ data }: { data: ReplayDataset }) {
             <p className="mono-sm" style={{ margin: 0 }}>
               {current.council.length} recorded seats across{" "}
               {new Set(current.council.map((c) => `${c.provider}/${c.model}`)).size} distinct model identities
-              (seat-2 and seat-3 share a model family in this captured run).
+              (shared model family warning disclosed — duplicate seats do not count as independent majorities).
             </p>
-            {current.council.map((member) => (
-              <article key={member.seat} className="seat-card">
-                <div className="seat-head">
-                  <div>
-                    <strong style={{ fontFamily: "var(--mv-font-display)" }}>
-                      {member.seat} · {member.role}
-                    </strong>
-                    <div className="mono-sm">
-                      {member.provider}/{member.model} · masked alias {member.alias}
-                    </div>
-                  </div>
-                  <StatusPill
-                    status={member.position ? "selected" : "unknown"}
-                    label={member.position ? `Position: ${member.position}` : "Abstained"}
-                  />
-                </div>
-                <p style={{ margin: "6px 0", fontSize: "0.9rem" }}>
-                  <strong>Opening:</strong> {member.reason}
-                </p>
-                {member.objection && (
-                  <p style={{ margin: "6px 0", fontSize: "0.9rem" }}>
-                    <strong>Anonymous objection:</strong> {member.objection}
-                  </p>
-                )}
-                <p style={{ margin: "6px 0 0", fontSize: "0.9rem", color: "var(--mv-muted)" }}>
-                  <strong>Revision ({member.revisionAction}):</strong> {member.revisionReason}
-                </p>
-              </article>
-            ))}
+            <div className="table-scroll">
+              <table className="data-table council-debate-table">
+                <caption className="sr-only">Structured three-column council debate comparison</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Seat &amp; Opening Position</th>
+                    <th scope="col">Anonymous Peer Objection</th>
+                    <th scope="col">Revision &amp; Retained Dissent</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {current.council.map((member) => (
+                    <tr key={member.seat}>
+                      <td>
+                        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                          <strong style={{ fontFamily: "var(--mv-font-display)" }}>
+                            {member.seat} · {member.role}
+                          </strong>
+                          <StatusPill
+                            status={member.position ? "selected" : "unknown"}
+                            label={member.position ? member.position : "Abstained"}
+                          />
+                        </div>
+                        <div className="mono-sm" style={{ marginBottom: 6 }}>
+                          {member.provider}/{member.model} · alias {member.alias}
+                        </div>
+                        <p style={{ margin: 0, fontSize: "0.88rem" }}>{member.reason}</p>
+                      </td>
+                      <td>
+                        <p style={{ margin: 0, fontSize: "0.88rem", color: member.objection ? "var(--mv-ink)" : "var(--mv-muted)" }}>
+                          {member.objection || "No objection recorded."}
+                        </p>
+                      </td>
+                      <td>
+                        <span className="mono-sm" style={{ fontWeight: 700, display: "block", marginBottom: 4 }}>
+                          Action: {member.revisionAction}
+                        </span>
+                        <p style={{ margin: 0, fontSize: "0.88rem", color: "var(--mv-muted)" }}>
+                          {member.revisionReason}
+                        </p>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

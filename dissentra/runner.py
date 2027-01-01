@@ -18,8 +18,8 @@ ROLES = ("Architect", "Skeptic", "Feasibility analyst", "Scientific reviewer", "
 
 
 def model_family(model_id: str | None) -> str:
-    """E08: Map exact model IDs to canonical families so duplicate seats never masquerade as independent."""
-    raw = (model_id or "").lower().split("/")[-1]
+    """E08/E-R5-09: Map exact model IDs to canonical families so duplicate seats never masquerade as independent."""
+    raw = (model_id or "").lower().split("/")[-1].strip()
     if not raw:
         return "unknown"
     if "nemotron-3.5-super" in raw:
@@ -32,6 +32,8 @@ def model_family(model_id: str | None) -> str:
         return "glm"
     if "deepseek" in raw:
         return "deepseek"
+    if raw.startswith("fixture-"):
+        return raw
     return raw.split("-")[0]
 
 
@@ -307,7 +309,13 @@ class Runner:
         mode = run["mode"]
         sources = public_corpus(run["sources"])
         artifacts = run["artifacts"]
-        # G4 / E04: Complete deterministic-first adaptive routing state machine!
+        # G4 / E04 / E-R5-01 / E-R5-02 / E-R5-11: Complete deterministic-first adaptive routing state machine!
+        custody_policy = run.get("custody_policy") or (
+            "offline_advisory" if spec.get("custody_policy") == "offline_advisory" and mode == "adaptive"
+            else "required" if mode in (*VERIFIED_MODES, "adaptive")
+            else "not_required"
+        )
+        run["custody_policy"] = custody_policy
         if mode == "adaptive":
             candidates = list(dict.fromkeys(spec.get("candidates") or []))
             structured_rows = spec.get("structured_evidence") or []
@@ -330,6 +338,9 @@ class Runner:
             ]
             trace = {
                 "mode": "adaptive",
+                "requested_mode": "adaptive",
+                "effective_mode": "adaptive_deterministic",
+                "custody_policy": custody_policy,
                 "steps": steps,
                 "route_reason_code": (
                     "deterministic_sufficient" if det_sufficient
@@ -347,23 +358,54 @@ class Runner:
                 "comparability_issue_count": len(incompat),
                 "structured_conflict_count": len(struct_conflicts),
             }
-            if det_sufficient or not spec["consent"]:
-                steps.extend(["skip_inference_record_receipt", "apply_hard_constraints", "require_human_review_if_eligible"])
+            # E-R5-11: Pre-dispatch policy gate before escalating (require >=3 seats, consent, sources, budget!)
+            min_calls_needed = 1 + 3 * len(spec["seats"])
+            insufficient_reason = None
+            if not det_sufficient and spec["consent"]:
+                if len(spec["seats"]) < 3:
+                    insufficient_reason = "adaptive_insufficient_seats"
+                elif not run["sources"]:
+                    insufficient_reason = "corpus_required"
+                elif run["deadline"] <= timestamp() or spec["max_calls"] < min_calls_needed:
+                    insufficient_reason = "adaptive_insufficient_budget"
+
+            if det_sufficient or not spec["consent"] or insufficient_reason:
+                if insufficient_reason:
+                    trace["route_reason_code"] = insufficient_reason
+                    trace["effective_mode"] = "adaptive_deterministic_blocked"
+                    steps.extend(["pre_dispatch_policy_blocked", "skip_inference_record_receipt", "apply_hard_constraints"])
+                else:
+                    steps.extend(["skip_inference_record_receipt", "apply_hard_constraints", "require_human_review_if_eligible"])
+                run["effective_mode"] = trace["effective_mode"]
                 self.phase(run, "verify", "Evaluating deterministic Quorum constraints with zero model calls.")
                 det_ver["reviewer"] = {"resource": "deterministic_quorum", "method": "exact Decimal SI, comparability & origin audit (0 LLM calls)"}
-                self.artifact(run, "verification", det_ver)
-                self.artifact(run, "routing_trace", trace)
+                if "verification" not in artifacts:
+                    self.artifact(run, "verification", det_ver)
+                if "routing_trace" not in artifacts:
+                    self.artifact(run, "routing_trace", trace)
                 favored = det_ver["eligible"]
-                revisions = [{"position": favored[0], "reason": "Unique candidate passing all hard constraints."}] if len(favored) == 1 else []
-                decision = decide(det_ver, revisions, {"issues": [], "experiments": []}, run["version"])
-                decision["routing_trace"] = trace
-                decision["digest"] = digest(decision)
-                run["decision"] = decision
-                run["verdict"] = decision["verdict"]
-                self.artifact(run, "decision", decision)
+                revisions = (
+                    [{"position": favored[0], "reason": "Unique candidate passing all hard constraints."}]
+                    if (len(favored) == 1 and not insufficient_reason)
+                    else []
+                )
+                if run["decision"] is None:
+                    decision = decide(det_ver, revisions, {"issues": [], "experiments": []}, run["version"])
+                    if insufficient_reason:
+                        decision["verdict"] = "blocked"
+                        decision["selected"] = None
+                        decision["recommendation"] = f"Abstain: escalation blocked by pre-dispatch policy ({insufficient_reason})."
+                    decision["routing_trace"] = trace
+                    decision["digest"] = digest(decision)
+                    run["decision"] = decision
+                    run["verdict"] = decision["verdict"]
+                    self.artifact(run, "decision", decision)
+                # E-R5-02: Zero LLM calls != zero Irys operations! Sync to Blackboard whenever custody_policy == 'required'.
+                if custody_policy == "required" and (run.get("irys") or {}).get("status") != "synced":
+                    await self._sync_and_reconcile_irys(run, required_label="adaptive_deterministic")
                 if run["review"]:
                     run.update(status="completed", phase="decision", error=None, persistence_only=False)
-                elif decision["verdict"] == "blocked":
+                elif run["decision"]["verdict"] == "blocked":
                     run.update(status="blocked", phase="decision")
                 else:
                     run.update(status="awaiting_review", phase="decision")
@@ -371,10 +413,15 @@ class Runner:
                 self.store.save(run)
                 return
             trace["escalated"] = True
+            trace["effective_mode"] = "verified"
             steps.extend(["inference_permitted_and_useful", "dispatch_verified_workload"])
-            self.artifact(run, "routing_trace", trace)
+            run["effective_mode"] = "verified"
+            if "routing_trace" not in artifacts:
+                self.artifact(run, "routing_trace", trace)
             event(run, "research", f"Adaptive escalation triggered: {len(unresolved_constraints)} unknown constraints, {len(disputes)} disputes, {len(incompat)} comparability issues.")
             mode = "verified"
+        else:
+            run["effective_mode"] = mode
 
         if not spec["consent"]:
             raise Pause("consent_required", "Remote inference consent is required before sending the corpus.")
@@ -455,7 +502,19 @@ class Runner:
                                                 for seat, _, slot in seats))
                 if not all(result):
                     raise Pause("revision_incomplete", "One or more revisions are incomplete.", "partial")
-                self.artifact(run, "revisions", [{**row, "seat": seat} for row, (seat, _, _) in zip(result, seats)])
+                revs = []
+                for row, (seat, _, slot) in zip(result, seats):
+                    att = next((r for r in reversed(run["invocations"]) if r["key"] == seat + "-revision" and r.get("status") == "succeeded"), {})
+                    eff_model = att.get("effective_model")
+                    revs.append({
+                        **row,
+                        "seat": seat,
+                        "slot": slot,
+                        "model": eff_model,
+                        "provider": att.get("effective_provider"),
+                        "family": model_family(eff_model),
+                    })
+                self.artifact(run, "revisions", revs)
             positions = artifacts["revisions"]
 
         if mode in VERIFIED_MODES and "verification" not in artifacts:
@@ -500,7 +559,7 @@ class Runner:
         if run["decision"] is None:
             self.phase(run, "synthesize", "Assembling the advisory decision dossier.")
             if mode in VERIFIED_MODES:
-                decision = decide(artifacts["verification"], positions, research, run["version"])
+                decision = decide(artifacts["verification"], positions, research, run["version"], independence=artifacts.get("independence"))
                 decision["peer_objections"] = artifacts["reviews"]
             else:
                 counts = Counter(row["position"] for row in positions if row["position"] and row["position"] in candidates)
@@ -519,26 +578,8 @@ class Runner:
             run["verdict"] = decision["verdict"]
             self.artifact(run, "decision", decision)
 
-        if mode in VERIFIED_MODES and run["irys"]["status"] != "synced":
-            self.phase(run, "irys", "Synchronizing the evidence dossier to Blackboard.")
-            run["irys"] = {"status": "pending", "outbox_key": digest({"run": run["id"], "dossier": run["decision"]["digest"]})}
-            self.store.save(run)
-            try:
-                async with asyncio.timeout(min(90, max(1, run["deadline"] - timestamp()))):
-                    receipt = await self.blackboard.sync(run)
-                    if run["parent_id"] and receipt.get("status") == "synced":
-                        parent = self.store.get(run["parent_id"])
-                        if parent:
-                            receipt["parent_reconciliation"] = await self.blackboard.reconcile_revision(
-                                parent, {**run, "irys": receipt})
-                    run["irys"] = receipt
-            except Exception as error:
-                run["irys"].update(status="pending", error=getattr(error, "code", type(error).__name__))
-                self.store.save(run)
-                raise Pause("irys_pending", "Dossier is saved locally. Blackboard acknowledgement is pending.", "partial") from None
-            if run["irys"]["status"] != "synced":
-                raise Pause("irys_pending", "Blackboard did not acknowledge the dossier.", "partial")
-            event(run, "irys", f"Blackboard revision {run['irys'].get('revision')} acknowledged.")
+        if (custody_policy == "required" or mode in VERIFIED_MODES) and run["irys"]["status"] != "synced":
+            await self._sync_and_reconcile_irys(run, required_label=mode)
         if run["review"]:
             run.update(status="completed", phase="decision", error=None, persistence_only=False)
         elif run["decision"]["verdict"] == "blocked":
@@ -547,3 +588,33 @@ class Runner:
             run.update(status="awaiting_review", phase="decision")
         event(run, "decision", "Advisory dossier ready for human review.")
         self.store.save(run)
+
+    async def _sync_and_reconcile_irys(self, run, required_label: str):
+        """E-R5-01/E-R5-02/E-R5-10: Shared durable Blackboard sync + atomic outbox reconciliation."""
+        self.phase(run, "irys", "Synchronizing the evidence dossier to Blackboard.")
+        pending_ops = [op for op in self.store.list_outbox(run_id=run["id"], state="pending")]
+        outbox_key = run["irys"].get("outbox_key") or digest({"run": run["id"], "dossier": run["decision"]["digest"]})
+        run["irys"] = {"status": "pending", "outbox_key": outbox_key}
+        self.store.save(run)
+        try:
+            async with asyncio.timeout(min(90, max(1, run["deadline"] - timestamp()))):
+                receipt = await self.blackboard.sync(run)
+                if run["parent_id"] and receipt.get("status") == "synced":
+                    parent = self.store.get(run["parent_id"])
+                    if parent:
+                        receipt["parent_reconciliation"] = await self.blackboard.reconcile_revision(
+                            parent, {**run, "irys": receipt})
+                run["irys"] = receipt
+        except Exception as error:
+            err_code = getattr(error, "code", type(error).__name__)
+            run["irys"].update(status="pending", error=err_code)
+            for op in pending_ops:
+                self.store.update_outbox(op["op_id"], "pending", err_code)
+            self.store.save(run)
+            raise Pause("irys_pending", "Dossier is saved locally. Blackboard acknowledgement is pending.", "partial") from None
+        if run["irys"].get("status") != "synced":
+            raise Pause("irys_pending", "Blackboard did not acknowledge the dossier.", "partial")
+        # E-R5-10: Mark ALL pending outbox ops for this run synced atomically when resume/sync succeeds!
+        for op in pending_ops:
+            self.store.update_outbox(op["op_id"], "synced", None)
+        event(run, "irys", f"Blackboard revision {run['irys'].get('revision')} acknowledged.")

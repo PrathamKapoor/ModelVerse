@@ -1,0 +1,3 @@
+# Optional document/table extraction and test dependencies pinned for RC5.1 CI & real-PDF qualification.
+pdfplumber==0.11.11
+reportlab==5.2.0

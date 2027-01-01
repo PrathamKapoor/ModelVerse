@@ -1,0 +1,22 @@
+{
+  "task_id": "RC51-W3-PDF-EVIDENCE",
+  "packet": "w3-pdf-provenance-security",
+  "slot": "nim_1",
+  "account_ref": "NIM_1_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T14:17:06.750923+00:00",
+  "completed_at": "2027-01-01T14:17:32.391858+00:00",
+  "latency_seconds": 25.64,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 408,
+  "output_tokens": 524,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "09b619b8910b72db9897c367513408273bf8090bbcbaf10c98488f2378d66858",
+  "output_sha256": "c29b88f86be96267b304bfafcb791e0a22cc6131c4ef5f9d5876cadc36aecf01",
+  "image_count": 0,
+  "output": "{\n  \"table_header_matching\": [\n    \"Require exact case-sensitive match of normalized header tokens against the expected schema before binding any cells.\",\n    \"Detect header row via topmost y-position of the table object; reject alignment inferred solely from prose\",\n    \"Require contiguous header cells horizontally aligned within tolerance; no missing expected columns.\",\n    \"Reject tables where header row is not visually ruled or lacks expected cell boundaries.\",\n    \"Treat case, spacing, or token-order mismatches as header binding failure, not fallback parsing.\"\n  ],\n  \"locator_binding_rules\": [\n    \"Bind each data cell using authoritative table bbox and cell coordinates from pdfplumber extraction only.\",\n    \"Reject prose-derived locators such as 'A cost: 80 USD.' as substitutes for table cell coordinates.\",\n    \"Map locator to page number, table index, row index, column index, and cell bbox.\",\n    \"Require locator to resolve to exactly one cell; reject ambiguous or overlapping bindings.\",\n    \"Fail extraction if locator cell content does not match expected schema type for the column.\",\n    \"Do not accept independently_verified=true without server-side re-extraction and coordinate confirmation.\"\n  ],\n  \"rejection_vs_quarantine\": [\n    \"Reject: header mismatch, missing columns, malformed raw values, unverifiable locators, duplicate row_id, unconfirmed self-certification.\",\n    \"Quarantine: structurally valid tables with ambiguous locators or pending coordinate confirmation awaiting server review.\",\n    \"Never mark a row independently_verified=true based on footer quotes or unrelated text.\",\n    \"Reject duplicate row_id outright; do not quarantine duplicates.\",\n    \"Log rejection reason with base_sha, task_id, table bbox, and offending cell coordinates.\"\n  ],\n  \"edge_cases\": [\n    \"Empty tables: reject if schema rows expected, quarantine if optional.\",\n    \"Multi-line cells: bind using full cell bbox; reject partial-line coordinate claims.\",\n    \"Spanned cells (rowspan/colspan): reject unless schema explicitly permits and locator resolves unambiguously.\",\n    \"Rotated tables: reject if pdfplumber cannot confirm axis-aligned cell grid.\",\n    \"Footer quotes resembling rows: reject as unrelated prose; never bind to table locators.\",\n    \"Same content across multiple tables: reject unless table index and page disambiguate the locator.\",\n    \"Currency or numeric formatting anomalies: quarantine for review; do not auto-cast.\",\n    \"Missing bbox for any cell: reject row extraction.\"\n  ]\n}"
+}
