@@ -1,0 +1,24 @@
+{
+  "url": "http://127.0.0.1:60000",
+  "checks": [
+    "Hero headline + primary CTA fit cleanly inside 1366x768",
+    "Zero horizontal overflow at 320, 390, 768, 1366, 1440, and 1920px",
+    "200% zoom reflow passes with zero overflow",
+    "Storyboard stage switcher advances to Stage E",
+    "Revision comparison switches to v2 Blocked",
+    "Claim search filters and restores cleanly",
+    "Source drawer opens and closes via Escape",
+    "Timeline range scrubber mounts cleanly",
+    "Reduced-motion keeps video paused on load"
+  ],
+  "overflow": {
+    "320": 0,
+    "390": 0,
+    "768": 0,
+    "1366": 0,
+    "1440": 0,
+    "1920": 0
+  },
+  "consoleErrors": [],
+  "externalRequests": []
+}

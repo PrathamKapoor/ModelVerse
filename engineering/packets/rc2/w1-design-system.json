@@ -1,0 +1,21 @@
+{
+  "task_id": "RC2-W1-DESIGN-SYSTEM",
+  "assigned_worker": "adaption_1",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": [],
+  "goal": "Produce a compact, WCAG-AA-verified CSS custom properties token system, outline hierarchy, typography pairing, and responsive grid spec for ModelVerse 1.0 RC2 'The Decision Factory' (porcelain, lilac, violet, ink).",
+  "constraints": [
+    "Locked palette: canvas #E2E2E2, surface #F5F5F5, ink #171717, grid #B4B4B4, muted #55555B, lavender #DCD0FF, lilac #B8A2F0, violet #8E6BD8, deep-violet #7350C2.",
+    "Approx visual ratio: 70% neutral, 15% lilac, 10% medium/deep violet, 5% ink. No orange accents, no dark cyberpunk, no glossy gradients, no neon/glow.",
+    "Semantic status colors (red/amber/green/gray) reserved strictly for actual support/qualification/failure/unknown with icon+text.",
+    "Outline hierarchy: grid 1px, control boundaries 1.5px, graphic symbols 2-3px, foreground emphasis 3-4px.",
+    "Self-hostable open-license rounded geometric display font (e.g. Space Grotesk or Sora) + neutral UI sans + compact monospace for IDs/digests. Do not copy LabsAmiga.",
+    "Fit headline, supporting line, CTA, and hero 3D stage cleanly inside 1366x768 and down to 320px mobile with zero overflow."
+  ],
+  "allowed_files": ["web-rc2/src/styles/tokens.css"],
+  "read_only_files": ["engineering/contracts.md"],
+  "output_schema": "Return: (1) complete CSS :root tokens block with contrast-checked pairs, (2) outline/radius/shadow scale, (3) responsive clamp type scale for 320px-1920px, (4) WCAG AA verification notes, (5) 12-col architectural grid rules.",
+  "inference_budget": 3200,
+  "time_budget": 120,
+  "acceptance_gate": "All text/background pairings >= 4.5:1 normal (>= 3:1 large); zero orange/dark-mode defaults."
+}

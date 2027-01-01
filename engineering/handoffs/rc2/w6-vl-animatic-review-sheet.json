@@ -1,0 +1,23 @@
+{
+  "task_id": "RC2-W6-VL-ANIMATIC-SHEET",
+  "packet": "w6-vl-animatic-review-sheet",
+  "slot": "nim_1",
+  "account_ref": "NIM_1_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": null,
+  "started_at": "2027-01-01T08:01:45.208443+00:00",
+  "completed_at": "2027-01-01T08:01:45.877634+00:00",
+  "latency_seconds": 0.67,
+  "http_status": 503,
+  "status": "http_error",
+  "finish": null,
+  "input_tokens": null,
+  "output_tokens": null,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "0710e2a50cf88f75ff34be258c136374e34e9609de19183909ed56243fc804e1",
+  "output_sha256": null,
+  "image_count": 1,
+  "error": "HTTP 503",
+  "output": null
+}

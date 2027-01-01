@@ -1,0 +1,16 @@
+{
+  "task_id": "RC2-W6-VL-ANIMATIC-SHEET",
+  "assigned_worker": "nim_1",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": ["RC2-W6-VISUAL-RUBRIC-CI"],
+  "goal": "Independently inspect this 5-panel horizontal contact sheet (left to right: A intake, B independent, C challenge, D assemble, E reopen) of our actual Blender 4.5.18 LTS animatic renders.",
+  "constraints": [
+    "Honest adversarial review of actual pixels: check palette (porcelain/lilac/violet/ink, zero orange/neon/dark hero), silhouette clarity, mascot visibility, conveyor geometry, contact shadows, framing, and clip storytelling.",
+    "Return PASS / PASS_WITH_MINOR_NOTES / FAIL per panel (A-E)."
+  ],
+  "images": [".dissentra/blender_cache/animatic_contact_sheet.jpg"],
+  "output_schema": "Compact JSON with per-clip verdict (A-E), observed strengths, defects, and overall GO/FIX recommendation.",
+  "inference_budget": 1200,
+  "time_budget": 120,
+  "acceptance_gate": "Actual VL inspection of the rendered contact sheet."
+}

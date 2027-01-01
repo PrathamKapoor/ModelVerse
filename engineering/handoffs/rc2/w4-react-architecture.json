@@ -1,0 +1,22 @@
+{
+  "task_id": "RC2-W4-REACT-ARCH",
+  "packet": "w4-react-architecture",
+  "slot": "nim_4",
+  "account_ref": "NIM_4_API_KEY",
+  "requested_model": "thinkingmachines/inkling-2-small",
+  "effective_model": "thinkingmachines/inkling-2-small",
+  "started_at": "2027-01-01T07:50:57.789940+00:00",
+  "completed_at": "2027-01-01T07:51:41.503424+00:00",
+  "latency_seconds": 43.7,
+  "http_status": 200,
+  "status": "empty",
+  "finish": "length",
+  "input_tokens": 1248,
+  "output_tokens": 1600,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "12c326f33c64b81bcfbb2c5493fa429d08df23dd065e76767b93eb475e327693",
+  "output_sha256": null,
+  "image_count": 0,
+  "output": null
+}

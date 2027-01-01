@@ -93,6 +93,8 @@ class Runner:
         return run
 
     def phase(self, run, phase, message):
+        if run.get("cancel_requested") or run["status"] == "cancelled":
+            raise asyncio.CancelledError
         if run["phase"] != phase or run["status"] == "queued":
             run["phase"] = phase
             event(run, phase, message)
@@ -100,6 +102,8 @@ class Runner:
         self.store.save(run)
 
     def artifact(self, run, name, data):
+        if run.get("cancel_requested") or run["status"] == "cancelled":
+            raise asyncio.CancelledError
         if name in run["artifacts"]:
             return
         run["artifacts"][name] = data
@@ -197,7 +201,15 @@ class Runner:
             except asyncio.CancelledError:
                 if reservation:
                     self.usage.settle(reservation, None)
+                if attempt["status"] == "pending":
+                    attempt.update(status="unknown", ended_at=now())
                 raise
+            if run.get("cancel_requested") or run["status"] == "cancelled":
+                if reservation:
+                    self.usage.settle(reservation, None)
+                if attempt["status"] == "pending":
+                    attempt.update(status="unknown", ended_at=now())
+                raise asyncio.CancelledError
             output = result.pop("output_text")
             incomplete = result.get("finish") in {
                 "length", "incomplete", "failed", "content_filter", "cancelled", "in_progress"}

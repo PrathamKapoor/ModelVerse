@@ -1,0 +1,22 @@
+{
+  "task_id": "RC2-W3-STORYBOARD",
+  "assigned_worker": "adaption_2",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": [],
+  "goal": "Author a precise 24fps animation storyboard and keyframe choreography sheet for ModelVerse RC2 clips A through E, keeping physical mass, comedic charm, deliberate holds, and seamless narrative clarity.",
+  "constraints": [
+    "All clips at 24fps, consistent 3/4 studio camera axis and character scale across the shared straight conveyor stage.",
+    "Clip A (Intake, 7s = 168f): question/evidence token enters from left, belt rolls, mascot notices with anticipation lean, token stops at inspection center, quiet blink/hold, clean loop exit/reset.",
+    "Clip B (Independent views, 8s = 192f): 2-3 seat shapes appear in succession, place distinct blocks independently, exchange across stage—never crowd all 6 at once.",
+    "Clip C (Challenge, 7s = 168f): two superficially distinct tiles link to one shared root marker; seat looks puzzled; separate contradictory tile enters; hinged separator gate nudges disputed tile aside; clear pause.",
+    "Clip D (Assemble, 7s = 168f): supported blocks align and interlock cleanly; incompatible constraint block politely stops outside slot (not forced in); assembled decision glides forward.",
+    "Clip E (Remember/reopen, 8s = 192f): v1 decision rests as translucent layered record; new primary evidence tile arrives; old layer stays intact & visible while v2 revision layer elevates/opens with distinct indicator; stable closing hold.",
+    "Principles: anticipation (4-8f), slow-in/out BEZIER, mechanical belt LINEAR, tiny squash/stretch max 8-12% on soft bodies ONLY (never on solid conveyor/tiles), eye blinks (3-4f closed), zero clipping/teleporting."
+  ],
+  "allowed_files": ["blender/STORYBOARD.md"],
+  "read_only_files": [],
+  "output_schema": "Structured markdown table per clip (A-E) with frame ranges, actor transforms/rotations, belt offset delta, camera micro-drift (if any), key poses, easing curve, and product meaning; plus loop-seam check.",
+  "inference_budget": 6000,
+  "time_budget": 150,
+  "acceptance_gate": "Each beat has readable dwell (>=18-24f on key pose); no reverse-playback fake loops; consistent conveyor direction left-to-right."
+}

@@ -1,0 +1,19 @@
+{
+  "task_id": "RC2-W5-SECURITY-REPLAY",
+  "assigned_worker": "nim_3",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": [],
+  "goal": "Audit and specify minimal, surgical backend hardening patches to satisfy all 14 RC2 guardrails in tests/test_rc2_guardrails.py while preserving full RC1 compatibility.",
+  "constraints": [
+    "Review the exact failing guardrail requirements: (1) approval verifies consistency of source hashes/passages/metadata, verification artifact, decision digest/selected, irys receipt status, blocked verdict, brief candidates; (2) approval fetches live blackboard snapshot and returns 409 if decision record is reopened/mutated; (3) resume verifies stored artifact_digests against current artifacts and returns 409 on tamper; (4) runner.cancel prevents late provider response from overwriting cancelled status or storing checkpoints/artifacts; (5) /v1/replay serves current modelverse-live captures (parent 16e0b292..., child 41380079..., parent export rev 68 with replay_binding) and returns 503 if any capture JSON is tampered/missing.",
+    "Do NOT weaken any existing test or break the 78 passing RC1 tests.",
+    "Keep local-only loopback trust boundary, G7 public inference HOLD, strict zero-secret policy.",
+    "Note CSP requirements for static replay HTML when embedding self-hosted fonts/posters/videos (no external network requests, no inline unsafe-eval)."
+  ],
+  "allowed_files": ["dissentra/api.py", "dissentra/runner.py"],
+  "read_only_files": ["tests/test_rc2_guardrails.py"],
+  "output_schema": "Structured checklist mapping each guardrail failure -> exact validation rule, edge cases, HTTP status code, and recommended helper function signature; plus static replay CSP policy recommendation.",
+  "inference_budget": 2400,
+  "time_budget": 90,
+  "acceptance_gate": "Covers all 14 test_rc2_guardrails.py assertions cleanly without breaking existing contracts."
+}

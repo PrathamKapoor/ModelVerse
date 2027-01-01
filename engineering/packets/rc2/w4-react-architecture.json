@@ -1,0 +1,21 @@
+{
+  "task_id": "RC2-W4-REACT-ARCH",
+  "assigned_worker": "nim_4",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": [],
+  "goal": "Design concise TypeScript interfaces and component lifecycle contracts for the ModelVerse RC2 React showcase & read-only replay app.",
+  "constraints": [
+    "Must compile via Vite to static bundle under docs/ and submission/replay/ with base-path safety (relative ./ assets) for GitHub Pages and file:// offline viewing.",
+    "Components: AppShell, SiteNav, HeroStage, ScenePlayer, DecisionFactoryStory, RecordedReplay, CouncilTimeline, SourceDrawer, RevisionComparison, VerificationPanel.",
+    "ScenePlayer: accepts typed scene manifest (id, title, mp4, webm, poster, width, height, durationSec, caption, ariaLabel, loop). Pauses when offscreen (IntersectionObserver), when document.hidden, and under prefers-reduced-motion (shows poster + manual play/pause button). Graceful fallback on autoplay rejection or missing video.",
+    "RecordedReplay: strictly read-only, immutable validated capture payload, explicit 'Recorded synthetic case' badge, zero API calls, zero credentials, safe empty/error states.",
+    "Zero competing animation libs; CSS transforms + subtle transitions + optional lightweight IntersectionObserver reveals. Target initial JS <= 200KB gzip.",
+    "Keep full semantic HTML accessibility, keyboard focus management for drawers/tabs, skip link, 200% zoom reflow."
+  ],
+  "allowed_files": ["web-rc2/src/types/modelverse.ts"],
+  "read_only_files": ["engineering/contracts.md"],
+  "output_schema": "Compact TypeScript interface definitions + concise lifecycle state notes for ScenePlayer and RecordedReplay + error/fallback matrix.",
+  "inference_budget": 1600,
+  "time_budget": 150,
+  "acceptance_gate": "Supports offline/static replay and live API adapter via one canonical normalized dossier type."
+}

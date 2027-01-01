@@ -1,0 +1,22 @@
+{
+  "task_id": "RC2-W6-VL-ANIMATIC-REVIEW",
+  "assigned_worker": "nim_1",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": ["RC2-W6-VISUAL-RUBRIC-CI"],
+  "goal": "Independently inspect the 5 actual Blender 4.5.18 LTS animatic frames (Clips A-E) for defects against our locked porcelain/lilac/violet/ink Decision Factory rubric.",
+  "constraints": [
+    "Be strictly honest and adversarial — flag ANY visible clipping, floating parts, harsh outlines, poor framing, color drift, orange/neon accents, noise, or unclear storytelling.",
+    "Rate each clip A-E (PASS / PASS_WITH_MINOR_NOTES / FAIL) with concrete visual observations grounded in the actual image pixels."
+  ],
+  "images": [
+    ".dissentra/blender_cache/animatic/intake/f_0060.png",
+    ".dissentra/blender_cache/animatic/independent/f_0060.png",
+    ".dissentra/blender_cache/animatic/challenge/f_0090.png",
+    ".dissentra/blender_cache/animatic/assemble/f_0060.png",
+    ".dissentra/blender_cache/animatic/reopen/f_0108.png"
+  ],
+  "output_schema": "Compact JSON with per-clip verdict (A-E), observed strengths, concrete defects, and overall release readiness for full HD render.",
+  "inference_budget": 1400,
+  "time_budget": 120,
+  "acceptance_gate": "Actual visual inspection of all 5 rendered images."
+}

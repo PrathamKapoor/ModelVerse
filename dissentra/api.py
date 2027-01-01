@@ -3,6 +3,7 @@ import asyncio
 import base64
 import binascii
 from contextlib import asynccontextmanager
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -29,10 +30,125 @@ from .store import Conflict, Store, canonical, digest, event, now, timestamp
 ROOT = Path(__file__).resolve().parents[1]
 WEB = Path(__file__).resolve().parent / "web"
 LOOPBACK = {"127.0.0.1", "localhost", "[::1]"}
+REPLAY_DIR = ROOT / "evidence" / "modelverse-live"
 REPLAYS = {
-    1: ("candidate-reviewed.json", "candidate-reviewed.irys.json"),
-    2: ("candidate-revised.json", "candidate-revised.irys.json"),
+    1: ("approved.json", "approved-irys.json"),
+    2: ("revised.json", "revised-irys.json"),
 }
+
+
+def verify_artifact_integrity(run):
+    artifacts = run.get("artifacts") or {}
+    digests = run.get("artifact_digests") or {}
+    for name, expected in digests.items():
+        if name not in artifacts or digest(artifacts[name]) != expected:
+            return False
+    for name, value in artifacts.items():
+        if name in digests and digest(value) != digests[name]:
+            return False
+    return True
+
+
+def verify_record_consistency(run):
+    if run.get("mode") not in VERIFIED_MODES:
+        return True
+    brief = run.get("brief") or {}
+    sources = run.get("sources") or []
+    req_sources = (run.get("request") or {}).get("sources") or []
+    if not brief.get("digest"):
+        return False
+    if digest({k: v for k, v in brief.items() if k != "digest"}) != brief["digest"]:
+        return False
+    if brief.get("candidates") != (run.get("request") or {}).get("candidates"):
+        return False
+    expected_corpus = [{"id": s["id"], "hash": s["hash"]} for s in sources]
+    if brief.get("corpus") != expected_corpus:
+        return False
+    if len(sources) != len(req_sources):
+        return False
+    for src, orig in zip(sources, req_sources):
+        if sha256(src["text"].encode("utf-8")).hexdigest() != src.get("hash"):
+            return False
+        if src.get("text") != orig.get("text"):
+            return False
+        for field in ("title", "kind", "origin", "origin_basis", "identifier"):
+            if orig.get(field) is not None and src.get(field) != orig.get(field):
+                return False
+        for passage in src.get("passages") or []:
+            if sha256(passage["excerpt"].encode("utf-8")).hexdigest() != passage.get("hash"):
+                return False
+            if passage["excerpt"] not in src["text"]:
+                return False
+    artifacts = run.get("artifacts") or {}
+    if "verification" not in artifacts or "decision" not in artifacts:
+        return False
+    if not verify_artifact_integrity(run):
+        return False
+    decision = run.get("decision") or {}
+    if decision != artifacts.get("decision"):
+        return False
+    if not decision.get("digest") or digest({k: v for k, v in decision.items() if k != "digest"}) != decision["digest"]:
+        return False
+    if run.get("verdict") != decision.get("verdict") or run.get("verdict") == "blocked":
+        return False
+    if (run.get("irys") or {}).get("status") != "synced":
+        return False
+    return True
+
+
+def load_validated_replays(replay_dir: Path):
+    required = (
+        "original.json", "approved.json", "revised.json",
+        "living-decision.json", "original-irys.json",
+        "approved-irys.json", "revised-irys.json",
+    )
+    loaded = {}
+    try:
+        for name in required:
+            path = replay_dir / name
+            if not path.is_file():
+                raise ValueError(f"Missing {name}")
+            loaded[name] = json.loads(path.read_bytes())
+        initial = loaded["original.json"]
+        approved = loaded["approved.json"]
+        revised = loaded["revised.json"]
+        proof = loaded["living-decision.json"]
+        orig_board = loaded["original-irys.json"]
+        parent_board = loaded["approved-irys.json"]
+        child_board = loaded["revised-irys.json"]
+        checks = (
+            all(r.get("request", {}).get("synthetic") for r in (initial, approved, revised)),
+            initial["id"] == approved["id"] == proof["parent"],
+            revised["parent_id"] == approved["id"] == proof["parent"],
+            revised["id"] == proof["child"],
+            approved.get("superseded_by") == revised["id"],
+            (approved["version"], revised["version"]) == (1, 2),
+            initial["decision"]["digest"] == approved["decision"]["digest"] == approved["review"]["dossier_digest"],
+            approved["review"]["version"] == 1 and approved["review"]["decision"] == "approve",
+            revised["review"] is None and revised["decision"]["verdict"] == proof["child_verdict"] == "blocked",
+            orig_board["board_id"] == initial["irys"]["board_id"],
+            orig_board["revision"] == initial["irys"]["revision"],
+            orig_board["sha256"] == initial["irys"]["packet_id"],
+            parent_board["board_id"] == approved["irys"]["board_id"] == proof["reconciliation"]["parent_board_id"],
+            parent_board["revision"] == proof["reconciliation"]["revision"],
+            parent_board["sha256"] == proof["reconciliation"]["packet_id"],
+            approved["irys"]["revision"] == proof["approval_revision"],
+            child_board["board_id"] == revised["irys"]["board_id"] == proof["reconciliation"]["child_board_id"],
+            child_board["revision"] == revised["irys"]["revision"] == proof["child_revision"],
+            child_board["sha256"] == revised["irys"]["packet_id"] == proof["child_packet"],
+        )
+        if not all(checks):
+            raise ValueError("Replay cross-capture check failed")
+        for record in (approved, revised):
+            for source in record["sources"]:
+                if sha256(source["text"].encode("utf-8")).hexdigest() != source["hash"]:
+                    raise ValueError("Replay source hash mismatch")
+                for passage in source["passages"]:
+                    if sha256(passage["excerpt"].encode("utf-8")).hexdigest() != passage["hash"]:
+                        raise ValueError("Replay passage hash mismatch")
+        return loaded
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(503, f"Recorded archive failed integrity verification: {exc}") from None
 
 
 def create_app(data_dir=None, providers=None, blackboard=None):
@@ -95,7 +211,8 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+            "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; "
+            "img-src 'self' data:; media-src 'self'; "
             "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
         return response
 
@@ -239,6 +356,8 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             raise HTTPException(409, "The original execution deadline is exhausted. Create a new revision.")
         if run["error"] and run["error"]["code"] == "irys_pending":
             run["deadline"] = timestamp() + 90
+        if not verify_artifact_integrity(run):
+            raise HTTPException(409, "A saved artifact checkpoint no longer matches its recorded digest.")
         run.update(status="queued", error=None, cancel_requested=False)
         if uncertain:
             event(run, run["phase"], "The operator authorized retry of an unresolved metered request. Prior credit reservations remain held.")
@@ -259,6 +378,22 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             raise HTTPException(409, "The dossier is awaiting an execution or persistence checkpoint.")
         if spec.decision == "approve" and run["status"] != "awaiting_review":
             raise HTTPException(409, "A blocked dossier cannot be approved.")
+        if spec.decision == "approve" and run["mode"] in VERIFIED_MODES:
+            if not verify_record_consistency(run):
+                raise HTTPException(409, "Verified dossier records are inconsistent and cannot be approved.")
+            if hasattr(blackboard, "snapshot"):
+                try:
+                    live_snap = await blackboard.snapshot(run_id)
+                except Exception:
+                    raise HTTPException(409, "Unable to verify live Blackboard custody before approval.") from None
+                if not live_snap:
+                    raise HTTPException(409, "Live Blackboard custody snapshot unavailable.")
+                if live_snap.get("blackboard_id") != run["irys"].get("board_id"):
+                    raise HTTPException(409, "Blackboard identity mismatch.")
+                records = (live_snap.get("snapshot") or {}).get("records") or []
+                decision_records = [r for r in records if r.get("type") == "decision"]
+                if decision_records and any(r.get("status") != "active" for r in decision_records):
+                    raise HTTPException(409, "Decision custody has been reopened or changed on Blackboard.")
         run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": run["decision"]["digest"]}
         run["status"] = "completed"
         event(run, "decision", f"Recorded advisory review: {spec.decision}.")
@@ -306,18 +441,18 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         pair = REPLAYS.get(version)
         if pair is None:
             raise HTTPException(404, "Recorded version not found.")
-        return tuple(ROOT / "evidence" / filename for filename in pair)
+        loaded = load_validated_replays(REPLAY_DIR)
+        return loaded[pair[0]], loaded[pair[1]], loaded["living-decision.json"]
 
     @app.get("/v1/replay")
     async def get_replay(version: int = 1):
-        dossier, _ = load_replay(version)
-        body = json.loads(dossier.read_bytes())
-        return {**body, "replay": True, "replay_origin": "Recorded synthetic procurement from the predecessor qualification"}
+        body, _, _ = load_replay(version)
+        return {**body, "replay": True, "replay_origin": "Recorded synthetic procurement from live ModelVerse qualification"}
 
     @app.get("/v1/replay/export")
     async def replay_export(version: int = 1, format: str = "json"):
-        dossier, irys = load_replay(version)
-        body = {**json.loads(dossier.read_bytes()), "replay": True}
+        dossier_data, irys_data, proof = load_replay(version)
+        body = {**dossier_data, "replay": True}
         if format not in {"json", "md", "html", "irys"}:
             raise HTTPException(400, "Use json, md, html, or irys.")
         extension = "json" if format == "irys" else format
@@ -327,7 +462,15 @@ def create_app(data_dir=None, providers=None, blackboard=None):
         if format == "md":
             return PlainTextResponse(rendered_markdown(body), headers=headers)
         if format == "irys":
-            return JSONResponse({**json.loads(irys.read_bytes()), "replay": True}, headers=headers)
+            payload = {**irys_data, "replay": True}
+            if version == 1:
+                payload["replay_binding"] = {
+                    "capture": "after_reopening",
+                    "dossier_revision": dossier_data["irys"]["revision"],
+                    "export_revision": irys_data["revision"],
+                    "reopened_decisions": proof["reconciliation"]["reopened_decisions"],
+                }
+            return JSONResponse(payload, headers=headers)
         return JSONResponse(body, headers=headers)
 
     @app.post("/v1/research/search")

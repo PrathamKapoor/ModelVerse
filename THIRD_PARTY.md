@@ -23,3 +23,16 @@
 - The optional public-source architecture fixture includes short excerpts from official documentation. [SQLite WAL](https://sqlite.org/wal.html), [SQLite over a network](https://sqlite.org/useovernet.html), [PostgreSQL architecture](https://www.postgresql.org/docs/19/tutorial-arch.html).
 
 ModelVerse adds pypdf 7.4.2 under BSD-3-Clause for bounded text-layer extraction. The parser process receives only the authorized document and a restricted OS environment. The repository retains historical Irys and OmniRoute advisory records and runs the optional gateway on loopback for its live probe. [pypdf source](https://github.com/py-pdf/pypdf)
+
+## ModelVerse 1.0 RC2 Showcase Additions
+
+| Component | Version / Source | License and use |
+| --- | --- | --- |
+| React / ReactDOM | 19.x (`web-rc2/package.json`) | MIT. Interactive read-only showcase and recorded replay explorer. |
+| lucide-react | 0.475.x | ISC. Crisp outline UI icons (paired with text labels). |
+| esbuild | 0.25.12 | MIT. ARM64-compatible bundler producing modular `docs/` and offline `submission/replay/`. |
+| Space Grotesk | `@fontsource/space-grotesk` | SIL OFL 1.1. Self-hosted geometric display typeface. |
+| Inter | `@fontsource/inter` | SIL OFL 1.1. Self-hosted UI sans-serif typeface. |
+| JetBrains Mono | `@fontsource/jetbrains-mono` | SIL OFL 1.1. Self-hosted monospace typeface for IDs, locators, and hashes. |
+| Blender | 4.5.18 LTS (Microsoft Store ARM64) | GPL (build-time tool only). Renders original procedural 3D animations under `blender/`. |
+| FFmpeg / FFprobe | 9.1-full_build | GPL/LGPL (build-time encoder). Produces silent WebM (VP9), H.264 MP4, and WebP posters. |

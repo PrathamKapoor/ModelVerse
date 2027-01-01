@@ -1,0 +1,20 @@
+{
+  "task_id": "RC2-W6-VISUAL-RUBRIC-CI",
+  "assigned_worker": "nim_1",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": [],
+  "goal": "Produce an independent adversarial visual-review rubric and RC2 CI/release verification checklist covering Blender renders, responsive screenshots, motion quality, media budgets, and public replay deployment.",
+  "constraints": [
+    "This rubric will be used in Pass 2 when this VL worker actually inspects rendered PNG frames and Playwright screenshots.",
+    "Verify: porcelain/lilac/violet/ink ratio (no orange, no neon, no dark-mode hero), smooth beveled curves (no faceted low-poly edges), grounded contact shadows (no floating parts), straight short conveyor (no circular rings), expressive minimal toy silhouettes (no cluttered AI-generated look).",
+    "Verify responsive widths: 320, 390, 768, 1366, 1440, 1920 + 200% zoom, zero horizontal overflow, hero headline + CTA + stage fit in 1366x768.",
+    "Media budgets: hero <= 3 MB, secondary <= 2 MB each, total first-fold <= 3 MB, silent (no audio streams), WebM+MP4+poster, JS <= 200KB gzip.",
+    "Keep RC1 commit 0c98401a restorable, preserve entire Git history, keep G7 public multi-user inference HOLD."
+  ],
+  "allowed_files": ["docs/design-qa-rubric.md"],
+  "read_only_files": [".github/workflows/qualification.yml"],
+  "output_schema": "Structured pass/fail rubric table with concrete visual defect triggers, numeric budget thresholds, and CI/release smoke gates.",
+  "inference_budget": 2000,
+  "time_budget": 90,
+  "acceptance_gate": "Zero vague adjectives; every check has an observable pass/fail condition."
+}

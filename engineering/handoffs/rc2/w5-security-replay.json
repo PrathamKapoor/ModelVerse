@@ -1,0 +1,22 @@
+{
+  "task_id": "RC2-W5-SECURITY-REPLAY",
+  "packet": "w5-security-replay",
+  "slot": "nim_3",
+  "account_ref": "NIM_3_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T07:49:03.878305+00:00",
+  "completed_at": "2027-01-01T07:49:12.015241+00:00",
+  "latency_seconds": 8.14,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 2377,
+  "output_tokens": 933,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "a6adb0e8ee0fda1926c5cf1d8089352d6479184f83b42212f9c327d39d75dca3",
+  "output_sha256": "e8d034fc642536456439e3e18fbca85f6717df1263cca6c122d7919945df4dba",
+  "image_count": 0,
+  "output": "{\n  \"guardrail_1_approval_refuses_inconsistent_verified_record\": {\n    \"validation_rule\": \"On POST /v1/runs/{id}/review, reconstruct expected digest over source hashes/passages/metadata, verification artifact presence, decision digest/selected, irys receipt status, blocked verdict, and brief candidates; compare against persisted record.\",\n    \"edge_cases\": [\"missing artifacts.verification\", \"irys.status pending\", \"verdict blocked\", \"brief.candidates truncated\", \"source text/passage/metadata mutation\"],\n    \"http_status_code\": 409,\n    \"recommended_helper\": \"def verify_record_consistency(store, run_id) -> bool\"\n  },\n  \"guardrail_2_approval_checks_live_packet_and_refuses_reopened_custody\": {\n    \"validation_rule\": \"Before approving, fetch live blackboard snapshot for run; if any decision record status != active or record mutated since sync, reject without writing review.\",\n    \"edge_cases\": [\"record status reopened\", \"concurrent snapshot mutation\", \"stale board_id\"],\n    \"http_status_code\": 409,\n    \"recommended_helper\": \"async def validate_live_packet(board, run_id, expected_packet_id) -> bool\"\n  },\n  \"guardrail_3_resume_stops_when_a_completed_checkpoint_changed\": {\n    \"validation_rule\": \"On POST /v1/runs/{id}/resume, recompute artifact_digests for all artifacts/checkpoints and compare to stored digests; abort on mismatch before provider invocation.\",\n    \"edge_cases\": [\"summary tamper\", \"checkpoint content mutation\", \"artifact digest drift\"],\n    \"http_status_code\": 409,\n    \"recommended_helper\": \"def verify_artifact_digests(store, run_id) -> bool\"\n  },\n  \"guardrail_4_late_provider_response_cannot_reopen_cancelled_run\": {\n    \"validation_rule\": \"runner.cancel must atomically set status=cancelled, mark pending invocations as unknown, discard checkpoints/artifacts, and ignore subsequent provider responses/checkpoint writes.\",\n    \"edge_cases\": [\"provider Future never resolves\", \"late invoke after cancel\", \"partial checkpoint write race\"],\n    \"http_status_code\": None,\n    \"recommended_helper\": \"async def cancel_run(runner, run) -> None\"\n  },\n  \"guardrail_5_local_archive_uses_current_captures_and_binds_export_versions\": {\n    \"validation_rule\": \"GET /v1/replay returns modelverse-live parent capture id 16e0b2926a3b473bbf48e03d949dca04 and child 41380079...; export revision 68 binds replay_binding.capture=after_reopening; child export sha256 equals child irys.packet_id.\",\n    \"edge_cases\": [\"capture file tamper\", \"missing capture JSON\", \"export format mismatch\"],\n    \"http_status_code\": 200,\n    \"recommended_helper\": \"def load_capture(version) -> dict; def validate_capture_integrity(capture) -> bool\"\n  },\n  \"guardrail_6_local_archive_refuses_a_changed_capture\": {\n    \"validation_rule\": \"GET /v1/replay and /v1/replay/export must return 503 if any capture JSON in REPLAY_DIR is tampered or missing; no partial data returned.\",\n    \"edge_cases\": [\"approved.json corrupted\", \"approved-irys.json corrupted\", \"capture directory missing\"],\n    \"http_status_code\": 503,\n    \"recommended_helper\": \"def audit_captures(replay_dir) -> bool\"\n  },\n  \"static_replay_csp_policy\": {\n    \"recommendation\": \"Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests.\",\n    \"constraints\": [\"no external network requests\", \"no inline unsafe-eval\", \"self-hosted fonts/posters/videos only\", \"nonce/hash required for any inline script\"]\n  }\n}"
+}

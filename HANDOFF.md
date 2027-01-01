@@ -16,3 +16,11 @@ The release branch descends directly from the published Dissentra commit `e41003
 - [Verification ledger](TEST-RESULTS.json), [traceability](engineering/MODELVERSE-TRACEABILITY.md) and [release gates](RELEASE.md) map actual results to source and evidence.
 - The participant dashboard remains the authority for cutoff, reuse, licensing, and required fields. Submit only when these conditions are verified. [Submission kit](submission/README.md)
 - A later full hosting campaign needs tenant isolation, secure session handling, documented cost accounting, production persistence, limits against abusive clients, and independently verified remote recovery. Until then use local live mode and static replay.
+
+## ModelVerse 1.0 RC2 Continuation
+
+- Branch `modelverse-rc2` descends directly from qualified RC1 commit `0c98401a150a8af683a9b1207106ac7fd3cf9d9f` (`v1-rc1` preserved intact).
+- All 14 backend/replay guardrails in `tests/test_rc2_guardrails.py` are implemented and passing alongside the 78 RC1 tests (`92 passed, 1 skipped`).
+- Worker dispatch ledger (`engineering/rc2-worker-ledger.json`) records all six configured development slots (`nim_1`–`nim_4`, `adaption_1`, `adaption_2`) using strictly numbered keys (no shared `ADAPTION_API_KEY`).
+- Showcase artifacts: `blender/` (4.5.18 LTS procedural source + `modelverse_factory.blend`), `web-rc2/` (React 19 + TS + self-hosted OFL fonts + native `esbuild`), `docs/` (GitHub Pages output), `submission/replay/` (offline single-file JS/CSS + relative media).
+- Rollback: check out `v1-rc1` (`0c98401a150a8af683a9b1207106ac7fd3cf9d9f`) or restore `.dissentra/backup-*` into a fresh `MODELVERSE_DATA_DIR`. G7 public multi-user live inference remains HOLD.

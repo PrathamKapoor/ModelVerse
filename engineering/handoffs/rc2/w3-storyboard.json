@@ -1,0 +1,22 @@
+{
+  "task_id": "RC2-W3-STORYBOARD",
+  "packet": "w3-storyboard",
+  "slot": "adaption_2",
+  "account_ref": "ADAPTION_2_API_KEY",
+  "requested_model": "deepseek-v4.1-flash-1017",
+  "effective_model": "deepseek-v4.1-flash-1017",
+  "started_at": "2027-01-01T07:50:57.788061+00:00",
+  "completed_at": "2027-01-01T07:52:54.438840+00:00",
+  "latency_seconds": 116.66,
+  "http_status": 200,
+  "status": "empty",
+  "finish": "incomplete",
+  "input_tokens": 671,
+  "output_tokens": 6000,
+  "provider_reported_usd": "0.00721314",
+  "estimated_tariff_usd": "0.0074013",
+  "context_sha256": "d7de700c58520bf9e67d56cd1c573a12b553b160fc410b47cb04daa9126edea8",
+  "output_sha256": null,
+  "image_count": 0,
+  "output": ""
+}

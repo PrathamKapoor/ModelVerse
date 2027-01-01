@@ -20,3 +20,11 @@
 - Public launch is a labelled static replay. The live backend is single-operator and loopback. Shared live hosting has an independent release gate.
 - The participant dashboard and exact cutoff remain unverified. Public registration timing was verified, and the previous owner estimate is not treated as the portal deadline.
 - Dependency and review findings are documented by actual scope. Metered API USD receipts are separate from local credit reservations, incomplete provider generations cannot checkpoint, and unknown metered outcomes require explicit retry.
+
+## ModelVerse 1.0 RC2 (The Decision Factory)
+
+- Orchestrator transitioned to Gemini 4 Helium High with full Git history preserved from RC1 commit `0c98401a150a8af683a9b1207106ac7fd3cf9d9f` (`v1-rc1` tag intact).
+- Locked art direction superseded prior orange/black RC2 drafts with the porcelain, lilac, violet, and ink Decision Factory palette (`#E2E2E2`, `#F5F5F5`, `#171717`, `#B4B4B4`, `#55555B`, `#DCD0FF`, `#B8A2F0`, `#8E6BD8`, `#7350C2`).
+- Windows Smart App Control blocked unsigned DLLs in portable Blender zip and Rollup's native `.node` binary. Rather than disabling OS protections, RC2 uses the official Microsoft Store signed Blender 4.5.18 LTS (`9PM7J9D3G6JQ`) and native ARM64 `esbuild 0.25.12`.
+- All 14 RC2 guardrail tests in `tests/test_rc2_guardrails.py` are implemented in `dissentra/api.py` and `dissentra/runner.py` (artifact digest verification on resume, live Blackboard custody & full source/decision integrity check on approve, late-response suppression after cancellation, and integrity-checked live replay captures with 503 fail-closed behavior).
+- Public replay (`docs/` and `submission/replay/index.html`) uses React 19 + TypeScript + self-hosted OFL fonts + Blender-rendered silent WebM/MP4/WebP loops, strictly read-only with G7 public multi-user inference kept on HOLD.

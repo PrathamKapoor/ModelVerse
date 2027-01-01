@@ -25,11 +25,19 @@ Brief + sources → Independent council → Anonymous objections
 
 ## Screenshot Gallery
 
-### Evidence Desk
+### RC2 Showcase — The Decision Factory (Desktop 1366×768)
+
+![ModelVerse 1.0 RC2 hero showing the animated porcelain Decision Factory mascot and straight conveyor](evidence/rc2-browser/hero-1366x768.png)
+
+### RC2 Showcase — Mobile (390×844)
+
+![ModelVerse 1.0 RC2 mobile layout with responsive video stage](evidence/rc2-browser/hero-390x844.png)
+
+### Local Evidence Desk (Historical RC1)
 
 ![ModelVerse evidence desk showing published and measured throughput](evidence/modelverse-browser/measurement-dispute.png)
 
-### Decision Dossier
+### Local Decision Dossier (Historical RC1)
 
 ![ModelVerse decision dossier showing the selected and excluded options](evidence/modelverse-browser/replay-decision.png)
 
@@ -92,6 +100,20 @@ Optional Adaption routes use `ADAPTION_1_API_KEY` for GLM-5.2 and `ADAPTION_2_AP
 Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The same service serves the browser and API. The previous `.dissentra/data` path and `DISSENTRA_DATA_DIR` remain supported. `MODELVERSE_DATA_DIR` explicitly selects a different directory. The legacy CLI and Python imports still work.
 
 Select **Explore recorded case** for a read-only view of the captured synthetic investigation and subsequent reopening. Replay requires no API key. [Open the public static replay](https://prathamkapoor.github.io/ModelVerse/) or use the [offline copy](submission/replay/index.html).
+
+### Rebuild the RC2 showcase & 3D animations
+
+```powershell
+# Rebuild React 19 + TypeScript showcase from validated captures (uses native esbuild)
+.\.venv\Scripts\python.exe scripts\build_static_replay.py
+.\.venv\Scripts\python.exe scripts\build_static_replay.py --check
+
+# Re-render Blender 4.5.18 LTS animations (resumable PNG chunks) & encode silent WebM/MP4/WebP
+blender-launcher.exe --background --factory-startup --python-exit-code 1 --python blender/render_pipeline.py -- --mode render --clip intake --quality desktop --max-frames 50
+.\.venv\Scripts\python.exe blender\encode_media.py --clip all
+```
+
+All 3D assets are original procedural Blender scripts under `blender/`. Design rationale and asset provenance live in [docs/design-reference.md](docs/design-reference.md). Public replay media is silent (zero audio streams) and lazy-loaded with `prefers-reduced-motion` and offscreen pause support.
 
 ## Demo Flow
 

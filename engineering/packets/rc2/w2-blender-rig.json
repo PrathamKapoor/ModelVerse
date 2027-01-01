@@ -1,0 +1,21 @@
+{
+  "task_id": "RC2-W2-BLENDER-RIG",
+  "assigned_worker": "nim_2",
+  "base_sha": "0c98401a150a8af683a9b1207106ac7fd3cf9d9f",
+  "dependency": [],
+  "goal": "Specify a clean, reproducible Blender 4.5 LTS procedural geometry, bevel/normal, material BSDF, studio lighting, and pivot hierarchy blueprint for 'The Decision Factory' miniature 3D toy workshop.",
+  "constraints": [
+    "Hardware target: Windows ARM64 Snapdragon X (8 cores, 15.6GB RAM, no CUDA). Must render crisply with BLENDER_EEVEE_NEXT and AgX view transform.",
+    "Locked palette: backdrop #E2E2E2, porcelain #F5F5F5, ink #171717, lavender #DCD0FF (translucent tiles), lilac #B8A2F0 (orchestrator adornment & primary seat family), violet #8E6BD8 (secondary seats/joints), deep-violet #7350C2 (accents).",
+    "Orchestrator mascot: off-white smooth rounded cuboid, comically short feet, two simple inset black eyes, small off-center lilac block adornment. Friendly, slightly asymmetric, NO copied robot visor.",
+    "Six model seats: distinct rounded silhouettes (cube, plus, step, capsule, arch, rounded prism) using lilac/violet/porcelain values with minimal expressive eyes/mouths; one with small rounded glasses.",
+    "Conveyor: short straight two-roller belt (NO circular rings), rounded housing, small grounded feet, continuous tread texture offset, plus ONE optional hinged articulated arm/gate with true pivot origins.",
+    "Soft matte ceramic/vinyl materials (roughness 0.35-0.65), bevel modifiers (segments>=4, adequate curvature), weighted smooth normals, selective subtle ink outline (inverted-hull or Freestyle where stable)."
+  ],
+  "allowed_files": ["blender/config.py", "blender/geometry.py", "blender/materials.py"],
+  "read_only_files": [],
+  "output_schema": "Compact JSON-like or structured spec with exact metric dimensions (meters), bevel widths/segments, Principled BSDF settings (sRGB->linear notes), 3-point softbox lighting positions/energies, camera focal length & 3/4 framing, and parent-child pivot hierarchy.",
+  "inference_budget": 2400,
+  "time_budget": 90,
+  "acceptance_gate": "Zero floating parts, exact roller radii matching belt plane height, straight conveyor geometry, AgX color fidelity."
+}
