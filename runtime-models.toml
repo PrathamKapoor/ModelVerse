@@ -1,36 +1,56 @@
-# ModelVerse Product Runtime Model Catalog (RC5.3)
-# FREE, ZERO-COST RUNTIME ROUTES ONLY.
-# Separate from development worker slots in models.toml.
-# Never put Adaption, Cerebras, or paid fallback routes here.
-# All credentials use the isolated MODELVERSE_RUNTIME_* namespace.
+# ModelVerse Product Runtime Model Catalog (RC5.3 — Updated Pool)
+# STRICTLY ISOLATED from development worker slots in models.toml.
+# All credentials use the dedicated MODELVERSE_RUNTIME_* namespace.
+# Development keys (ADAPTION_1/2_API_KEY, ADAPTION_API_KEY, dev NIM_*) are NEVER loaded here.
+#
+# Cost & fallback guarantees:
+# - Free routes (nvidia_1, nvidia_2, gemini_free, openrouter_glm_free, cloudflare_gemma, groq_reserve)
+#   enforce hard zero-cost policy and NEVER fall back to paid billing or paid grounding.
+# - openrouter_glm_free is a replacement route for nvidia_1 (same 'glm' family), NOT an extra vote.
+# - adaption_deepseek is explicitly authorized as a metered runtime provider with separate
+#   runtime spending limits (MODELVERSE_RUNTIME_ADAPTION_*) and zero automatic retries on
+#   uncertain dispatches.
 
-profile = "free_runtime"
-zero_cost_enforced = true
+profile = "runtime_mixed_free_plus_authorized_adaption"
+free_routes_zero_cost_enforced = true
 allow_paid_fallback = false
+gemini_paid_grounding_allowed = false
+openrouter_paid_fallback_allowed = false
 min_independent_families_verified = 3
 max_seats = 6
+circuit_breaker_failures = 3
+circuit_breaker_cooldown_s = 60
 
-[routes.gemini_helium]
+# --- Primary Council Families (Priority: glm, nemotron, gemini, deepseek) ---
+
+[routes.nvidia_1]
 enabled = true
-provider = "gemini"
-model = "gemini-helium"
-family = "gemini"
-credential_env = "MODELVERSE_RUNTIME_GEMINI_API_KEY"
-base_url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+provider = "nvidia"
+model = "z-ai/glm-5.3-flash"
+family = "glm"
+role = "council_primary"
+priority = 10
+credential_env = "MODELVERSE_RUNTIME_NVIDIA_1_API_KEY"
+base_url = "https://integrate.api.nvidia.com/v1/chat/completions"
 pricing_tier = "free_unconfirmed"
 supports_json_mode = true
 supports_vision = true
-supports_chat_template_kwargs = false
+supports_chat_template_kwargs = true
 max_context_tokens = 128000
-rpm_limit = 15
-daily_request_limit = 200
+rpm_limit = 20
+daily_request_limit = 250
+max_retries = 1
+timeout_s = 45
+catalog_note = "Verified on build.nvidia.com (320B total / 18B active MoE). Confirm free trial entitlement with live auth."
 
-[routes.nim_super]
+[routes.nvidia_2]
 enabled = true
 provider = "nvidia"
 model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 family = "nemotron"
-credential_env = "MODELVERSE_RUNTIME_NVIDIA_API_KEY"
+role = "council_primary"
+priority = 11
+credential_env = "MODELVERSE_RUNTIME_NVIDIA_2_API_KEY"
 base_url = "https://integrate.api.nvidia.com/v1/chat/completions"
 pricing_tier = "free_unconfirmed"
 supports_json_mode = true
@@ -39,27 +59,110 @@ supports_chat_template_kwargs = true
 max_context_tokens = 128000
 rpm_limit = 20
 daily_request_limit = 250
+max_retries = 1
+timeout_s = 45
+catalog_note = "Verified on build.nvidia.com (120B total / 12B active hybrid Mamba-2/Transformer MoE). Confirm free trial entitlement with live auth."
 
-[routes.nim_ultra]
+[routes.gemini_free]
 enabled = true
-provider = "nvidia"
-model = "nvidia/nemotron-3-ultra-550b-a55b"
-family = "nemotron"
-credential_env = "MODELVERSE_RUNTIME_NVIDIA_API_KEY"
-base_url = "https://integrate.api.nvidia.com/v1/chat/completions"
+provider = "gemini"
+model = "gemini-helium"
+family = "gemini"
+role = "council_primary"
+priority = 12
+credential_env = "MODELVERSE_RUNTIME_GEMINI_API_KEY"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 pricing_tier = "free_unconfirmed"
+allow_paid_grounding = false
+supports_json_mode = true
+supports_vision = true
+supports_chat_template_kwargs = false
+max_context_tokens = 1000000
+rpm_limit = 10
+daily_request_limit = 150
+max_retries = 1
+timeout_s = 45
+free_tier_fallbacks = ["gemini-3.8-flash", "gemini-3.5-flash-lite"]
+catalog_note = "Free-tier ONLY (inputs may be used by Google to improve products unless EEA/UK terms apply). Verify strongest active free-tier model via live authenticated models list; never enable paid tier or grounding."
+
+[routes.adaption_deepseek]
+enabled = true
+provider = "adaption"
+model = "deepseek-v4.1-flash-1017"
+family = "deepseek"
+role = "council_primary"
+priority = 13
+credential_env = "MODELVERSE_RUNTIME_ADAPTION_API_KEY"
+base_url = "https://api.prod.adaptionlabs.ai/api/v1/responses"
+pricing_tier = "metered_authorized"
 supports_json_mode = true
 supports_vision = false
-supports_chat_template_kwargs = true
+supports_chat_template_kwargs = false
 max_context_tokens = 128000
-rpm_limit = 20
-daily_request_limit = 250
+rpm_limit = 15
+daily_request_limit = 100
+max_retries = 0
+timeout_s = 60
+rate_per_mtok_input = "0.30"
+rate_per_mtok_output = "1.20"
+catalog_note = "Authorized metered runtime provider using dedicated MODELVERSE_RUNTIME_ADAPTION_API_KEY and separate spend caps (MODELVERSE_RUNTIME_ADAPTION_*). Never auto-retries uncertain dispatches."
 
-[routes.groq_gptoss]
+# --- Replacement Route for NVIDIA 1 (GLM) — NOT an additional independent vote ---
+
+[routes.openrouter_glm_free]
+enabled = true
+provider = "openrouter"
+model = "z-ai/glm-5.3-20260816:free"
+family = "glm"
+role = "council_replacement"
+replaces = "nvidia_1"
+priority = 20
+credential_env = "MODELVERSE_RUNTIME_OPENROUTER_API_KEY"
+base_url = "https://openrouter.ai/api/v1/chat/completions"
+pricing_tier = "free_unconfirmed"
+allow_provider_fallback = false
+supports_json_mode = false
+supports_vision = false
+supports_chat_template_kwargs = false
+max_context_tokens = 128000
+rpm_limit = 10
+daily_request_limit = 50
+max_retries = 1
+timeout_s = 45
+catalog_note = "Exact owner-pinned :free snapshot ID with allow_fallbacks=false. Dated OpenRouter snapshots may rotate (e.g. to z-ai/glm-5.3:free); verify zero-price metadata via live /api/v1/models check before relying on it. Replaces nvidia_1 only — never adds a second GLM vote."
+
+# --- Bounded Evidence Extraction & Verification Route ---
+
+[routes.cloudflare_gemma]
+enabled = true
+provider = "cloudflare"
+model = "@cf/google/gemma-4-26b-a4b-it"
+family = "gemma"
+role = "extraction_verification"
+priority = 30
+credential_env = "MODELVERSE_RUNTIME_CLOUDFLARE_API_TOKEN"
+account_id_env = "MODELVERSE_RUNTIME_CLOUDFLARE_ACCOUNT_ID"
+base_url = "https://api.cloudflare.com/client/v4"
+pricing_tier = "free_unconfirmed"
+supports_json_mode = true
+supports_vision = true
+supports_chat_template_kwargs = false
+max_context_tokens = 256000
+rpm_limit = 15
+daily_request_limit = 100
+max_retries = 1
+timeout_s = 45
+catalog_note = "Verified on Cloudflare Workers AI (26B total / 4B active MoE, 256K ctx). Dedicated to bounded evidence extraction & verification tasks; confirm account free allocation before high-volume runs."
+
+# --- Low-Priority Reserve Route ---
+
+[routes.groq_reserve]
 enabled = true
 provider = "groq"
 model = "openai/gpt-oss-120b"
 family = "gpt-oss"
+role = "reserve"
+priority = 50
 credential_env = "MODELVERSE_RUNTIME_GROQ_API_KEY"
 base_url = "https://api.groq.com/openai/v1/chat/completions"
 pricing_tier = "free_unconfirmed"
@@ -68,51 +171,7 @@ supports_vision = false
 supports_chat_template_kwargs = false
 max_context_tokens = 65536
 rpm_limit = 20
-daily_request_limit = 250
-
-[routes.groq_qwen]
-enabled = true
-provider = "groq"
-model = "qwen/qwen3.8-27b"
-family = "qwen"
-credential_env = "MODELVERSE_RUNTIME_GROQ_API_KEY"
-base_url = "https://api.groq.com/openai/v1/chat/completions"
-pricing_tier = "free_unconfirmed"
-supports_json_mode = true
-supports_vision = false
-supports_chat_template_kwargs = false
-max_context_tokens = 65536
-rpm_limit = 20
-daily_request_limit = 250
-
-# Disabled by default until account entitlement and zero-price metadata are confirmed.
-[routes.openrouter_free]
-enabled = false
-provider = "openrouter"
-model = "meta-llama/llama-3.3-70b-instruct:free"
-family = "llama"
-credential_env = "MODELVERSE_RUNTIME_OPENROUTER_API_KEY"
-base_url = "https://openrouter.ai/api/v1/chat/completions"
-pricing_tier = "disabled_unconfirmed"
-supports_json_mode = false
-supports_vision = false
-supports_chat_template_kwargs = false
-max_context_tokens = 32768
-rpm_limit = 10
-daily_request_limit = 50
-
-[routes.cloudflare_free]
-enabled = false
-provider = "cloudflare"
-model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-family = "llama"
-credential_env = "MODELVERSE_RUNTIME_CLOUDFLARE_API_TOKEN"
-account_id_env = "MODELVERSE_RUNTIME_CLOUDFLARE_ACCOUNT_ID"
-base_url = "https://api.cloudflare.com/client/v4"
-pricing_tier = "disabled_unconfirmed"
-supports_json_mode = false
-supports_vision = false
-supports_chat_template_kwargs = false
-max_context_tokens = 32768
-rpm_limit = 10
-daily_request_limit = 50
+daily_request_limit = 200
+max_retries = 1
+timeout_s = 30
+catalog_note = "Verified on Groq LPU endpoint. Kept as low-priority reserve when a primary council family is unavailable."

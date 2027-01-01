@@ -668,13 +668,17 @@ def create_app(data_dir=None, providers=None, blackboard=None):
 
     @app.get("/v1/runtime/routes")
     async def runtime_routes():
-        """RC5.3: Redacted status matrix for the isolated free product runtime plane."""
+        """RC5.3: Redacted status matrix for the isolated product runtime plane."""
         from .runtime_providers import FreeRuntimeRegistry, RuntimeQuotaStore
         reg = FreeRuntimeRegistry(ROOT, quota_store=RuntimeQuotaStore(store))
         return {
-            "profile": "free_runtime",
-            "zero_cost_enforced": True,
+            "profile": reg.profile,
+            "free_routes_zero_cost_enforced": True,
             "allow_paid_fallback": False,
+            "gemini_paid_grounding_allowed": False,
+            "openrouter_paid_fallback_allowed": False,
+            "adaption_metered_authorized": True,
+            "adaption_limits": reg.adaption_limits(),
             "routes": reg.status_matrix(),
         }
 

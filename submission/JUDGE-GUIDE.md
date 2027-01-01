@@ -12,4 +12,4 @@
    - [Live 6-case free NVIDIA evaluation](rc51-challenge-report.json) (`deterministic_quorum`: `6/6`, `0` calls; `single_live`: `5/6`, `1` false advance on `CH05` duplicate DOI; `adaptive_live`: `3/6`, `0` calls on CH01/03/04, `0` false advances)
    - [Release Summary RC5.2](RELEASE-RC52.md) (`132 passed, 0 skipped`, `96/96` numeric stress matrix, `0/8` backend drift)
 
-For the full executable backend (real `pdfplumber` tables, adaptive routing, atomic SQLite outbox + Blackboard 1.1.0 MCP), clone `modelverse-rc5.3` and run `python -m modelverse` locally on `http://127.0.0.1:8765`.
+For the full executable backend (real `pdfplumber` tables, adaptive routing, atomic SQLite outbox + Blackboard 1.1.0 MCP, isolated 7-route RC5.3 runtime pool), clone `modelverse-rc5.3`, see [`docs/rc53-runtime-setup.md`](../docs/rc53-runtime-setup.md), and run `python -m modelverse` locally on `http://127.0.0.1:8765`.
