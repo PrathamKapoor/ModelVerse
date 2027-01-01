@@ -1,0 +1,15 @@
+{
+  "id": "3c35c90d99aa4ebc9575d6c5f536eed8",
+  "review": {
+    "version": 1,
+    "decision": "approve",
+    "reason": "Synthetic release verification by the test operator. This advisory approval applies only to this fictional dossier version.",
+    "time": "2026-12-31T23:22:42.243155+00:00",
+    "dossier_digest": "5df19e3bc1895063344eec24b1341d8293b18f2b76186e3ef4f6d9271c48e38c"
+  },
+  "board_id": "dissentra-5c8a83a9e697244862372db129f4fa49",
+  "revision": 55,
+  "status": "completed",
+  "decision_digest": "5df19e3bc1895063344eec24b1341d8293b18f2b76186e3ef4f6d9271c48e38c",
+  "synthetic_test_operator": true
+}

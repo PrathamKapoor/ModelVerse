@@ -49,11 +49,18 @@ def serve(root: Path, cutoff: str, ready_file: Path):
     from dissentra.api import create_app
 
     app = create_app(root, providers=CheckpointedProvider(), blackboard=ExitAfterSync(root, cutoff))
+    server = uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="warning"))
+
+    @app.post("/_fixture/shutdown")
+    async def shutdown_fixture():
+        server.should_exit = True
+        return {"status": "stopping"}
+
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen(5)
         ready_file.write_text(str(listener.getsockname()[1]), encoding="ascii")
-        uvicorn.Server(uvicorn.Config(app, access_log=False, log_level="warning")).run(sockets=[listener])
+        server.run(sockets=[listener])
 
 
 def seed(root: Path) -> str:
@@ -104,16 +111,21 @@ def launch(root: Path, cutoff: str):
             cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
+        origin = None
         try:
             port = wait_until(lambda: ready.read_text(encoding="ascii"), str.isdecimal, seconds=15)
-            yield process, f"http://127.0.0.1:{port}"
+            origin = f"http://127.0.0.1:{port}"
+            yield process, origin
         finally:
             if process.poll() is None:
-                process.terminate()
                 try:
-                    process.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    process.kill()
+                    if origin:
+                        get_json(origin, "/_fixture/shutdown", {})
+                        process.wait(timeout=5)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+                if process.poll() is None:
+                    process.terminate()
                     process.wait(timeout=5)
 
 
@@ -183,7 +195,9 @@ def main():
         root, cutoff, ready_file = options.serve
         serve(Path(root), cutoff, Path(ready_file))
         return
-    with tempfile.TemporaryDirectory(prefix="dissentra-irys-crash-") as root:
+    scratch = ROOT / ".dissentra"
+    scratch.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="irys-crash-", dir=scratch) as root:
         receipt = check(Path(root))
     if options.receipt:
         options.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

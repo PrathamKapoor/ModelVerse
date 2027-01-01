@@ -1,0 +1,42 @@
+[
+  {
+    "filename": "00-Dissentra-Documentation-Index.md",
+    "sha256": "05709042b254957e2945c39a05dc57bb3655d091d6fd731e9853e006dd10bc70",
+    "provided": true
+  },
+  {
+    "filename": "01-Dissentra-Product-Requirements.md",
+    "sha256": "cbb0aa0d581e42d45220ee90af64596f2f88ce8605cfbb044ca2ac477f2a1cb6",
+    "provided": true
+  },
+  {
+    "filename": "02-Dissentra-System-Architecture.md",
+    "sha256": "896f718ad586b3f9ffb5f7108f36c3b65b80b7294f55004ddd6b64759448e0f2",
+    "provided": true
+  },
+  {
+    "filename": "04-Dissentra-Intelligence-and-Skills.md",
+    "sha256": "bf301ec64423a860594b5d6a92194bc1bdd7973fd9312365099785aa338be8ae",
+    "provided": true
+  },
+  {
+    "filename": "05-Dissentra-Verification-and-Acceptance.md",
+    "sha256": "cb6b935b57e5b28e8d1b5a92422b493e4ac20143f79a0f9d79409aedd0bdabdb",
+    "provided": true
+  },
+  {
+    "filename": "02_MOSAIC.pdf",
+    "sha256": "5029ef97b4bbf9d3782583fa586336635f3a1d524bf62b46fb569e7e7cbbc8e8",
+    "provided": true
+  },
+  {
+    "filename": "04_HEXSEMBLY.pdf",
+    "sha256": "5883c18cc59ea0655dad0dad1f78232ee12e6594d0f78169d6f6f91ca4a0f7fd",
+    "provided": true
+  },
+  {
+    "filename": "03-Dissentra-Integration-Catalog.md",
+    "provided": false,
+    "fallback": "Upstream contract review and THIRD_PARTY.md"
+  }
+]

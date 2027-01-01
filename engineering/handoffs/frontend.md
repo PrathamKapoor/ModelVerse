@@ -1,4 +1,4 @@
-﻿task_id: F-01
+task_id: F-01
 status: implemented and browser-verified against the full live verified council
 summary: Original responsive investigation workspace with same-origin API, independent artifact browsing, run recovery and version-bound human review.
 files_created:
@@ -18,15 +18,15 @@ interfaces_implemented:
   - Polled run timeline, checkpoint rail, isolated openings, objections, revisions, claims and evidence relationships.
   - Shared source origins, verified quote links, scope-disputed measurements, constraint outcomes and unresolved council positions.
   - Version-scoped human review, cancel/resume, one authorized recovery budget amendment and immutable revised versions.
-  - Decision browsing, JSON/Markdown/HTML downloads and Irys report downloads when Blackboard acknowledges a dossier.
-  - Provider registry, free-only connection probe control, Irys tool discovery and receipts, parent-board reconciliation and evaluation results.
+  - Decision browsing, source deep links, qualitative rubric, JSON/Markdown/HTML downloads and Irys report downloads when Blackboard acknowledges a dossier.
+  - Provider registry, free-only connection probe control, Irys tool discovery and receipts, parent-board reconciliation and the benchmark strategy comparison table.
 tests_executed:
   - Node syntax checks for all browser modules and scripts/browser-smoke.cjs
-  - Chromium Playwright 1.57 browser smoke against FastAPI and the completed verified run 0aff1a1ad8984c09936a632ddf1d1d50
+  - Chromium Playwright 1.57 browser smoke against FastAPI and the completed verified run 3c35c90d99aa4ebc9575d6c5f536eed8
   - Browser intercepted fixture for explicit state mutations and disclosure conditions
   - Visual inspection of desktop and mobile workspace, composition and verified dossier screens
 test_results:
-  - 17 live-API browser check groups passed on the verified run awaiting advisory human review, including real Crossref metadata and real Irys report download.
+  - 21 live-API browser check groups passed on the verified run awaiting advisory human review, including real Crossref metadata, measurement disputes, source deep links, the rubric and real Irys report download.
   - 7 controlled browser groups passed for cancel/resume, recovery amendment, disclosure of disputed measurements, reconciliation and unresolved positions, version-bound approval, consent-bound revision and prior-version navigation.
   - Widths 320/390/768/1440px and keyboard skip link passed. Zero browser page errors.
 live_integrations_verified:

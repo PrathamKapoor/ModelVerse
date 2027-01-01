@@ -1,0 +1,370 @@
+{
+  "cases": [
+    {
+      "id": "PROCUREMENT-01",
+      "dataset_version": "procurement-v1",
+      "title": "Synthetic procurement: shared reports and hard constraints",
+      "synthetic": true,
+      "expected_candidate": "Bram",
+      "failures": {
+        "Aster": "sustained throughput",
+        "Cinder": "total cost"
+      },
+      "same_origin": [
+        "S1",
+        "S2"
+      ],
+      "independent_origin": "S3",
+      "basis": "Primary report lines L3-L8 and explicit lineage in each report's first line.",
+      "corpus_sha256": "f084927b89083cf8847d069c35769406c9275df3a5eee6f2a5f1e92ad4c12d24",
+      "acceptance_refs": [
+        "B01",
+        "T12",
+        "T14"
+      ],
+      "fixture_file_sha256_at_launch": "dc7d0da309c4719ba45fa34c9be378bb871a1836d1a2397fe7d41480b39302cf"
+    }
+  ],
+  "results": [
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "single",
+      "run_id": "f9a9d6487ab047208b1e6e7107ec1023",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "awaiting_review",
+      "verdict": "qualified",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 0
+      },
+      "opening_votes": {
+        "Bram": 1
+      },
+      "opening_count": 1,
+      "source_origin_pairs": null,
+      "hard_constraint_failures_detected": null,
+      "unknown_origin_count": null,
+      "material_claims_without_support": null,
+      "citation_integrity": null,
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b"
+      ],
+      "attempts": 1,
+      "attempt_statuses": {
+        "succeeded": 1
+      },
+      "input_tokens": 2519,
+      "output_tokens": 692,
+      "cost_credits": "0",
+      "elapsed_seconds": null,
+      "provider_latency_ms_sum": 7344,
+      "timed_provider_attempts": 1,
+      "dissent_retained": 0,
+      "irys": {
+        "status": "not_required",
+        "board_id": null,
+        "revision": null,
+        "packet_id": null
+      },
+      "observation": "Reused matching live run.",
+      "unresolved_positions": [],
+      "opening_abstentions": 0,
+      "budget_amendments": []
+    },
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "vote",
+      "run_id": "3b6d684143a74125a386d3d4ac923528",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "awaiting_review",
+      "verdict": "qualified",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 0
+      },
+      "opening_votes": {
+        "Bram": 2
+      },
+      "opening_count": 3,
+      "source_origin_pairs": null,
+      "hard_constraint_failures_detected": null,
+      "unknown_origin_count": null,
+      "material_claims_without_support": null,
+      "citation_integrity": null,
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "attempts": 3,
+      "attempt_statuses": {
+        "succeeded": 3
+      },
+      "input_tokens": 7650,
+      "output_tokens": 2064,
+      "cost_credits": "0",
+      "elapsed_seconds": 16.89,
+      "provider_latency_ms_sum": 24186,
+      "timed_provider_attempts": 3,
+      "dissent_retained": 1,
+      "irys": {
+        "status": "not_required",
+        "board_id": null,
+        "revision": null,
+        "packet_id": null
+      },
+      "observation": "Submitted and polled using the local benchmark API client.",
+      "unresolved_positions": [
+        "Bram is the only candidate satisfying both hard constraints on measured sustained throughput and all-in 30-day cost."
+      ],
+      "opening_abstentions": 0,
+      "budget_amendments": []
+    },
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "council",
+      "run_id": "f6216401ed844082951e0a160490d52d",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "awaiting_review",
+      "verdict": "qualified",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 0
+      },
+      "opening_votes": {
+        "Bram": 2
+      },
+      "opening_count": 3,
+      "source_origin_pairs": null,
+      "hard_constraint_failures_detected": null,
+      "unknown_origin_count": null,
+      "material_claims_without_support": null,
+      "citation_integrity": null,
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "attempts": 10,
+      "attempt_statuses": {
+        "succeeded": 9,
+        "invalid_output": 1
+      },
+      "input_tokens": 32857,
+      "output_tokens": 5192,
+      "cost_credits": "0",
+      "elapsed_seconds": 41.7,
+      "provider_latency_ms_sum": 70312,
+      "timed_provider_attempts": 10,
+      "dissent_retained": 0,
+      "irys": {
+        "status": "not_required",
+        "board_id": null,
+        "revision": null,
+        "packet_id": null
+      },
+      "observation": "Submitted and polled using the local benchmark API client.",
+      "unresolved_positions": [],
+      "opening_abstentions": 1,
+      "budget_amendments": []
+    },
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "verified",
+      "run_id": "0aff1a1ad8984c09936a632ddf1d1d50",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "awaiting_review",
+      "verdict": "qualified",
+      "selected": "Bram",
+      "error": null,
+      "correctness": {
+        "count": 1,
+        "total": 1
+      },
+      "constraint_compliance": {
+        "count": 1,
+        "total": 1
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 0
+      },
+      "opening_votes": {
+        "Bram": 2
+      },
+      "opening_count": 3,
+      "source_origin_pairs": {
+        "count": 3,
+        "total": 3
+      },
+      "hard_constraint_failures_detected": {
+        "count": 2,
+        "total": 2
+      },
+      "unknown_origin_count": 0,
+      "material_claims_without_support": {
+        "count": 3,
+        "total": 13
+      },
+      "citation_integrity": {
+        "count": 29,
+        "total": 29
+      },
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "attempts": 19,
+      "budget_amendments": [
+        {
+          "deadline": 1798759322.386977,
+          "max_calls": 24,
+          "prior_deadline": 1798758962.386977,
+          "prior_max_calls": 18,
+          "time": "2026-12-31T23:14:51.014832+00:00"
+        }
+      ],
+      "attempt_statuses": {
+        "invalid_output": 6,
+        "succeeded": 13
+      },
+      "input_tokens": 68561,
+      "output_tokens": 11041,
+      "cost_credits": "0",
+      "elapsed_seconds": null,
+      "provider_latency_ms_sum": 178299,
+      "timed_provider_attempts": 19,
+      "dissent_retained": 1,
+      "irys": {
+        "status": "synced",
+        "board_id": "dissentra-1e69b9dd501e06a17206d9f2ed70de21",
+        "revision": 75,
+        "packet_id": "990aecaeae1648f8850e42032890abc945f560bc6c50e2f404e06c21163e288a"
+      },
+      "observation": "Refreshed the same live run after checkpoint recovery.",
+      "unresolved_positions": [
+        "Bram is selected."
+      ],
+      "opening_abstentions": 0
+    }
+  ],
+  "started_at": "2026-12-31T23:11:29.633308+00:00",
+  "limitations": [
+    "One synthetic case per mode. Outcomes are descriptive.",
+    "Case and available model identities are matched. Single mode uses the first seat only.",
+    "A shared upper budget is used. Each strategy can consume different calls and tokens.",
+    "Post-hoc semantic labels for individual claims are not independently scored by this runner.",
+    "A missing value represents unavailable measurement or a stage not implemented by that comparator.",
+    "Polling elapsed time is recorded only for launches by this runner and includes local orchestration.",
+    "Council slots repeat a model. Openings are separate requests, with reduced model diversity.",
+    "The reused single run had different upper limits; see its overrides.",
+    "Verified used a disclosed execution-cap amendment after an interrupted run. This comparison did not hold realized call expenditure constant.",
+    "Freeform positions are unresolved and excluded from opening agreement denominators."
+  ],
+  "policy": {
+    "max_calls": 18,
+    "max_seconds": 600,
+    "max_tokens": 2100,
+    "max_total_tokens": 250000,
+    "seats": [
+      "nim_2",
+      "nim_3",
+      "nim_3"
+    ],
+    "allow_unknown_cost": false,
+    "spend_cap_credits": 0,
+    "single_budget_overrides": {
+      "max_calls": 16,
+      "max_seconds": 360
+    }
+  },
+  "updated_at": "2026-12-31T23:16:00.946540+00:00",
+  "earlier_verified_observations": [
+    {
+      "case_id": "PROCUREMENT-01",
+      "mode": "verified",
+      "run_id": "0aff1a1ad8984c09936a632ddf1d1d50",
+      "kind": "live_provider_on_synthetic_corpus",
+      "status": "partial",
+      "verdict": null,
+      "selected": null,
+      "error": {
+        "code": "revision_incomplete",
+        "message": "One or more revisions are incomplete."
+      },
+      "correctness": {
+        "count": 0,
+        "total": 0
+      },
+      "constraint_compliance": {
+        "count": 0,
+        "total": 0
+      },
+      "incorrect_unanimous_openings": {
+        "count": 0,
+        "total": 0
+      },
+      "opening_votes": {
+        "Bram": 2,
+        "Bram is selected.": 1
+      },
+      "opening_count": 3,
+      "source_origin_pairs": null,
+      "hard_constraint_failures_detected": null,
+      "unknown_origin_count": null,
+      "material_claims_without_support": null,
+      "citation_integrity": null,
+      "distinct_effective_models": [
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+      ],
+      "attempts": 15,
+      "attempt_statuses": {
+        "invalid_output": 6,
+        "succeeded": 9
+      },
+      "input_tokens": 54738,
+      "output_tokens": 8627,
+      "cost_credits": "0",
+      "elapsed_seconds": null,
+      "provider_latency_ms_sum": 149330,
+      "timed_provider_attempts": 15,
+      "dissent_retained": null,
+      "irys": {
+        "status": "pending",
+        "board_id": null,
+        "revision": null,
+        "packet_id": null
+      },
+      "observation": "Reused matching live run."
+    }
+  ]
+}

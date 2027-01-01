@@ -1,0 +1,144 @@
+{
+  "generated_at": "2026-12-31T23:28:55.578442+00:00",
+  "target_core_commit": "2a3cdcd75bfded57bd8a1aafb84888a77bd783e2",
+  "runtime": {
+    "python": "3.12.10",
+    "node": "24.21.0",
+    "mcp": "2.4.1",
+    "blackboard": "1.1.0",
+    "omniroute": "3.8.56",
+    "playwright": "1.57.0"
+  },
+  "checks": [
+    {
+      "id": "SUITE",
+      "kind": "deterministic and simulated integration",
+      "status": "pass",
+      "tests": 42,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 42,
+      "elapsed_seconds": 8.735,
+      "command": "python -m pytest -q --tb=short --basetemp .dissentra/qa-final -o junit_family=xunit2 --junitxml evidence/unit-tests.xml tests",
+      "artifact": "evidence/unit-tests.xml"
+    },
+    {
+      "id": "T20?T24",
+      "kind": "live MCP using synthetic input",
+      "status": "pass",
+      "passed": 9,
+      "tests": 9,
+      "command": "python -m scripts.test_blackboard --receipt evidence/blackboard-mcp.json",
+      "artifact": "evidence/blackboard-mcp.json"
+    },
+    {
+      "id": "T25",
+      "kind": "local process crashes with real MCP writes and checkpointed model fixtures",
+      "status": "pass",
+      "passed": 2,
+      "tests": 2,
+      "command": "python -m scripts.test_irys_recovery --receipt evidence/blackboard-app-recovery.json",
+      "artifact": "evidence/blackboard-app-recovery.json",
+      "rerun_note": "A prior fresh-venv run met recovery assertions but exited during Windows log-handle cleanup. The harness now shuts down its final test server gracefully and passed on rerun."
+    },
+    {
+      "id": "T31",
+      "kind": "Playwright against actual local API and separate intercepted controls",
+      "status": "pass",
+      "live_groups": 21,
+      "fixture_groups": 7,
+      "command": "DISSENTRA_ASSERT_FULL=1 node scripts/browser-smoke.cjs 3c35c90d99aa4ebc9575d6c5f536eed8",
+      "artifact": "evidence/browser-full.json"
+    },
+    {
+      "id": "T16/T31-clean",
+      "kind": "real NVIDIA and Irys product workflow using synthetic corpus",
+      "status": "pass",
+      "run": "3c35c90d99aa4ebc9575d6c5f536eed8",
+      "decision": "Bram",
+      "verdict": "supported",
+      "valid_structured_responses": 12,
+      "attempts": 12,
+      "irys_revision": 54,
+      "artifact": "evidence/candidate-procurement.json"
+    },
+    {
+      "id": "T23/T28-live",
+      "kind": "live model and MCP synthetic advisory revision",
+      "status": "pass",
+      "result": "blocked",
+      "parent_reopened_revision": 56,
+      "artifact": "evidence/candidate-revision-proof.json"
+    },
+    {
+      "id": "T24-live",
+      "kind": "fresh app process and fresh Node MCP export on real model run",
+      "status": "pass",
+      "artifact": "evidence/procurement-restart.json"
+    },
+    {
+      "id": "T17",
+      "kind": "live authenticated local gateway and downstream NVIDIA with product route",
+      "status": "pass",
+      "tests": 3,
+      "passed": 3,
+      "command": "python scripts/omniroute_probe.py --consent --product-run",
+      "artifact": "evidence/omniroute.json"
+    },
+    {
+      "id": "T34",
+      "kind": "live Crossref bibliographic discovery",
+      "status": "pass",
+      "metadata_results": 5,
+      "artifact": "evidence/crossref.json"
+    },
+    {
+      "id": "BENCHMARK",
+      "kind": "real model calls on one labelled synthetic dossier across four strategies",
+      "status": "pass",
+      "artifact": "evidence/benchmark.json",
+      "scope": "All strategies selected Bram, 1/1 per strategy. Historical confirmed comparison uses extended budget for verified result, with differences retained."
+    },
+    {
+      "id": "PUBLIC-DEMO",
+      "kind": "real model and MCP on public-source excerpts",
+      "status": "pass",
+      "actual_verdict": "blocked",
+      "artifact": "evidence/public-database-dossier.json"
+    },
+    {
+      "id": "DEPENDENCY-AUDIT",
+      "kind": "dependency inventory and advisory lookup",
+      "status": "observed",
+      "artifacts": [
+        "evidence/python-audit.json",
+        "evidence/npm-audit.json",
+        "evidence/omni-audit-summary.json"
+      ]
+    }
+  ],
+  "deferred_or_blocked": [
+    {
+      "id": "G0/G6",
+      "status": "external verification needed",
+      "reason": "Participant-only submission cutoff, eligibility and deliverable rules unavailable. No external release authority."
+    },
+    {
+      "id": "T33",
+      "status": "not-run",
+      "reason": "Optional AO session runtime unavailable."
+    },
+    {
+      "id": "PDF/Promptfoo/Blackbox",
+      "status": "deferred",
+      "reason": "Optional integrations. Main workflow uses supplied text and Crossref metadata. Fault recovery has dedicated reproducible checks."
+    },
+    {
+      "id": "METERED-INFERENCE",
+      "status": "not-run",
+      "reason": "Adaption key discovery successful. Credit-priced generation needs explicit authorization."
+    }
+  ],
+  "notes": "Keep live runs, controlled inference fixtures and optional gateway audit evidence distinct. Synthetic comparisons do not establish general accuracy. The public core snapshot has the same application files as the locally qualified commit."
+}

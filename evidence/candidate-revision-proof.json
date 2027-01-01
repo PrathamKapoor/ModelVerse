@@ -1,0 +1,42 @@
+{
+  "time": "2026-12-31T23:26:07.759355+00:00",
+  "synthetic": true,
+  "first_run": "3c35c90d99aa4ebc9575d6c5f536eed8",
+  "revised_run": "f930624a64cb47c7aed11d68fb71c7d7",
+  "prior_source_version": 1,
+  "new_source_version": 2,
+  "prior_approval_preserved": true,
+  "prior_decision_digest_unchanged": true,
+  "revised_verdict": "blocked",
+  "stale_approval_http": 409,
+  "blocked_child_approval_http": 409,
+  "child_packet_revision": 80,
+  "parent_reopened_packet_revision": 56,
+  "parent_reconciliation": {
+    "challenges": [
+      {
+        "board_id": "dissentra-5c8a83a9e697244862372db129f4fa49",
+        "event_id": "cce0c7df-08a3-4345-9df6-c4bd1c765469",
+        "evidence_refs": [
+          "blackboard:dissentra-0716aeb328a4515d6006d9947dad9597:S4:L3:2f5dd27184fa9f8d4c630f4b4bd9ff182a1a166a6d96dde5f93fabe5d011fc5f"
+        ],
+        "metric": "sustained throughput",
+        "record_id": "r55",
+        "reopened_decisions": [
+          "r47"
+        ],
+        "replayed": false,
+        "revision": 56
+      }
+    ],
+    "child_board_id": "dissentra-0716aeb328a4515d6006d9947dad9597",
+    "packet_id": "097916e65e2e1c158789dd997b9d543201240da6be537ae3dd0623109012d8ee",
+    "parent_board_id": "dissentra-5c8a83a9e697244862372db129f4fa49",
+    "reopened_decisions": [
+      "r47"
+    ],
+    "revision": 56,
+    "status": "reconciled"
+  },
+  "case": "New primary replication on same target workload measured Bram at 192 jobs/hour."
+}

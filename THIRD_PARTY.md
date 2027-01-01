@@ -1,0 +1,23 @@
+# Third-party software and references
+
+| Project | Tested version or reference | License and use |
+|---|---|---|
+| Irys stateful swarms Blackboard MCP | git 4015f9b56a351e6428232879f20391ea8e6c4ecb, upstream server 1.1.0 | MIT. Original standalone Node stdio bundle downloaded at exact Git revision and SHA-256. No upstream code modifications. |
+| Python MCP SDK | 2.4.1 | MIT. Stdio client, discovery and validated tool requests. |
+| FastAPI / Starlette / Uvicorn | see requirements.lock.txt | MIT / BSD-3-Clause / BSD-3-Clause. Local server and API. |
+| Pydantic and httpx | see requirements.lock.txt | MIT / BSD-3-Clause. Input/output validation and provider HTTP. |
+| SQLite | bundled with Python 3.12 | Public domain. App execution and artifact persistence. |
+| Playwright | pinned in package-lock.json | Apache-2.0. Automated browser checks. |
+| NVIDIA NIM | API v1, exact model IDs in models.toml | Hosted inference on documented developer route; no models vendored. |
+| Adaption Labs | Responses API v1 | Provider adapter and live authenticated discovery only. Listed credit-priced models remain metered. |
+| Crossref | public REST API v1 | Live bibliographic metadata. No full-text republishing. |
+| OmniRoute | 3.8.56 | MIT. Optional OpenAI-compatible gateway. Live discovery, product adapter and one actual product run verified with a dedicated local NVIDIA route. |
+| Orchestrator.inc | upstream repository review | Reference for isolated sessions. No code copied or runtime dependency. |
+| Council of High Intelligence and Claude Council | upstream repository review | Prior art for independent opening and anonymous review. Dissentra implements its own protocol and interface. |
+| GPT Researcher, Promptfoo, FActScore, Corroborate MCP and Claim Polygraph | relevant research infrastructure | References only, no code included. |
+| MOSAIC and Hexsembly v1.0 | owner-supplied PDFs | Methodology and campaign management ideas. No upstream implementations or PDFs bundled. |
+
+- Irys pinned source and license [upstream repository](https://github.com/dl1683/irys-stateful-swarms/tree/4015f9b56a351e6428232879f20391ea8e6c4ecb).
+- The published Blackboard npm 0.2.4 exposed the legacy tool set and was removed from Dissentra dependencies. The pinned upstream solo bundle is served over local stdio, with scoped paths and bounded arguments and heap. Its upstream lock includes a Zod version in the range covered by GHSA-mrhx-c7xc-m3w5. This is an open upstream availability risk. Release should re-evaluate when a compatible patched build is available.
+- The isolated OmniRoute dependency audit reported one high-severity package finding in DOMPurify and eight low-severity package findings. The demonstration used a headless, authenticated loopback instance. The standalone Dissentra installation does not include OmniRoute's dependency tree. [Audit summary](evidence/omni-audit-summary.json)
+- The optional public-source architecture fixture includes short excerpts from official documentation. [SQLite WAL](https://sqlite.org/wal.html), [SQLite over a network](https://sqlite.org/useovernet.html), [PostgreSQL architecture](https://www.postgresql.org/docs/19/tutorial-arch.html).

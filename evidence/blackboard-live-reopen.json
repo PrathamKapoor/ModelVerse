@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-12-31T23:20:08.253900+00:00",
+  "kind": "live-provider-dossiers-verified-through-restarted-local-api-and-new-blackboard-stdio-processes",
+  "status": "pass",
+  "runs": [
+    {
+      "dataset": "synthetic procurement dossier",
+      "id": "0aff1a1ad8984c09936a632ddf1d1d50",
+      "app_status": "awaiting_review",
+      "verdict": "qualified",
+      "board_id": "dissentra-1e69b9dd501e06a17206d9f2ed70de21",
+      "revision": 75,
+      "packet_id": "990aecaeae1648f8850e42032890abc945f560bc6c50e2f404e06c21163e288a",
+      "last_event_id": "01595f03-bcb6-4829-a390-387ec6d7c1cf",
+      "records": 74,
+      "succeeded_model_calls": 13,
+      "attempted_model_calls": 19,
+      "opening_position_count": 3,
+      "fresh_mcp_packet_matches_app_checkpoint": true,
+      "fresh_mcp_export_matches": true
+    },
+    {
+      "dataset": "public-source dossier",
+      "id": "b0a231637bbe4415a2be6521d04e072f",
+      "app_status": "blocked",
+      "verdict": "blocked",
+      "board_id": "dissentra-438ff1f8220c7b15a6baaf3488150397",
+      "revision": 41,
+      "packet_id": "097a0b09166cedc4a507849e1f76c8802cdd4e736f5afd18a76d313f2c8d4fe2",
+      "last_event_id": "be6788e7-4657-44d7-b9e1-40808e634393",
+      "records": 40,
+      "succeeded_model_calls": 12,
+      "attempted_model_calls": 12,
+      "opening_position_count": 3,
+      "fresh_mcp_packet_matches_app_checkpoint": true,
+      "fresh_mcp_export_matches": true
+    }
+  ]
+}

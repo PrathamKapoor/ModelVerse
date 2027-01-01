@@ -1,0 +1,18 @@
+{
+  "id": "0aff1a1ad8984c09936a632ddf1d1d50",
+  "time": "2026-12-31T23:19:38.862515+00:00",
+  "kind": "live provider dossier and real Blackboard after OS process restart",
+  "api_process_before": 103028,
+  "api_process_after": 131272,
+  "same_application_checkpoint": true,
+  "same_live_mcp_export": true,
+  "same_decision_digest": true,
+  "board": {
+    "board_id": "dissentra-1e69b9dd501e06a17206d9f2ed70de21",
+    "revision": 75,
+    "packet_id": "990aecaeae1648f8850e42032890abc945f560bc6c50e2f404e06c21163e288a"
+  },
+  "export_sha256": "990aecaeae1648f8850e42032890abc945f560bc6c50e2f404e06c21163e288a",
+  "inference_attempts_before": 19,
+  "inference_attempts_after": 19
+}

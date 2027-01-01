@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "prod": 1049,
+    "dev": 0,
+    "optional": 189,
+    "peer": 230,
+    "peerOptional": 0,
+    "total": 1467
+  },
+  "vulnerabilities": {
+    "info": 0,
+    "low": 8,
+    "moderate": 0,
+    "high": 1,
+    "critical": 0,
+    "total": 9
+  },
+  "packages": [
+    "@lobehub/icons",
+    "@lobehub/ui",
+    "dompurify",
+    "katex",
+    "mermaid",
+    "micromark-extension-math",
+    "monaco-editor",
+    "omniroute",
+    "remark-math"
+  ]
+}

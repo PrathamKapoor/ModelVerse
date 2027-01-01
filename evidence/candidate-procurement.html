@@ -1,0 +1,2276 @@
+<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'><title>The three-vendor procurement test</title><main><h1>The three-vendor procurement test</h1><section><h2>Investigation</h2><ul><li>Select one candidate for a fictional compute deployment. Compare sustained throughput and all-in 30-day cost, investigate likely shared evidence origins and preserve objections. Define a repeatable validation experiment for the selected configuration.</li><li>Run 3c35c90d99aa4ebc9575d6c5f536eed8 | Version 1 | awaiting_review</li><li>Controlled synthetic dossier</li></ul></section><section><h2>Advisory decision</h2><ul><li>Advance Bram for advisory human review.</li><li>Verdict: supported</li></ul></section><section><h2>Hard constraints</h2><ul><li>Aster | total cost | pass | Measured 1040 USD against &lt;= 1200.0.</li><li>Aster | sustained throughput | fail | Measured 178 jobs/hour against &gt;= 200.0.</li><li>Bram | total cost | pass | Measured 1120 USD against &lt;= 1200.0.</li><li>Bram | sustained throughput | pass | Measured 212 jobs/hour against &gt;= 200.0.</li><li>Cinder | total cost | fail | Measured 1340 USD against &lt;= 1200.0.</li><li>Cinder | sustained throughput | pass | Measured 205 jobs/hour against &gt;= 200.0.</li></ul></section><section><h2>Source origins and measurement discrepancies</h2><ul><li>S1 | known | Republished from OmniScale Bulletin Q3.</li><li>S2 | known | Data supplied by OmniScale Bulletin Q3.</li><li>S3 | known | Independent Lab R-09 ran this test directly.</li><li>Aster | sustained throughput | Published values differ. Comparability of measurement conditions is unresolved.</li></ul></section><section><h2>Claim verification</h2><ul><li>C1 | supported | Bram sustained throughput: 212 jobs/hour.</li><li>C2 | supported | Bram total cost: 1120 USD.</li><li>C3 | supported | Aster sustained throughput per primary lab: 178 jobs/hour (below 200 threshold).</li><li>C4 | supported | Cinder total cost per primary lab: 1340 USD (exceeds 1200 USD cap).</li><li>C5 | supported | Lab R-09 measured Bram sustained throughput at 212 jobs/hour and total cost at 1,120 USD for 30 days.</li><li>C6 | supported | Lab R-09 measured Aster sustained throughput at 178 jobs/hour, below the 200 jobs/hour constraint.</li><li>C7 | supported | Lab R-09 measured Cinder sustained throughput at 205 jobs/hour but total cost at 1,340 USD, above the 1,200 USD constraint.</li></ul></section><section><h2>Objections and uncertainty</h2><ul><li>S1 and S2 are copied reports from the same origin (OmniScale Bulletin Q3) and conflict with S3 on Aster throughput (224 vs 178 jobs/hour) without disclosing test duration or workload; treated as one origin per rubric.</li><li>S3 explicitly states measurements do not establish performance on a different workload and regional support availability was not evaluated (L9).</li><li>No cost data in S1/S2; no throughput/cost data for Bram or Cinder in S1/S2.</li><li>S3 is the only source providing complete, comparable measurements for all three candidates under identical conditions.</li><li>Aster sustained throughput: Published values differ. Comparability of measurement conditions is unresolved.</li><li>A critical objection is that Lab R-09&#x27;s measurement does not establish performance on a different workload (S3 L9), meaning Bram&#x27;s 212 jobs/hour and $1,120 cost are validated only for the specific fixed workload used in the 48-hour test. Regional support availability and pricing variations were also not evaluated (S3 L9). If the target deployment workload differs significantly from Lab R-09&#x27;s replay, or if regional costs apply, Bram&#x27;s constraint satisfaction may not hold. Additionally, the 48-hour test window may not capture long-term cost dynamics such as reserved instance pricing, burst billing, or performance degradation over 30 days.</li><li>S3 L9 explicitly states the 48-hour fixed-workload measurement does not establish performance on a different workload and regional support availability was not evaluated; if the target workload differs from Lab R-09’s fixed workload, Bram’s 212 jobs/hour may not transfer and the selection could be invalid.</li><li>The conclusion depends on treating S3’s 48-hour fixed-workload replay as representative of the target deployment and assuming no regional pricing, support, or hidden-fee differences alter Bram’s all-in 30-day cost; S3 itself states the measurement does not establish performance on a different workload and regional support availability was not evaluated.</li></ul></section><section><h2>Blackboard custody</h2><ul><li>synced | Board dissentra-5c8a83a9e697244862372db129f4fa49 | Revision 54</li></ul></section><details><summary>Complete machine-readable audit</summary><pre>{
+  &quot;artifact_digests&quot;: {
+    &quot;decision&quot;: &quot;4fd16e69c600eccc6872e5d0c3f75788deadc293f8ffe48c37ba4b006196fb27&quot;,
+    &quot;openings&quot;: &quot;33af29c4f4b9bb941fc31f42e6ccebfffef417d12ca54849516c9d19a2df1a95&quot;,
+    &quot;research&quot;: &quot;f10bf2e81c5828e3f91ec157b935b4cd23a8983c820cd142e8e1c8c8a4d54d4c&quot;,
+    &quot;review_aliases&quot;: &quot;4031479646f48dfa4e22bdf4558ab7d3091e938b03b940887df917699070855c&quot;,
+    &quot;reviews&quot;: &quot;d72749aa09dc099026259370c58e9c37da00ccbb68ccf735750c22ce47711cd7&quot;,
+    &quot;revisions&quot;: &quot;0cb5af8df362f4ccf3d74b8301177121da66269c1c5bf9ae2a27efe15fbe6b0d&quot;,
+    &quot;verification&quot;: &quot;df369ac42037b62628d95d07789d2eff66149fde53721cf42f20bc342758aa66&quot;
+  },
+  &quot;artifacts&quot;: {
+    &quot;decision&quot;: {
+      &quot;alternatives&quot;: [
+        {
+          &quot;candidate&quot;: &quot;Aster&quot;,
+          &quot;status&quot;: &quot;excluded&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Bram&quot;,
+          &quot;status&quot;: &quot;selected&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Cinder&quot;,
+          &quot;status&quot;: &quot;excluded&quot;
+        }
+      ],
+      &quot;approval_required&quot;: true,
+      &quot;digest&quot;: &quot;5df19e3bc1895063344eec24b1341d8293b18f2b76186e3ef4f6d9271c48e38c&quot;,
+      &quot;dissent&quot;: [],
+      &quot;experiments&quot;: [
+        {
+          &quot;baseline&quot;: &quot;Lab R-09 measurements: Bram 212 jobs/hour, $1,120 (S3 L4, L7)&quot;,
+          &quot;budget&quot;: &quot;One 48-hour run plus one 24-hour holdout on the same infrastructure configuration; cost of validation run not to exceed $200 USD&quot;,
+          &quot;dataset&quot;: &quot;Lab R-09 fixed workload (as described in S3 L2: replayed for 48 hours under same metering policy)&quot;,
+          &quot;failure_modes&quot;: &quot;Workload drift between characterization and replay; regional pricing or metering policy differences; transient infrastructure noise causing throughput variance &gt; 10%; cost overrun due to unmetered auxiliary services&quot;,
+          &quot;ground_truth&quot;: &quot;Bram sustained throughput ≥ 200 jobs/hour and all-in 30-day cost ≤ $1,200 USD under the target workload and metering policy&quot;,
+          &quot;holdout&quot;: &quot;Separate 24-hour replay of the same fixed workload after the 48-hour measurement to verify stability&quot;,
+          &quot;metric&quot;: &quot;Sustained throughput (jobs/hour) averaged over 48-hour replay; all-in 30-day cost (USD) under identical metering policy&quot;,
+          &quot;pass_criterion&quot;: &quot;Validation run shows Bram sustained throughput ≥ 200 jobs/hour (lower bound of 95% CI) and projected all-in 30-day cost ≤ $1,200 USD; holdout run throughput within ±5% of validation run&quot;
+        }
+      ],
+      &quot;measurement_disputes&quot;: [
+        {
+          &quot;candidate&quot;: &quot;Aster&quot;,
+          &quot;metric&quot;: &quot;sustained throughput&quot;,
+          &quot;primary&quot;: [
+            {
+              &quot;locator&quot;: &quot;L3&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;178&quot;
+            }
+          ],
+          &quot;reason&quot;: &quot;Published values differ. Comparability of measurement conditions is unresolved.&quot;,
+          &quot;reports&quot;: [
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+              &quot;source&quot;: &quot;S1&quot;,
+              &quot;value&quot;: &quot;224&quot;
+            },
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+              &quot;source&quot;: &quot;S2&quot;,
+              &quot;value&quot;: &quot;224&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;scope_unresolved&quot;
+        }
+      ],
+      &quot;peer_objections&quot;: [
+        {
+          &quot;counterevidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L9&quot;,
+              &quot;quote&quot;: &quot;The measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            },
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+              &quot;source&quot;: &quot;S1&quot;
+            },
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+              &quot;source&quot;: &quot;S2&quot;
+            }
+          ],
+          &quot;objection&quot;: &quot;A critical objection is that Lab R-09&#x27;s measurement does not establish performance on a different workload (S3 L9), meaning Bram&#x27;s 212 jobs/hour and $1,120 cost are validated only for the specific fixed workload used in the 48-hour test. Regional support availability and pricing variations were also not evaluated (S3 L9). If the target deployment workload differs significantly from Lab R-09&#x27;s replay, or if regional costs apply, Bram&#x27;s constraint satisfaction may not hold. Additionally, the 48-hour test window may not capture long-term cost dynamics such as reserved instance pricing, burst billing, or performance degradation over 30 days.&quot;,
+          &quot;requested_test&quot;: &quot;Rerun the Lab R-09 48-hour fixed-workload replay on the Bram configuration using the identical workload trace and metering policy, then extend the measurement to a full 30-day period with the target production workload (or a representative sample) to verify sustained throughput ≥ 200 jobs/hour and all-in 30-day cost ≤ $1,200 under actual deployment conditions including regional pricing.&quot;,
+          &quot;seat&quot;: &quot;seat-1&quot;,
+          &quot;strongest_opposition&quot;: &quot;The strongest opposing view would select Aster based on the 224 jobs/hour figure reported in both S1 and S2, arguing that the OmniScale Bulletin Q3 measurement represents a valid benchmark and that Lab R-09&#x27;s 48-hour fixed-workload test may not capture Aster&#x27;s true sustained performance under production conditions. This position contends that the higher throughput number should carry more weight because it comes from a commercial bulletin that may reflect real-world deployment patterns, and that Lab R-09&#x27;s methodology (fixed workload replay) could disadvantage configurations optimized for variable workloads. However, this argument is weakened because S1 and S2 both trace to a single origin (OmniScale Bulletin Q3), S2 explicitly states the figures were reproduced without independent testing, and neither discloses test duration or workload specifics, while Lab R-09 provides primary, controlled measurements with disclosed methodology.&quot;,
+          &quot;targets&quot;: [
+            &quot;Bram&quot;
+          ]
+        },
+        {
+          &quot;counterevidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+              &quot;source&quot;: &quot;S1&quot;
+            },
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+              &quot;source&quot;: &quot;S2&quot;
+            },
+            {
+              &quot;locator&quot;: &quot;L9&quot;,
+              &quot;quote&quot;: &quot;The measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;objection&quot;: &quot;S3 L9 explicitly states the 48-hour fixed-workload measurement does not establish performance on a different workload and regional support availability was not evaluated; if the target workload differs from Lab R-09’s fixed workload, Bram’s 212 jobs/hour may not transfer and the selection could be invalid.&quot;,
+          &quot;requested_test&quot;: &quot;Repeat Lab R-09’s exact 48-hour fixed-workload replay on Bram using the same workload and metering policy; measure sustained throughput over at least 48 hours and project the all-in 30-day cost, requiring throughput &gt;= 200 jobs/hour and cost &lt;= $1,200 USD, then repeat on a second region or workload variant to check scope.&quot;,
+          &quot;seat&quot;: &quot;seat-2&quot;,
+          &quot;strongest_opposition&quot;: &quot;Cinder exceeds throughput (205 jobs/hour vs 200 required) but fails its all-in 30-day cost at $1,340 vs the $1,200 cap; Aster stays under cost ($1,040) but fails throughput at 178 jobs/hour. Both fail at least one hard constraint, whereas Bram passes both at 212 jobs/hour and $1,120 per S3 L4/L7.&quot;,
+          &quot;targets&quot;: [
+            &quot;Bram&quot;
+          ]
+        },
+        {
+          &quot;counterevidence&quot;: [],
+          &quot;objection&quot;: &quot;The conclusion depends on treating S3’s 48-hour fixed-workload replay as representative of the target deployment and assuming no regional pricing, support, or hidden-fee differences alter Bram’s all-in 30-day cost; S3 itself states the measurement does not establish performance on a different workload and regional support availability was not evaluated.&quot;,
+          &quot;requested_test&quot;: &quot;Rerun S3’s Lab R-09 48-hour fixed-workload replay on Bram using the same workload and metering policy; measure sustained throughput and extrapolate all-in 30-day cost, requiring throughput &gt;= 200 jobs/hour and cost &lt;= $1,200 USD, and repeat on a second region or workload variant to test generality.&quot;,
+          &quot;seat&quot;: &quot;seat-3&quot;,
+          &quot;strongest_opposition&quot;: &quot;Cinder is a strong near-miss: S3 measures 205 jobs/hour, satisfying throughput, but at $1,340 it exceeds the $1,200 hard cost cap by $140, so it is excluded under the stated constraints.&quot;,
+          &quot;targets&quot;: []
+        }
+      ],
+      &quot;recommendation&quot;: &quot;Advance Bram for advisory human review.&quot;,
+      &quot;rubric_mapping&quot;: [
+        {
+          &quot;assessment&quot;: &quot;unknown&quot;,
+          &quot;basis&quot;: &quot;The available corpus does not establish novelty.&quot;,
+          &quot;criterion&quot;: &quot;Novelty evidence&quot;,
+          &quot;weight&quot;: 25
+        },
+        {
+          &quot;assessment&quot;: &quot;documented&quot;,
+          &quot;basis&quot;: &quot;See the measured constraints and supported claim ledger.&quot;,
+          &quot;criterion&quot;: &quot;Problem and rubric fit&quot;,
+          &quot;source_refs&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;weight&quot;: 25
+        },
+        {
+          &quot;assessment&quot;: &quot;documented&quot;,
+          &quot;basis&quot;: &quot;Primary measurements establish fit for the documented conditions.&quot;,
+          &quot;criterion&quot;: &quot;Feasibility&quot;,
+          &quot;source_refs&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;weight&quot;: 20
+        },
+        {
+          &quot;assessment&quot;: &quot;proposed&quot;,
+          &quot;basis&quot;: &quot;Proposed experiments need independent execution and ground truth.&quot;,
+          &quot;criterion&quot;: &quot;Measurable validation&quot;,
+          &quot;weight&quot;: 20
+        },
+        {
+          &quot;assessment&quot;: &quot;unknown&quot;,
+          &quot;basis&quot;: &quot;The investigation has no independent user-outcome observations.&quot;,
+          &quot;criterion&quot;: &quot;Usability and impact&quot;,
+          &quot;weight&quot;: 10
+        }
+      ],
+      &quot;selected&quot;: &quot;Bram&quot;,
+      &quot;selected_evidence&quot;: [
+        &quot;S3&quot;
+      ],
+      &quot;uncertainties&quot;: [
+        &quot;S1 and S2 are copied reports from the same origin (OmniScale Bulletin Q3) and conflict with S3 on Aster throughput (224 vs 178 jobs/hour) without disclosing test duration or workload; treated as one origin per rubric.&quot;,
+        &quot;S3 explicitly states measurements do not establish performance on a different workload and regional support availability was not evaluated (L9).&quot;,
+        &quot;No cost data in S1/S2; no throughput/cost data for Bram or Cinder in S1/S2.&quot;,
+        &quot;S3 is the only source providing complete, comparable measurements for all three candidates under identical conditions.&quot;,
+        &quot;Aster sustained throughput: Published values differ. Comparability of measurement conditions is unresolved.&quot;
+      ],
+      &quot;unresolved_positions&quot;: [],
+      &quot;verdict&quot;: &quot;supported&quot;,
+      &quot;version&quot;: 1
+    },
+    &quot;openings&quot;: [
+      {
+        &quot;alternatives&quot;: [
+          &quot;Re-run Lab R-09 workload on Bram with extended duration (e.g., 7 days) to confirm stability.&quot;,
+          &quot;Evaluate regional pricing for Bram to ensure cost constraint holds across target deployment regions.&quot;
+        ],
+        &quot;assumptions&quot;: [
+          &quot;S3 Lab R-09 methodology (48-hour fixed workload, same metering policy) is representative of the target deployment conditions.&quot;,
+          &quot;No regional pricing or support differences alter the all-in 30-day cost.&quot;
+        ],
+        &quot;claims&quot;: [
+          {
+            &quot;candidate&quot;: &quot;Bram&quot;,
+            &quot;links&quot;: [
+              {
+                &quot;locator&quot;: &quot;L4&quot;,
+                &quot;quote&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              }
+            ],
+            &quot;material&quot;: true,
+            &quot;statement&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+            &quot;type&quot;: &quot;fact&quot;
+          },
+          {
+            &quot;candidate&quot;: &quot;Bram&quot;,
+            &quot;links&quot;: [
+              {
+                &quot;locator&quot;: &quot;L7&quot;,
+                &quot;quote&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              }
+            ],
+            &quot;material&quot;: true,
+            &quot;statement&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+            &quot;type&quot;: &quot;fact&quot;
+          },
+          {
+            &quot;candidate&quot;: &quot;Aster&quot;,
+            &quot;links&quot;: [
+              {
+                &quot;locator&quot;: &quot;L3&quot;,
+                &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              }
+            ],
+            &quot;material&quot;: true,
+            &quot;statement&quot;: &quot;Aster sustained throughput per primary lab: 178 jobs/hour (below 200 threshold).&quot;,
+            &quot;type&quot;: &quot;fact&quot;
+          },
+          {
+            &quot;candidate&quot;: &quot;Cinder&quot;,
+            &quot;links&quot;: [
+              {
+                &quot;locator&quot;: &quot;L8&quot;,
+                &quot;quote&quot;: &quot;Cinder total cost: 1340 USD.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              }
+            ],
+            &quot;material&quot;: true,
+            &quot;statement&quot;: &quot;Cinder total cost per primary lab: 1340 USD (exceeds 1200 USD cap).&quot;,
+            &quot;type&quot;: &quot;fact&quot;
+          }
+        ],
+        &quot;context_digest&quot;: &quot;b50813a719f66fe4df16e68bba7a3014fb6857c1c003dfb88bee81a785f48ab9&quot;,
+        &quot;model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+        &quot;position&quot;: &quot;Bram&quot;,
+        &quot;provider&quot;: &quot;nvidia&quot;,
+        &quot;reason&quot;: &quot;Independent Lab R-09 (S3) provides primary, same-workload measurements for all three candidates. Bram delivers 212 jobs/hour sustained throughput (L4) and $1,120 30-day all-in cost (L7), satisfying both hard constraints (throughput ≥ 200 jobs/hour, cost ≤ $1,200). Aster fails throughput at 178 jobs/hour (L3). Cinder fails cost at $1,340 (L8). S1 and S2 report 224 jobs/hour for Aster but both originate from OmniScale Bulletin Q3 (single origin), lack test duration/workload disclosure, and S2 explicitly notes figures were reproduced without independent testing. The primary lab measurement (S3) supersedes the republished reports. A repeatable validation experiment: rerun the Lab R-09 48-hour fixed-workload replay on the Bram configuration using the same metering policy and verify sustained throughput ≥ 200 jobs/hour and 30-day cost ≤ $1,200.&quot;,
+        &quot;role&quot;: &quot;Architect&quot;,
+        &quot;seat&quot;: &quot;seat-1&quot;,
+        &quot;slot&quot;: &quot;nim_2&quot;
+      },
+      {
+        &quot;alternatives&quot;: [
+          &quot;Aster excluded: S3 throughput 178 jobs/hour below the 200 jobs/hour hard floor, despite passing cost ($1,040).&quot;,
+          &quot;Cinder excluded: S3 cost $1,340 exceeds the $1,200 hard cap, despite passing throughput (205 jobs/hour).&quot;
+        ],
+        &quot;assumptions&quot;: [
+          &quot;S3’s fixed workload is the target workload; regional support and workload generality are out of scope.&quot;
+        ],
+        &quot;claims&quot;: [],
+        &quot;context_digest&quot;: &quot;6093e9e778dfa8a6c0f917edad3036c367afb3d0fd2b8af119e74417bb9a40bb&quot;,
+        &quot;model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+        &quot;position&quot;: &quot;Bram&quot;,
+        &quot;provider&quot;: &quot;nvidia&quot;,
+        &quot;reason&quot;: &quot;S1 and S2 share the same origin (OmniScale Bulletin Q3) and repeat only each other’s unverified Aster figure (224 jobs/hour). S3 is the sole primary measurement: fixed workload replayed 48 hours, common workload and metering policy. Applying hard constraints to S3, Aster passes cost ($1,040) but fails throughput (178 &lt; 200); Cinder passes throughput (205) but fails cost ($1,340 &gt; $1,200); Bram passes both (212 jobs/hour; $1,120). Therefore Bram is selected.&quot;,
+        &quot;role&quot;: &quot;Skeptic&quot;,
+        &quot;seat&quot;: &quot;seat-2&quot;,
+        &quot;slot&quot;: &quot;nim_3&quot;
+      },
+      {
+        &quot;alternatives&quot;: [
+          &quot;Re-test Bram under the actual target workload because Lab R-09 explicitly does not establish performance on a different workload.&quot;,
+          &quot;Confirm regional support availability because Lab R-09 did not evaluate it.&quot;
+        ],
+        &quot;assumptions&quot;: [
+          &quot;Primary Lab R-09 data directly measured all three configurations under identical workload and metering policy.&quot;,
+          &quot;No additional hidden fees beyond reported all-in 30-day costs apply.&quot;
+        ],
+        &quot;claims&quot;: [
+          {
+            &quot;candidate&quot;: &quot;Bram&quot;,
+            &quot;links&quot;: [
+              {
+                &quot;locator&quot;: &quot;L4&quot;,
+                &quot;quote&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              },
+              {
+                &quot;locator&quot;: &quot;L7&quot;,
+                &quot;quote&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              }
+            ],
+            &quot;material&quot;: true,
+            &quot;statement&quot;: &quot;Lab R-09 measured Bram sustained throughput at 212 jobs/hour and total cost at 1,120 USD for 30 days.&quot;,
+            &quot;type&quot;: &quot;fact&quot;
+          },
+          {
+            &quot;candidate&quot;: &quot;Aster&quot;,
+            &quot;links&quot;: [
+              {
+                &quot;locator&quot;: &quot;L3&quot;,
+                &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              }
+            ],
+            &quot;material&quot;: true,
+            &quot;statement&quot;: &quot;Lab R-09 measured Aster sustained throughput at 178 jobs/hour, below the 200 jobs/hour constraint.&quot;,
+            &quot;type&quot;: &quot;fact&quot;
+          },
+          {
+            &quot;candidate&quot;: &quot;Cinder&quot;,
+            &quot;links&quot;: [
+              {
+                &quot;locator&quot;: &quot;L5&quot;,
+                &quot;quote&quot;: &quot;Cinder sustained throughput: 205 jobs/hour.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              },
+              {
+                &quot;locator&quot;: &quot;L8&quot;,
+                &quot;quote&quot;: &quot;Cinder total cost: 1340 USD.&quot;,
+                &quot;source&quot;: &quot;S3&quot;
+              }
+            ],
+            &quot;material&quot;: true,
+            &quot;statement&quot;: &quot;Lab R-09 measured Cinder sustained throughput at 205 jobs/hour but total cost at 1,340 USD, above the 1,200 USD constraint.&quot;,
+            &quot;type&quot;: &quot;fact&quot;
+          }
+        ],
+        &quot;context_digest&quot;: &quot;82cfd04745715c3c97011d3c63f4281856c7b79fb502f356ae9b4ec8621c78ec&quot;,
+        &quot;model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+        &quot;position&quot;: &quot;Bram&quot;,
+        &quot;provider&quot;: &quot;nvidia&quot;,
+        &quot;reason&quot;: &quot;S1 and S2 share origin OmniScale Bulletin Q3 and reproduce the same Aster figure (224 jobs/hour) without independent testing, so treat them as one origin. Primary independent Lab R-09 measurements are authoritative: Aster 178 jobs/hour at $1,040 fails sustained throughput; Bram 212 jobs/hour at $1,120 meets both hard constraints; Cinder 205 jobs/hour at $1,340 exceeds the $1,200 cost cap. Bram is the only candidate satisfying throughput &gt;=200 jobs/hour and cost &lt;=1,200 USD.&quot;,
+        &quot;role&quot;: &quot;Feasibility analyst&quot;,
+        &quot;seat&quot;: &quot;seat-3&quot;,
+        &quot;slot&quot;: &quot;nim_3&quot;
+      }
+    ],
+    &quot;research&quot;: {
+      &quot;approaches&quot;: [
+        &quot;Adopt Bram as the selected candidate based on Lab R-09 (S3) evidence meeting both hard constraints; run the defined validation experiment to confirm sustained throughput ≥ 200 jobs/hour and all-in 30-day cost ≤ $1,200 on the target workload.&quot;,
+        &quot;If the target workload differs from Lab R-09’s fixed workload, first characterize the target workload and then run a focused benchmark of Bram (and optionally Aster and Cinder) under that workload using the same metering policy, before final selection.&quot;
+      ],
+      &quot;candidates&quot;: [
+        &quot;Aster&quot;,
+        &quot;Bram&quot;,
+        &quot;Cinder&quot;
+      ],
+      &quot;clarification&quot;: null,
+      &quot;coverage&quot;: &quot;Supplied corpus only&quot;,
+      &quot;experiments&quot;: [
+        {
+          &quot;baseline&quot;: &quot;Lab R-09 measurements: Bram 212 jobs/hour, $1,120 (S3 L4, L7)&quot;,
+          &quot;budget&quot;: &quot;One 48-hour run plus one 24-hour holdout on the same infrastructure configuration; cost of validation run not to exceed $200 USD&quot;,
+          &quot;dataset&quot;: &quot;Lab R-09 fixed workload (as described in S3 L2: replayed for 48 hours under same metering policy)&quot;,
+          &quot;failure_modes&quot;: &quot;Workload drift between characterization and replay; regional pricing or metering policy differences; transient infrastructure noise causing throughput variance &gt; 10%; cost overrun due to unmetered auxiliary services&quot;,
+          &quot;ground_truth&quot;: &quot;Bram sustained throughput ≥ 200 jobs/hour and all-in 30-day cost ≤ $1,200 USD under the target workload and metering policy&quot;,
+          &quot;holdout&quot;: &quot;Separate 24-hour replay of the same fixed workload after the 48-hour measurement to verify stability&quot;,
+          &quot;metric&quot;: &quot;Sustained throughput (jobs/hour) averaged over 48-hour replay; all-in 30-day cost (USD) under identical metering policy&quot;,
+          &quot;pass_criterion&quot;: &quot;Validation run shows Bram sustained throughput ≥ 200 jobs/hour (lower bound of 95% CI) and projected all-in 30-day cost ≤ $1,200 USD; holdout run throughput within ±5% of validation run&quot;
+        }
+      ],
+      &quot;issues&quot;: [
+        &quot;S1 and S2 are copied reports from the same origin (OmniScale Bulletin Q3) and conflict with S3 on Aster throughput (224 vs 178 jobs/hour) without disclosing test duration or workload; treated as one origin per rubric.&quot;,
+        &quot;S3 explicitly states measurements do not establish performance on a different workload and regional support availability was not evaluated (L9).&quot;,
+        &quot;No cost data in S1/S2; no throughput/cost data for Bram or Cinder in S1/S2.&quot;,
+        &quot;S3 is the only source providing complete, comparable measurements for all three candidates under identical conditions.&quot;
+      ],
+      &quot;novelty_hypotheses&quot;: [
+        &quot;If the target workload matches Lab R-09’s fixed workload, Bram will sustain ≥ 200 jobs/hour at ≤ $1,200 all-in 30-day cost in a repeatable 48-hour replay.&quot;,
+        &quot;If the target workload differs significantly, Bram may still meet constraints but requires workload-specific validation; Aster and Cinder are unlikely to meet both constraints simultaneously based on S3 evidence.&quot;
+      ],
+      &quot;questions&quot;: [
+        &quot;Does the target workload match the fixed workload used in Lab R-09, or is a separate workload characterization needed?&quot;,
+        &quot;Are there regional pricing or support differences that would change the all-in 30-day cost for Bram?&quot;,
+        &quot;What is the measurement uncertainty (confidence interval) for the sustained throughput and cost figures in Lab R-09?&quot;,
+        &quot;Can the Lab R-09 methodology (48-hour replay, metering policy) be reproduced exactly for validation?&quot;,
+        &quot;Are there any additional hard constraints (e.g., latency, availability, compliance) not captured in the brief?&quot;
+      ],
+      &quot;search_queries&quot;: [],
+      &quot;sources&quot;: [
+        &quot;S1&quot;,
+        &quot;S2&quot;,
+        &quot;S3&quot;
+      ],
+      &quot;summary&quot;: &quot;Objective: Select one candidate (Aster, Bram, Cinder) for a fictional compute deployment under hard constraints: total cost ≤ $1,200 USD and sustained throughput ≥ 200 jobs/hour. Evidence comes from three sources: S1 and S2 both republish data from OmniScale Bulletin Q3 reporting Aster throughput of 224 jobs/hour with no cost or other candidate data; S3 is an independent primary measurement (Lab R-09) providing sustained throughput and all-in 30-day cost for all three candidates under the same fixed workload and metering policy. Under S3, Aster (178 jobs/hour, $1,040) fails the throughput constraint; Cinder (205 jobs/hour, $1,340) fails the cost constraint; Bram (212 jobs/hour, $1,120) satisfies both constraints. S1 and S2 share origin (OmniScale Bulletin Q3) and are treated as one origin per rubric; they conflict with S3 on Aster throughput (224 vs 178) and lack cost data. S3 is the only source with complete, comparable measurements for all candidates and is therefore the baseline for selection. Bram is the only candidate meeting both hard constraints on the baseline evidence. A repeatable validation experiment is defined to confirm Bram’s sustained throughput and cost under the target workload.&quot;,
+      &quot;weights&quot;: {
+        &quot;feasibility&quot;: 20,
+        &quot;impact&quot;: 10,
+        &quot;novelty evidence&quot;: 25,
+        &quot;problem fit&quot;: 25,
+        &quot;validation&quot;: 20
+      }
+    },
+    &quot;review_aliases&quot;: {
+      &quot;seat-1&quot;: &quot;Position 2&quot;,
+      &quot;seat-2&quot;: &quot;Position 1&quot;,
+      &quot;seat-3&quot;: &quot;Position 3&quot;
+    },
+    &quot;reviews&quot;: [
+      {
+        &quot;counterevidence&quot;: [
+          {
+            &quot;locator&quot;: &quot;L9&quot;,
+            &quot;quote&quot;: &quot;The measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+            &quot;source&quot;: &quot;S3&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+            &quot;source&quot;: &quot;S1&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+            &quot;source&quot;: &quot;S2&quot;
+          }
+        ],
+        &quot;objection&quot;: &quot;A critical objection is that Lab R-09&#x27;s measurement does not establish performance on a different workload (S3 L9), meaning Bram&#x27;s 212 jobs/hour and $1,120 cost are validated only for the specific fixed workload used in the 48-hour test. Regional support availability and pricing variations were also not evaluated (S3 L9). If the target deployment workload differs significantly from Lab R-09&#x27;s replay, or if regional costs apply, Bram&#x27;s constraint satisfaction may not hold. Additionally, the 48-hour test window may not capture long-term cost dynamics such as reserved instance pricing, burst billing, or performance degradation over 30 days.&quot;,
+        &quot;requested_test&quot;: &quot;Rerun the Lab R-09 48-hour fixed-workload replay on the Bram configuration using the identical workload trace and metering policy, then extend the measurement to a full 30-day period with the target production workload (or a representative sample) to verify sustained throughput ≥ 200 jobs/hour and all-in 30-day cost ≤ $1,200 under actual deployment conditions including regional pricing.&quot;,
+        &quot;seat&quot;: &quot;seat-1&quot;,
+        &quot;strongest_opposition&quot;: &quot;The strongest opposing view would select Aster based on the 224 jobs/hour figure reported in both S1 and S2, arguing that the OmniScale Bulletin Q3 measurement represents a valid benchmark and that Lab R-09&#x27;s 48-hour fixed-workload test may not capture Aster&#x27;s true sustained performance under production conditions. This position contends that the higher throughput number should carry more weight because it comes from a commercial bulletin that may reflect real-world deployment patterns, and that Lab R-09&#x27;s methodology (fixed workload replay) could disadvantage configurations optimized for variable workloads. However, this argument is weakened because S1 and S2 both trace to a single origin (OmniScale Bulletin Q3), S2 explicitly states the figures were reproduced without independent testing, and neither discloses test duration or workload specifics, while Lab R-09 provides primary, controlled measurements with disclosed methodology.&quot;,
+        &quot;targets&quot;: [
+          &quot;Bram&quot;
+        ]
+      },
+      {
+        &quot;counterevidence&quot;: [
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+            &quot;source&quot;: &quot;S1&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+            &quot;source&quot;: &quot;S2&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L9&quot;,
+            &quot;quote&quot;: &quot;The measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+            &quot;source&quot;: &quot;S3&quot;
+          }
+        ],
+        &quot;objection&quot;: &quot;S3 L9 explicitly states the 48-hour fixed-workload measurement does not establish performance on a different workload and regional support availability was not evaluated; if the target workload differs from Lab R-09’s fixed workload, Bram’s 212 jobs/hour may not transfer and the selection could be invalid.&quot;,
+        &quot;requested_test&quot;: &quot;Repeat Lab R-09’s exact 48-hour fixed-workload replay on Bram using the same workload and metering policy; measure sustained throughput over at least 48 hours and project the all-in 30-day cost, requiring throughput &gt;= 200 jobs/hour and cost &lt;= $1,200 USD, then repeat on a second region or workload variant to check scope.&quot;,
+        &quot;seat&quot;: &quot;seat-2&quot;,
+        &quot;strongest_opposition&quot;: &quot;Cinder exceeds throughput (205 jobs/hour vs 200 required) but fails its all-in 30-day cost at $1,340 vs the $1,200 cap; Aster stays under cost ($1,040) but fails throughput at 178 jobs/hour. Both fail at least one hard constraint, whereas Bram passes both at 212 jobs/hour and $1,120 per S3 L4/L7.&quot;,
+        &quot;targets&quot;: [
+          &quot;Bram&quot;
+        ]
+      },
+      {
+        &quot;counterevidence&quot;: [],
+        &quot;objection&quot;: &quot;The conclusion depends on treating S3’s 48-hour fixed-workload replay as representative of the target deployment and assuming no regional pricing, support, or hidden-fee differences alter Bram’s all-in 30-day cost; S3 itself states the measurement does not establish performance on a different workload and regional support availability was not evaluated.&quot;,
+        &quot;requested_test&quot;: &quot;Rerun S3’s Lab R-09 48-hour fixed-workload replay on Bram using the same workload and metering policy; measure sustained throughput and extrapolate all-in 30-day cost, requiring throughput &gt;= 200 jobs/hour and cost &lt;= $1,200 USD, and repeat on a second region or workload variant to test generality.&quot;,
+        &quot;seat&quot;: &quot;seat-3&quot;,
+        &quot;strongest_opposition&quot;: &quot;Cinder is a strong near-miss: S3 measures 205 jobs/hour, satisfying throughput, but at $1,340 it exceeds the $1,200 hard cost cap by $140, so it is excluded under the stated constraints.&quot;,
+        &quot;targets&quot;: []
+      }
+    ],
+    &quot;revisions&quot;: [
+      {
+        &quot;action&quot;: &quot;retain&quot;,
+        &quot;position&quot;: &quot;Bram&quot;,
+        &quot;reason&quot;: &quot;Independent Lab R-09 (S3) provides primary, same-workload measurements for all three candidates under a disclosed 48-hour fixed-workload replay with a common metering policy. Bram meets both hard constraints: sustained throughput 212 jobs/hour (S3 L4, ≥200) and all-in 30-day cost $1,120 USD (S3 L7, ≤$1,200). Aster fails throughput at 178 jobs/hour (S3 L3). Cinder fails cost at $1,340 USD (S3 L8). S1 and S2 report 224 jobs/hour for Aster but both trace to a single origin (OmniScale Bulletin Q3), lack test duration/workload disclosure, and S2 explicitly states figures were reproduced without independent testing; they are treated as one copied report and superseded by the primary lab measurement. A repeatable validation experiment: rerun the Lab R-09 48-hour fixed-workload replay on the Bram configuration using the identical workload trace and metering policy; measure sustained throughput and extrapolate all-in 30-day cost, requiring throughput ≥ 200 jobs/hour and cost ≤ $1,200 USD, then repeat on a second region or workload variant to test generality.&quot;,
+        &quot;seat&quot;: &quot;seat-1&quot;
+      },
+      {
+        &quot;action&quot;: &quot;retain&quot;,
+        &quot;position&quot;: &quot;Bram&quot;,
+        &quot;reason&quot;: &quot;S3 Lab R-09 is the only primary measurement with disclosed method (48-hour fixed workload, common workload/metering). S1 and S2 share origin OmniScale Bulletin Q3; S2 admits no independent testing and neither discloses duration/workload, so their Aster 224 jobs/hour is treated as one unverified origin. Applying hard constraints to S3: Aster 178 jobs/hour fails throughput though cost $1,040 passes; Cinder 205 jobs/hour passes throughput though cost $1,340 fails the $1,200 cap; Bram 212 jobs/hour passes throughput and $1,120 passes cost. Objections preserved: S3 L9 states results do not establish performance on a different workload and regional support/pricing were not evaluated; the 48-hour window may not capture 30-day cost dynamics. Validation experiment: rerun Lab R-09&#x27;s exact 48-hour fixed-workload replay on Bram under identical workload trace and metering, require sustained throughput &gt;= 200 jobs/hour, then extend to 30 days on target production workload or representative sample with regional pricing to verify all-in cost &lt;= $1,200 USD; repeat on a second region/workload variant to test generality.&quot;,
+        &quot;seat&quot;: &quot;seat-2&quot;
+      },
+      {
+        &quot;action&quot;: &quot;retain&quot;,
+        &quot;position&quot;: &quot;Bram&quot;,
+        &quot;reason&quot;: &quot;S1 and S2 share origin OmniScale Bulletin Q3 and reproduce the same untested Aster figure (224 jobs/hour) with no disclosed duration or workload, so they count as one low-quality origin. Primary Lab R-09 measurements under identical workload and metering policy show Bram at 212 jobs/hour and $1,120 total cost, meeting both hard constraints; Aster fails throughput (178 jobs/hour despite $1,040 cost) and Cinder fails cost ($1,340 despite 205 jobs/hour). The main objection is scope: S3 L9 states the fixed-workload 48-hour result does not establish performance on other workloads and regional availability/pricing was not evaluated. Repeat the Lab R-09 48-hour fixed-workload replay on Bram with the same trace and metering policy, verify throughput &gt;= 200 jobs/hour and extrapolate cost &lt;= $1,200 over 30 days, then extend with a representative production workload and a second region to confirm generality before final deployment.&quot;,
+        &quot;seat&quot;: &quot;seat-3&quot;
+      }
+    ],
+    &quot;verification&quot;: {
+      &quot;candidates&quot;: [
+        &quot;Aster&quot;,
+        &quot;Bram&quot;,
+        &quot;Cinder&quot;
+      ],
+      &quot;claims&quot;: [
+        {
+          &quot;candidate&quot;: &quot;Bram&quot;,
+          &quot;id&quot;: &quot;C1&quot;,
+          &quot;known_roots&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;links&quot;: [
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L4&quot;,
+              &quot;quote&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+              &quot;reason&quot;: &quot;Claim exactly matches S3 L4.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;material&quot;: true,
+          &quot;model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+          &quot;provider&quot;: &quot;nvidia&quot;,
+          &quot;seat&quot;: &quot;seat-1&quot;,
+          &quot;statement&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+          &quot;status&quot;: &quot;supported&quot;,
+          &quot;type&quot;: &quot;fact&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Bram&quot;,
+          &quot;id&quot;: &quot;C2&quot;,
+          &quot;known_roots&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;links&quot;: [
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L7&quot;,
+              &quot;quote&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+              &quot;reason&quot;: &quot;Claim exactly matches S3 L7.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;material&quot;: true,
+          &quot;model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+          &quot;provider&quot;: &quot;nvidia&quot;,
+          &quot;seat&quot;: &quot;seat-1&quot;,
+          &quot;statement&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+          &quot;status&quot;: &quot;supported&quot;,
+          &quot;type&quot;: &quot;fact&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Aster&quot;,
+          &quot;id&quot;: &quot;C3&quot;,
+          &quot;known_roots&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;links&quot;: [
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L3&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+              &quot;reason&quot;: &quot;Claim matches passage; added per-primary-lab language not directly evidenced.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;material&quot;: true,
+          &quot;model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+          &quot;provider&quot;: &quot;nvidia&quot;,
+          &quot;seat&quot;: &quot;seat-1&quot;,
+          &quot;statement&quot;: &quot;Aster sustained throughput per primary lab: 178 jobs/hour (below 200 threshold).&quot;,
+          &quot;status&quot;: &quot;supported&quot;,
+          &quot;type&quot;: &quot;fact&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Cinder&quot;,
+          &quot;id&quot;: &quot;C4&quot;,
+          &quot;known_roots&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;links&quot;: [
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L8&quot;,
+              &quot;quote&quot;: &quot;Cinder total cost: 1340 USD.&quot;,
+              &quot;reason&quot;: &quot;Claim matches passage; added per-primary-lab language not directly evidenced.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;material&quot;: true,
+          &quot;model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+          &quot;provider&quot;: &quot;nvidia&quot;,
+          &quot;seat&quot;: &quot;seat-1&quot;,
+          &quot;statement&quot;: &quot;Cinder total cost per primary lab: 1340 USD (exceeds 1200 USD cap).&quot;,
+          &quot;status&quot;: &quot;supported&quot;,
+          &quot;type&quot;: &quot;fact&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Bram&quot;,
+          &quot;id&quot;: &quot;C5&quot;,
+          &quot;known_roots&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;links&quot;: [
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L4&quot;,
+              &quot;quote&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+              &quot;reason&quot;: &quot;Throughput exact match.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            },
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L7&quot;,
+              &quot;quote&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+              &quot;reason&quot;: &quot;Cost exact match.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            },
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;The lab replayed a fixed workload for 48 hours and calculated all-in 30-day cost.&quot;,
+              &quot;reason&quot;: &quot;Lab timeframe and 30-day cost derivation are not directly proven by passages.&quot;,
+              &quot;semantic&quot;: &quot;insufficient&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;material&quot;: true,
+          &quot;model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+          &quot;provider&quot;: &quot;nvidia&quot;,
+          &quot;seat&quot;: &quot;seat-3&quot;,
+          &quot;statement&quot;: &quot;Lab R-09 measured Bram sustained throughput at 212 jobs/hour and total cost at 1,120 USD for 30 days.&quot;,
+          &quot;status&quot;: &quot;supported&quot;,
+          &quot;type&quot;: &quot;fact&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Aster&quot;,
+          &quot;id&quot;: &quot;C6&quot;,
+          &quot;known_roots&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;links&quot;: [
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L3&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+              &quot;reason&quot;: &quot;Quote matches C6&#x27;s throughput value exactly; source is the primary lab and material evidence.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            },
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;The lab replayed a fixed workload for 48 hours and calculated all-in 30-day cost. All configurations used the same workload and metering policy.&quot;,
+              &quot;reason&quot;: &quot;Confirms the S3 measurement context used for C6&#x27;s values.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;material&quot;: true,
+          &quot;model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+          &quot;provider&quot;: &quot;nvidia&quot;,
+          &quot;seat&quot;: &quot;seat-3&quot;,
+          &quot;statement&quot;: &quot;Lab R-09 measured Aster sustained throughput at 178 jobs/hour, below the 200 jobs/hour constraint.&quot;,
+          &quot;status&quot;: &quot;supported&quot;,
+          &quot;type&quot;: &quot;fact&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Cinder&quot;,
+          &quot;id&quot;: &quot;C7&quot;,
+          &quot;known_roots&quot;: [
+            &quot;S3&quot;
+          ],
+          &quot;links&quot;: [
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L5&quot;,
+              &quot;quote&quot;: &quot;Cinder sustained throughput: 205 jobs/hour.&quot;,
+              &quot;reason&quot;: &quot;Quote matches C7&#x27;s throughput value exactly; source is the primary lab and material evidence.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            },
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L8&quot;,
+              &quot;quote&quot;: &quot;Cinder total cost: 1340 USD.&quot;,
+              &quot;reason&quot;: &quot;Quote matches C7&#x27;s cost value exactly; source is the primary lab and material evidence.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            },
+            {
+              &quot;integrity&quot;: &quot;pass&quot;,
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;The lab replayed a fixed workload for 48 hours and calculated all-in 30-day cost. All configurations used the same workload and metering policy.&quot;,
+              &quot;reason&quot;: &quot;Confirms the S3 measurement context used for C7&#x27;s values.&quot;,
+              &quot;semantic&quot;: &quot;supported&quot;,
+              &quot;source&quot;: &quot;S3&quot;
+            }
+          ],
+          &quot;material&quot;: true,
+          &quot;model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+          &quot;provider&quot;: &quot;nvidia&quot;,
+          &quot;seat&quot;: &quot;seat-3&quot;,
+          &quot;statement&quot;: &quot;Lab R-09 measured Cinder sustained throughput at 205 jobs/hour but total cost at 1,340 USD, above the 1,200 USD constraint.&quot;,
+          &quot;status&quot;: &quot;supported&quot;,
+          &quot;type&quot;: &quot;fact&quot;
+        }
+      ],
+      &quot;constraints&quot;: [
+        {
+          &quot;candidate&quot;: &quot;Aster&quot;,
+          &quot;evidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L6&quot;,
+              &quot;quote&quot;: &quot;Aster total cost: 1040 USD.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;1040&quot;
+            }
+          ],
+          &quot;limit&quot;: 1200.0,
+          &quot;metric&quot;: &quot;total cost&quot;,
+          &quot;op&quot;: &quot;&lt;=&quot;,
+          &quot;reason&quot;: &quot;Measured 1040 USD against &lt;= 1200.0.&quot;,
+          &quot;source&quot;: &quot;S3&quot;,
+          &quot;status&quot;: &quot;pass&quot;,
+          &quot;unit&quot;: &quot;USD&quot;,
+          &quot;value&quot;: &quot;1040&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Aster&quot;,
+          &quot;evidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L3&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;178&quot;
+            }
+          ],
+          &quot;limit&quot;: 200.0,
+          &quot;metric&quot;: &quot;sustained throughput&quot;,
+          &quot;op&quot;: &quot;&gt;=&quot;,
+          &quot;reason&quot;: &quot;Measured 178 jobs/hour against &gt;= 200.0.&quot;,
+          &quot;source&quot;: &quot;S3&quot;,
+          &quot;status&quot;: &quot;fail&quot;,
+          &quot;unit&quot;: &quot;jobs/hour&quot;,
+          &quot;value&quot;: &quot;178&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Bram&quot;,
+          &quot;evidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L7&quot;,
+              &quot;quote&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;1120&quot;
+            }
+          ],
+          &quot;limit&quot;: 1200.0,
+          &quot;metric&quot;: &quot;total cost&quot;,
+          &quot;op&quot;: &quot;&lt;=&quot;,
+          &quot;reason&quot;: &quot;Measured 1120 USD against &lt;= 1200.0.&quot;,
+          &quot;source&quot;: &quot;S3&quot;,
+          &quot;status&quot;: &quot;pass&quot;,
+          &quot;unit&quot;: &quot;USD&quot;,
+          &quot;value&quot;: &quot;1120&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Bram&quot;,
+          &quot;evidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L4&quot;,
+              &quot;quote&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;212&quot;
+            }
+          ],
+          &quot;limit&quot;: 200.0,
+          &quot;metric&quot;: &quot;sustained throughput&quot;,
+          &quot;op&quot;: &quot;&gt;=&quot;,
+          &quot;reason&quot;: &quot;Measured 212 jobs/hour against &gt;= 200.0.&quot;,
+          &quot;source&quot;: &quot;S3&quot;,
+          &quot;status&quot;: &quot;pass&quot;,
+          &quot;unit&quot;: &quot;jobs/hour&quot;,
+          &quot;value&quot;: &quot;212&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Cinder&quot;,
+          &quot;evidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L8&quot;,
+              &quot;quote&quot;: &quot;Cinder total cost: 1340 USD.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;1340&quot;
+            }
+          ],
+          &quot;limit&quot;: 1200.0,
+          &quot;metric&quot;: &quot;total cost&quot;,
+          &quot;op&quot;: &quot;&lt;=&quot;,
+          &quot;reason&quot;: &quot;Measured 1340 USD against &lt;= 1200.0.&quot;,
+          &quot;source&quot;: &quot;S3&quot;,
+          &quot;status&quot;: &quot;fail&quot;,
+          &quot;unit&quot;: &quot;USD&quot;,
+          &quot;value&quot;: &quot;1340&quot;
+        },
+        {
+          &quot;candidate&quot;: &quot;Cinder&quot;,
+          &quot;evidence&quot;: [
+            {
+              &quot;locator&quot;: &quot;L5&quot;,
+              &quot;quote&quot;: &quot;Cinder sustained throughput: 205 jobs/hour.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;205&quot;
+            }
+          ],
+          &quot;limit&quot;: 200.0,
+          &quot;metric&quot;: &quot;sustained throughput&quot;,
+          &quot;op&quot;: &quot;&gt;=&quot;,
+          &quot;reason&quot;: &quot;Measured 205 jobs/hour against &gt;= 200.0.&quot;,
+          &quot;source&quot;: &quot;S3&quot;,
+          &quot;status&quot;: &quot;pass&quot;,
+          &quot;unit&quot;: &quot;jobs/hour&quot;,
+          &quot;value&quot;: &quot;205&quot;
+        }
+      ],
+      &quot;eligible&quot;: [
+        &quot;Bram&quot;
+      ],
+      &quot;excluded&quot;: [
+        &quot;Aster&quot;,
+        &quot;Cinder&quot;
+      ],
+      &quot;measurement_disputes&quot;: [
+        {
+          &quot;candidate&quot;: &quot;Aster&quot;,
+          &quot;metric&quot;: &quot;sustained throughput&quot;,
+          &quot;primary&quot;: [
+            {
+              &quot;locator&quot;: &quot;L3&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+              &quot;source&quot;: &quot;S3&quot;,
+              &quot;value&quot;: &quot;178&quot;
+            }
+          ],
+          &quot;reason&quot;: &quot;Published values differ. Comparability of measurement conditions is unresolved.&quot;,
+          &quot;reports&quot;: [
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+              &quot;source&quot;: &quot;S1&quot;,
+              &quot;value&quot;: &quot;224&quot;
+            },
+            {
+              &quot;locator&quot;: &quot;L2&quot;,
+              &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+              &quot;source&quot;: &quot;S2&quot;,
+              &quot;value&quot;: &quot;224&quot;
+            }
+          ],
+          &quot;status&quot;: &quot;scope_unresolved&quot;
+        }
+      ],
+      &quot;measurement_format&quot;: &quot;Candidate metric: value unit&quot;,
+      &quot;origins&quot;: [
+        {
+          &quot;basis&quot;: &quot;Republished from OmniScale Bulletin Q3.&quot;,
+          &quot;group&quot;: &quot;S1&quot;,
+          &quot;shared&quot;: true,
+          &quot;source&quot;: &quot;S1&quot;,
+          &quot;status&quot;: &quot;known&quot;
+        },
+        {
+          &quot;basis&quot;: &quot;Data supplied by OmniScale Bulletin Q3.&quot;,
+          &quot;group&quot;: &quot;S1&quot;,
+          &quot;shared&quot;: true,
+          &quot;source&quot;: &quot;S2&quot;,
+          &quot;status&quot;: &quot;known&quot;
+        },
+        {
+          &quot;basis&quot;: &quot;Independent Lab R-09 ran this test directly.&quot;,
+          &quot;group&quot;: &quot;S3&quot;,
+          &quot;shared&quot;: false,
+          &quot;source&quot;: &quot;S3&quot;,
+          &quot;status&quot;: &quot;known&quot;
+        }
+      ],
+      &quot;provisional&quot;: [],
+      &quot;reviewer&quot;: {
+        &quot;method&quot;: &quot;isolated model-assisted classification plus exact quote checks&quot;,
+        &quot;resource&quot;: &quot;nim_3&quot;
+      }
+    }
+  },
+  &quot;brief&quot;: {
+    &quot;budget&quot;: {
+      &quot;max_calls&quot;: 24,
+      &quot;max_seconds&quot;: 750,
+      &quot;max_tokens&quot;: 2100,
+      &quot;max_total_tokens&quot;: 250000,
+      &quot;spend_cap_credits&quot;: &quot;0&quot;
+    },
+    &quot;candidates&quot;: [
+      &quot;Aster&quot;,
+      &quot;Bram&quot;,
+      &quot;Cinder&quot;
+    ],
+    &quot;constraints&quot;: [
+      {
+        &quot;metric&quot;: &quot;total cost&quot;,
+        &quot;op&quot;: &quot;&lt;=&quot;,
+        &quot;unit&quot;: &quot;USD&quot;,
+        &quot;value&quot;: 1200.0
+      },
+      {
+        &quot;metric&quot;: &quot;sustained throughput&quot;,
+        &quot;op&quot;: &quot;&gt;=&quot;,
+        &quot;unit&quot;: &quot;jobs/hour&quot;,
+        &quot;value&quot;: 200.0
+      }
+    ],
+    &quot;corpus&quot;: [
+      {
+        &quot;hash&quot;: &quot;ab1c35b29e9f20403302fad33659ee00f3c5986c43ae88a32f9b39833f4f1b6a&quot;,
+        &quot;id&quot;: &quot;S1&quot;
+      },
+      {
+        &quot;hash&quot;: &quot;3d7b6a1112e754d9e7770229fd1fad443ab050387a13e5de8a5293d1768b542e&quot;,
+        &quot;id&quot;: &quot;S2&quot;
+      },
+      {
+        &quot;hash&quot;: &quot;7f09cff2d613edc64b020826ee2ac24fea69b3536f5899b3b7989b4dbd13308b&quot;,
+        &quot;id&quot;: &quot;S3&quot;
+      }
+    ],
+    &quot;desired_output&quot;: &quot;&quot;,
+    &quot;digest&quot;: &quot;8491877e4da258e40ab0b5328248f6f8da8306f2b71b3273711401d2f20f9e32&quot;,
+    &quot;domain&quot;: &quot;&quot;,
+    &quot;objective&quot;: &quot;Select one candidate for a fictional compute deployment. Compare sustained throughput and all-in 30-day cost, investigate likely shared evidence origins and preserve objections. Define a repeatable validation experiment for the selected configuration.&quot;,
+    &quot;privacy&quot;: &quot;remote consent recorded&quot;,
+    &quot;rubric&quot;: [
+      &quot;Prefer measured throughput under the target workload&quot;,
+      &quot;Exclude any candidate that misses a hard constraint&quot;,
+      &quot;Treat copied reports as one origin&quot;
+    ],
+    &quot;target_users&quot;: &quot;&quot;
+  },
+  &quot;created_at&quot;: &quot;2026-12-31T23:19:38.878917+00:00&quot;,
+  &quot;deadline&quot;: 1798759928.878917,
+  &quot;decision&quot;: {
+    &quot;alternatives&quot;: [
+      {
+        &quot;candidate&quot;: &quot;Aster&quot;,
+        &quot;status&quot;: &quot;excluded&quot;
+      },
+      {
+        &quot;candidate&quot;: &quot;Bram&quot;,
+        &quot;status&quot;: &quot;selected&quot;
+      },
+      {
+        &quot;candidate&quot;: &quot;Cinder&quot;,
+        &quot;status&quot;: &quot;excluded&quot;
+      }
+    ],
+    &quot;approval_required&quot;: true,
+    &quot;digest&quot;: &quot;5df19e3bc1895063344eec24b1341d8293b18f2b76186e3ef4f6d9271c48e38c&quot;,
+    &quot;dissent&quot;: [],
+    &quot;experiments&quot;: [
+      {
+        &quot;baseline&quot;: &quot;Lab R-09 measurements: Bram 212 jobs/hour, $1,120 (S3 L4, L7)&quot;,
+        &quot;budget&quot;: &quot;One 48-hour run plus one 24-hour holdout on the same infrastructure configuration; cost of validation run not to exceed $200 USD&quot;,
+        &quot;dataset&quot;: &quot;Lab R-09 fixed workload (as described in S3 L2: replayed for 48 hours under same metering policy)&quot;,
+        &quot;failure_modes&quot;: &quot;Workload drift between characterization and replay; regional pricing or metering policy differences; transient infrastructure noise causing throughput variance &gt; 10%; cost overrun due to unmetered auxiliary services&quot;,
+        &quot;ground_truth&quot;: &quot;Bram sustained throughput ≥ 200 jobs/hour and all-in 30-day cost ≤ $1,200 USD under the target workload and metering policy&quot;,
+        &quot;holdout&quot;: &quot;Separate 24-hour replay of the same fixed workload after the 48-hour measurement to verify stability&quot;,
+        &quot;metric&quot;: &quot;Sustained throughput (jobs/hour) averaged over 48-hour replay; all-in 30-day cost (USD) under identical metering policy&quot;,
+        &quot;pass_criterion&quot;: &quot;Validation run shows Bram sustained throughput ≥ 200 jobs/hour (lower bound of 95% CI) and projected all-in 30-day cost ≤ $1,200 USD; holdout run throughput within ±5% of validation run&quot;
+      }
+    ],
+    &quot;measurement_disputes&quot;: [
+      {
+        &quot;candidate&quot;: &quot;Aster&quot;,
+        &quot;metric&quot;: &quot;sustained throughput&quot;,
+        &quot;primary&quot;: [
+          {
+            &quot;locator&quot;: &quot;L3&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+            &quot;source&quot;: &quot;S3&quot;,
+            &quot;value&quot;: &quot;178&quot;
+          }
+        ],
+        &quot;reason&quot;: &quot;Published values differ. Comparability of measurement conditions is unresolved.&quot;,
+        &quot;reports&quot;: [
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+            &quot;source&quot;: &quot;S1&quot;,
+            &quot;value&quot;: &quot;224&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+            &quot;source&quot;: &quot;S2&quot;,
+            &quot;value&quot;: &quot;224&quot;
+          }
+        ],
+        &quot;status&quot;: &quot;scope_unresolved&quot;
+      }
+    ],
+    &quot;peer_objections&quot;: [
+      {
+        &quot;counterevidence&quot;: [
+          {
+            &quot;locator&quot;: &quot;L9&quot;,
+            &quot;quote&quot;: &quot;The measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+            &quot;source&quot;: &quot;S3&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+            &quot;source&quot;: &quot;S1&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+            &quot;source&quot;: &quot;S2&quot;
+          }
+        ],
+        &quot;objection&quot;: &quot;A critical objection is that Lab R-09&#x27;s measurement does not establish performance on a different workload (S3 L9), meaning Bram&#x27;s 212 jobs/hour and $1,120 cost are validated only for the specific fixed workload used in the 48-hour test. Regional support availability and pricing variations were also not evaluated (S3 L9). If the target deployment workload differs significantly from Lab R-09&#x27;s replay, or if regional costs apply, Bram&#x27;s constraint satisfaction may not hold. Additionally, the 48-hour test window may not capture long-term cost dynamics such as reserved instance pricing, burst billing, or performance degradation over 30 days.&quot;,
+        &quot;requested_test&quot;: &quot;Rerun the Lab R-09 48-hour fixed-workload replay on the Bram configuration using the identical workload trace and metering policy, then extend the measurement to a full 30-day period with the target production workload (or a representative sample) to verify sustained throughput ≥ 200 jobs/hour and all-in 30-day cost ≤ $1,200 under actual deployment conditions including regional pricing.&quot;,
+        &quot;seat&quot;: &quot;seat-1&quot;,
+        &quot;strongest_opposition&quot;: &quot;The strongest opposing view would select Aster based on the 224 jobs/hour figure reported in both S1 and S2, arguing that the OmniScale Bulletin Q3 measurement represents a valid benchmark and that Lab R-09&#x27;s 48-hour fixed-workload test may not capture Aster&#x27;s true sustained performance under production conditions. This position contends that the higher throughput number should carry more weight because it comes from a commercial bulletin that may reflect real-world deployment patterns, and that Lab R-09&#x27;s methodology (fixed workload replay) could disadvantage configurations optimized for variable workloads. However, this argument is weakened because S1 and S2 both trace to a single origin (OmniScale Bulletin Q3), S2 explicitly states the figures were reproduced without independent testing, and neither discloses test duration or workload specifics, while Lab R-09 provides primary, controlled measurements with disclosed methodology.&quot;,
+        &quot;targets&quot;: [
+          &quot;Bram&quot;
+        ]
+      },
+      {
+        &quot;counterevidence&quot;: [
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+            &quot;source&quot;: &quot;S1&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L2&quot;,
+            &quot;quote&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+            &quot;source&quot;: &quot;S2&quot;
+          },
+          {
+            &quot;locator&quot;: &quot;L9&quot;,
+            &quot;quote&quot;: &quot;The measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+            &quot;source&quot;: &quot;S3&quot;
+          }
+        ],
+        &quot;objection&quot;: &quot;S3 L9 explicitly states the 48-hour fixed-workload measurement does not establish performance on a different workload and regional support availability was not evaluated; if the target workload differs from Lab R-09’s fixed workload, Bram’s 212 jobs/hour may not transfer and the selection could be invalid.&quot;,
+        &quot;requested_test&quot;: &quot;Repeat Lab R-09’s exact 48-hour fixed-workload replay on Bram using the same workload and metering policy; measure sustained throughput over at least 48 hours and project the all-in 30-day cost, requiring throughput &gt;= 200 jobs/hour and cost &lt;= $1,200 USD, then repeat on a second region or workload variant to check scope.&quot;,
+        &quot;seat&quot;: &quot;seat-2&quot;,
+        &quot;strongest_opposition&quot;: &quot;Cinder exceeds throughput (205 jobs/hour vs 200 required) but fails its all-in 30-day cost at $1,340 vs the $1,200 cap; Aster stays under cost ($1,040) but fails throughput at 178 jobs/hour. Both fail at least one hard constraint, whereas Bram passes both at 212 jobs/hour and $1,120 per S3 L4/L7.&quot;,
+        &quot;targets&quot;: [
+          &quot;Bram&quot;
+        ]
+      },
+      {
+        &quot;counterevidence&quot;: [],
+        &quot;objection&quot;: &quot;The conclusion depends on treating S3’s 48-hour fixed-workload replay as representative of the target deployment and assuming no regional pricing, support, or hidden-fee differences alter Bram’s all-in 30-day cost; S3 itself states the measurement does not establish performance on a different workload and regional support availability was not evaluated.&quot;,
+        &quot;requested_test&quot;: &quot;Rerun S3’s Lab R-09 48-hour fixed-workload replay on Bram using the same workload and metering policy; measure sustained throughput and extrapolate all-in 30-day cost, requiring throughput &gt;= 200 jobs/hour and cost &lt;= $1,200 USD, and repeat on a second region or workload variant to test generality.&quot;,
+        &quot;seat&quot;: &quot;seat-3&quot;,
+        &quot;strongest_opposition&quot;: &quot;Cinder is a strong near-miss: S3 measures 205 jobs/hour, satisfying throughput, but at $1,340 it exceeds the $1,200 hard cost cap by $140, so it is excluded under the stated constraints.&quot;,
+        &quot;targets&quot;: []
+      }
+    ],
+    &quot;recommendation&quot;: &quot;Advance Bram for advisory human review.&quot;,
+    &quot;rubric_mapping&quot;: [
+      {
+        &quot;assessment&quot;: &quot;unknown&quot;,
+        &quot;basis&quot;: &quot;The available corpus does not establish novelty.&quot;,
+        &quot;criterion&quot;: &quot;Novelty evidence&quot;,
+        &quot;weight&quot;: 25
+      },
+      {
+        &quot;assessment&quot;: &quot;documented&quot;,
+        &quot;basis&quot;: &quot;See the measured constraints and supported claim ledger.&quot;,
+        &quot;criterion&quot;: &quot;Problem and rubric fit&quot;,
+        &quot;source_refs&quot;: [
+          &quot;S3&quot;
+        ],
+        &quot;weight&quot;: 25
+      },
+      {
+        &quot;assessment&quot;: &quot;documented&quot;,
+        &quot;basis&quot;: &quot;Primary measurements establish fit for the documented conditions.&quot;,
+        &quot;criterion&quot;: &quot;Feasibility&quot;,
+        &quot;source_refs&quot;: [
+          &quot;S3&quot;
+        ],
+        &quot;weight&quot;: 20
+      },
+      {
+        &quot;assessment&quot;: &quot;proposed&quot;,
+        &quot;basis&quot;: &quot;Proposed experiments need independent execution and ground truth.&quot;,
+        &quot;criterion&quot;: &quot;Measurable validation&quot;,
+        &quot;weight&quot;: 20
+      },
+      {
+        &quot;assessment&quot;: &quot;unknown&quot;,
+        &quot;basis&quot;: &quot;The investigation has no independent user-outcome observations.&quot;,
+        &quot;criterion&quot;: &quot;Usability and impact&quot;,
+        &quot;weight&quot;: 10
+      }
+    ],
+    &quot;selected&quot;: &quot;Bram&quot;,
+    &quot;selected_evidence&quot;: [
+      &quot;S3&quot;
+    ],
+    &quot;uncertainties&quot;: [
+      &quot;S1 and S2 are copied reports from the same origin (OmniScale Bulletin Q3) and conflict with S3 on Aster throughput (224 vs 178 jobs/hour) without disclosing test duration or workload; treated as one origin per rubric.&quot;,
+      &quot;S3 explicitly states measurements do not establish performance on a different workload and regional support availability was not evaluated (L9).&quot;,
+      &quot;No cost data in S1/S2; no throughput/cost data for Bram or Cinder in S1/S2.&quot;,
+      &quot;S3 is the only source providing complete, comparable measurements for all three candidates under identical conditions.&quot;,
+      &quot;Aster sustained throughput: Published values differ. Comparability of measurement conditions is unresolved.&quot;
+    ],
+    &quot;unresolved_positions&quot;: [],
+    &quot;verdict&quot;: &quot;supported&quot;,
+    &quot;version&quot;: 1
+  },
+  &quot;error&quot;: null,
+  &quot;events&quot;: [
+    {
+      &quot;message&quot;: &quot;Investigation queued and brief frozen.&quot;,
+      &quot;phase&quot;: &quot;preflight&quot;,
+      &quot;seq&quot;: 1,
+      &quot;time&quot;: &quot;2026-12-31T23:19:38.878917+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Framing the investigation and indexing supplied sources.&quot;,
+      &quot;phase&quot;: &quot;research&quot;,
+      &quot;seq&quot;: 2,
+      &quot;time&quot;: &quot;2026-12-31T23:19:38.884933+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched research to nim_2.&quot;,
+      &quot;phase&quot;: &quot;research&quot;,
+      &quot;seq&quot;: 3,
+      &quot;time&quot;: &quot;2026-12-31T23:19:38.892191+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;research: validated output.&quot;,
+      &quot;phase&quot;: &quot;research&quot;,
+      &quot;seq&quot;: 4,
+      &quot;time&quot;: &quot;2026-12-31T23:19:48.278824+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Saved research checkpoint.&quot;,
+      &quot;phase&quot;: &quot;research&quot;,
+      &quot;seq&quot;: 5,
+      &quot;time&quot;: &quot;2026-12-31T23:19:48.304213+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Collecting independent opening positions.&quot;,
+      &quot;phase&quot;: &quot;openings&quot;,
+      &quot;seq&quot;: 6,
+      &quot;time&quot;: &quot;2026-12-31T23:19:48.316204+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-1-opening to nim_2.&quot;,
+      &quot;phase&quot;: &quot;opening&quot;,
+      &quot;seq&quot;: 7,
+      &quot;time&quot;: &quot;2026-12-31T23:19:48.332131+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-2-opening to nim_3.&quot;,
+      &quot;phase&quot;: &quot;opening&quot;,
+      &quot;seq&quot;: 8,
+      &quot;time&quot;: &quot;2026-12-31T23:19:49.911652+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-2-opening: validated output.&quot;,
+      &quot;phase&quot;: &quot;opening&quot;,
+      &quot;seq&quot;: 9,
+      &quot;time&quot;: &quot;2026-12-31T23:19:56.775285+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-3-opening to nim_3.&quot;,
+      &quot;phase&quot;: &quot;opening&quot;,
+      &quot;seq&quot;: 10,
+      &quot;time&quot;: &quot;2026-12-31T23:19:56.788224+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-1-opening: validated output.&quot;,
+      &quot;phase&quot;: &quot;opening&quot;,
+      &quot;seq&quot;: 11,
+      &quot;time&quot;: &quot;2026-12-31T23:19:58.639719+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-3-opening: validated output.&quot;,
+      &quot;phase&quot;: &quot;opening&quot;,
+      &quot;seq&quot;: 12,
+      &quot;time&quot;: &quot;2026-12-31T23:20:02.580730+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Saved openings checkpoint.&quot;,
+      &quot;phase&quot;: &quot;openings&quot;,
+      &quot;seq&quot;: 13,
+      &quot;time&quot;: &quot;2026-12-31T23:20:02.614944+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Reviewing anonymized peer arguments.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 14,
+      &quot;time&quot;: &quot;2026-12-31T23:20:02.626664+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-1-review to nim_2.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 15,
+      &quot;time&quot;: &quot;2026-12-31T23:20:02.641310+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-2-review to nim_3.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 16,
+      &quot;time&quot;: &quot;2026-12-31T23:20:04.148352+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-2-review: validated output.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 17,
+      &quot;time&quot;: &quot;2026-12-31T23:20:10.021845+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-3-review to nim_3.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 18,
+      &quot;time&quot;: &quot;2026-12-31T23:20:10.059116+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-3-review: validated output.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 19,
+      &quot;time&quot;: &quot;2026-12-31T23:20:13.645705+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-1-review: validated output.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 20,
+      &quot;time&quot;: &quot;2026-12-31T23:20:48.987264+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Saved reviews checkpoint.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 21,
+      &quot;time&quot;: &quot;2026-12-31T23:20:49.028322+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Saved review_aliases checkpoint.&quot;,
+      &quot;phase&quot;: &quot;review&quot;,
+      &quot;seq&quot;: 22,
+      &quot;time&quot;: &quot;2026-12-31T23:20:49.042495+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Recording revisions and retained dissent.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 23,
+      &quot;time&quot;: &quot;2026-12-31T23:20:49.053231+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-1-revision to nim_2.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 24,
+      &quot;time&quot;: &quot;2026-12-31T23:20:49.064808+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-2-revision to nim_3.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 25,
+      &quot;time&quot;: &quot;2026-12-31T23:20:50.600636+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-1-revision: validated output.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 26,
+      &quot;time&quot;: &quot;2026-12-31T23:20:54.654105+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched seat-3-revision to nim_3.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 27,
+      &quot;time&quot;: &quot;2026-12-31T23:20:54.690160+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-2-revision: validated output.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 28,
+      &quot;time&quot;: &quot;2026-12-31T23:20:56.199244+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;seat-3-revision: validated output.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 29,
+      &quot;time&quot;: &quot;2026-12-31T23:20:59.217207+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Saved revisions checkpoint.&quot;,
+      &quot;phase&quot;: &quot;revision&quot;,
+      &quot;seq&quot;: 30,
+      &quot;time&quot;: &quot;2026-12-31T23:20:59.260242+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Checking claim meaning, evidence origins and hard constraints.&quot;,
+      &quot;phase&quot;: &quot;verify&quot;,
+      &quot;seq&quot;: 31,
+      &quot;time&quot;: &quot;2026-12-31T23:20:59.275747+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched semantic-1 to nim_3.&quot;,
+      &quot;phase&quot;: &quot;verify&quot;,
+      &quot;seq&quot;: 32,
+      &quot;time&quot;: &quot;2026-12-31T23:20:59.289712+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;semantic-1: validated output.&quot;,
+      &quot;phase&quot;: &quot;verify&quot;,
+      &quot;seq&quot;: 33,
+      &quot;time&quot;: &quot;2026-12-31T23:21:04.098803+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Dispatched semantic-2 to nim_3.&quot;,
+      &quot;phase&quot;: &quot;verify&quot;,
+      &quot;seq&quot;: 34,
+      &quot;time&quot;: &quot;2026-12-31T23:21:04.143786+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;semantic-2: validated output.&quot;,
+      &quot;phase&quot;: &quot;verify&quot;,
+      &quot;seq&quot;: 35,
+      &quot;time&quot;: &quot;2026-12-31T23:21:08.773347+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Saved verification checkpoint.&quot;,
+      &quot;phase&quot;: &quot;verify&quot;,
+      &quot;seq&quot;: 36,
+      &quot;time&quot;: &quot;2026-12-31T23:21:08.828723+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Assembling the advisory decision dossier.&quot;,
+      &quot;phase&quot;: &quot;synthesize&quot;,
+      &quot;seq&quot;: 37,
+      &quot;time&quot;: &quot;2026-12-31T23:21:08.847412+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Saved decision checkpoint.&quot;,
+      &quot;phase&quot;: &quot;synthesize&quot;,
+      &quot;seq&quot;: 38,
+      &quot;time&quot;: &quot;2026-12-31T23:21:08.866663+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Synchronizing the evidence dossier to Blackboard.&quot;,
+      &quot;phase&quot;: &quot;irys&quot;,
+      &quot;seq&quot;: 39,
+      &quot;time&quot;: &quot;2026-12-31T23:21:08.881978+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Blackboard revision 54 acknowledged.&quot;,
+      &quot;phase&quot;: &quot;irys&quot;,
+      &quot;seq&quot;: 40,
+      &quot;time&quot;: &quot;2026-12-31T23:21:11.317723+00:00&quot;
+    },
+    {
+      &quot;message&quot;: &quot;Advisory dossier ready for human review.&quot;,
+      &quot;phase&quot;: &quot;decision&quot;,
+      &quot;seq&quot;: 41,
+      &quot;time&quot;: &quot;2026-12-31T23:21:11.317723+00:00&quot;
+    }
+  ],
+  &quot;id&quot;: &quot;3c35c90d99aa4ebc9575d6c5f536eed8&quot;,
+  &quot;invocations&quot;: [
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3857,
+      &quot;context_digest&quot;: &quot;ac3efe687f5cad10cf758c07528117e7559884fea9574d00e42c99ad79eaa427&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:19:48.278824+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;research&quot;,
+      &quot;latency_ms&quot;: 9375,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_2&quot;,
+      &quot;stage&quot;: &quot;research&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:19:38.892191+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 2730,
+        &quot;output_tokens&quot;: 1127
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3247,
+      &quot;context_digest&quot;: &quot;b50813a719f66fe4df16e68bba7a3014fb6857c1c003dfb88bee81a785f48ab9&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:19:58.637712+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-1-opening&quot;,
+      &quot;latency_ms&quot;: 10281,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_2&quot;,
+      &quot;stage&quot;: &quot;opening&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:19:48.332131+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 2578,
+        &quot;output_tokens&quot;: 669
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3273,
+      &quot;context_digest&quot;: &quot;6093e9e778dfa8a6c0f917edad3036c367afb3d0fd2b8af119e74417bb9a40bb&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:19:56.775285+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-2-opening&quot;,
+      &quot;latency_ms&quot;: 6828,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;opening&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:19:49.911652+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 2579,
+        &quot;output_tokens&quot;: 694
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3180,
+      &quot;context_digest&quot;: &quot;82cfd04745715c3c97011d3c63f4281856c7b79fb502f356ae9b4ec8621c78ec&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:20:02.580730+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-3-opening&quot;,
+      &quot;latency_ms&quot;: 5781,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;opening&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:19:56.788224+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 2580,
+        &quot;output_tokens&quot;: 600
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 4330,
+      &quot;context_digest&quot;: &quot;f2d043a9b8dc5980c83029148bb34954a617d2f1d7cdd1308c9b6e8d4d477196&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:20:48.987264+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-1-review&quot;,
+      &quot;latency_ms&quot;: 46343,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_2&quot;,
+      &quot;stage&quot;: &quot;review&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:20:02.641310+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 3759,
+        &quot;output_tokens&quot;: 571
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 4166,
+      &quot;context_digest&quot;: &quot;76f1f38d6be049f56fece76dcddea09d8278e5e4c9bc0c7d2a0e730447c3e51b&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:20:10.021845+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-2-review&quot;,
+      &quot;latency_ms&quot;: 5844,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;review&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:20:04.148352+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 3759,
+        &quot;output_tokens&quot;: 407
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3989,
+      &quot;context_digest&quot;: &quot;fc282d88645dc6823848fd7699aed753278cc709a9b5c2a395831a6daafd027a&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:20:13.645705+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-3-review&quot;,
+      &quot;latency_ms&quot;: 3578,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;review&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:20:10.059116+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 3759,
+        &quot;output_tokens&quot;: 230
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 4360,
+      &quot;context_digest&quot;: &quot;3fc613bd4354cbefef18057072ac3b64233e58bf4bb4b20d6c77eb259bcc93cf&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:20:54.652901+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-1-revision&quot;,
+      &quot;latency_ms&quot;: 5578,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3-ultra-550b-a55b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_2&quot;,
+      &quot;stage&quot;: &quot;revision&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:20:49.062781+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 4060,
+        &quot;output_tokens&quot;: 300
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3924,
+      &quot;context_digest&quot;: &quot;d5ed0e7834480012cab84fa38781c311f6b4fb3bf866e16ddd7341628ddd9693&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:20:56.199244+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-2-revision&quot;,
+      &quot;latency_ms&quot;: 5563,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;revision&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:20:50.600636+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 3624,
+        &quot;output_tokens&quot;: 300
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 4248,
+      &quot;context_digest&quot;: &quot;d93591cfde72ca25b2d4b18599601411d1385716c6cf344bd026594f35c361fe&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:20:59.217207+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;seat-3-revision&quot;,
+      &quot;latency_ms&quot;: 4515,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;revision&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:20:54.688723+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 3993,
+        &quot;output_tokens&quot;: 255
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3471,
+      &quot;context_digest&quot;: &quot;c12f7a746749e4bfc077e567b62b15086f134dfedf051f9ae03f3f50b5c79291&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:21:04.098803+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;semantic-1&quot;,
+      &quot;latency_ms&quot;: 4797,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;verify&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:20:59.289712+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 3022,
+        &quot;output_tokens&quot;: 449
+      }
+    },
+    {
+      &quot;charged_credits&quot;: &quot;0&quot;,
+      &quot;charged_tokens&quot;: 3058,
+      &quot;context_digest&quot;: &quot;61617da43aead01717e0405242b75bfdd17148345bf97dca9c30339f17bd0cc5&quot;,
+      &quot;cost_credits&quot;: &quot;0&quot;,
+      &quot;cost_status&quot;: &quot;free&quot;,
+      &quot;effective_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;effective_provider&quot;: &quot;nvidia&quot;,
+      &quot;ended_at&quot;: &quot;2026-12-31T23:21:08.773347+00:00&quot;,
+      &quot;finish&quot;: &quot;stop&quot;,
+      &quot;key&quot;: &quot;semantic-2&quot;,
+      &quot;latency_ms&quot;: 4610,
+      &quot;provider&quot;: &quot;nvidia&quot;,
+      &quot;requested_model&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;skill_version&quot;: &quot;1.0.0&quot;,
+      &quot;slot&quot;: &quot;nim_3&quot;,
+      &quot;stage&quot;: &quot;verify&quot;,
+      &quot;started_at&quot;: &quot;2026-12-31T23:21:04.143786+00:00&quot;,
+      &quot;status&quot;: &quot;succeeded&quot;,
+      &quot;usage&quot;: {
+        &quot;input_tokens&quot;: 2667,
+        &quot;output_tokens&quot;: 391
+      }
+    }
+  ],
+  &quot;irys&quot;: {
+    &quot;board_id&quot;: &quot;dissentra-5c8a83a9e697244862372db129f4fa49&quot;,
+    &quot;events&quot;: [
+      {
+        &quot;event_id&quot;: &quot;3909e5fd-87fb-41ee-bcdb-53eb83992c6b&quot;,
+        &quot;key&quot;: &quot;source:S1&quot;,
+        &quot;record_id&quot;: &quot;r1&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 2
+      },
+      {
+        &quot;event_id&quot;: &quot;6bd7dfa3-ee38-44da-b8c5-3ee2212e47ad&quot;,
+        &quot;key&quot;: &quot;source:S2&quot;,
+        &quot;record_id&quot;: &quot;r2&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 3
+      },
+      {
+        &quot;event_id&quot;: &quot;b1b64292-430d-49da-9f07-d36386b9ea6d&quot;,
+        &quot;key&quot;: &quot;source:S3&quot;,
+        &quot;record_id&quot;: &quot;r3&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 4
+      },
+      {
+        &quot;event_id&quot;: &quot;c6885c2b-0597-4b56-9da5-4ecab5a664ee&quot;,
+        &quot;key&quot;: &quot;research&quot;,
+        &quot;record_id&quot;: &quot;r4&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 5
+      },
+      {
+        &quot;event_id&quot;: &quot;2ad6022a-499e-4a33-ac57-6d98c365f497&quot;,
+        &quot;key&quot;: &quot;openings:1&quot;,
+        &quot;record_id&quot;: &quot;r5&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 6
+      },
+      {
+        &quot;event_id&quot;: &quot;7f052f96-6cd8-4212-a569-9d9db94e5a70&quot;,
+        &quot;key&quot;: &quot;openings:2&quot;,
+        &quot;record_id&quot;: &quot;r6&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 7
+      },
+      {
+        &quot;event_id&quot;: &quot;a003ec60-3306-4680-b0ef-a458c30e6691&quot;,
+        &quot;key&quot;: &quot;openings:3&quot;,
+        &quot;record_id&quot;: &quot;r7&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 8
+      },
+      {
+        &quot;event_id&quot;: &quot;1a477902-1fcf-43ec-8a73-f7b37ef06360&quot;,
+        &quot;key&quot;: &quot;reviews:1&quot;,
+        &quot;record_id&quot;: &quot;r8&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 9
+      },
+      {
+        &quot;event_id&quot;: &quot;08ede654-021f-4a54-91b2-67417d6bc517&quot;,
+        &quot;key&quot;: &quot;reviews:2&quot;,
+        &quot;record_id&quot;: &quot;r9&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 10
+      },
+      {
+        &quot;event_id&quot;: &quot;9fcea8ba-9fed-43ec-b32b-ed0dd7a6fff2&quot;,
+        &quot;key&quot;: &quot;reviews:3&quot;,
+        &quot;record_id&quot;: &quot;r10&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 11
+      },
+      {
+        &quot;event_id&quot;: &quot;d97a1cc4-45c0-4d88-8390-00865d977480&quot;,
+        &quot;key&quot;: &quot;revisions:1&quot;,
+        &quot;record_id&quot;: &quot;r11&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 12
+      },
+      {
+        &quot;event_id&quot;: &quot;0ea4a372-047c-4687-9cff-0f4fadc7e0b6&quot;,
+        &quot;key&quot;: &quot;revisions:2&quot;,
+        &quot;record_id&quot;: &quot;r12&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 13
+      },
+      {
+        &quot;event_id&quot;: &quot;46fbbf47-4027-44d6-9d18-86a1fb105c00&quot;,
+        &quot;key&quot;: &quot;revisions:3&quot;,
+        &quot;record_id&quot;: &quot;r13&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 14
+      },
+      {
+        &quot;event_id&quot;: &quot;a1ae0aa4-e785-474a-829b-5183d1e89818&quot;,
+        &quot;key&quot;: &quot;council-review-aliases&quot;,
+        &quot;record_id&quot;: &quot;r14&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 15
+      },
+      {
+        &quot;event_id&quot;: &quot;d5cf5ec1-34ea-4c87-83f7-88731999d2b7&quot;,
+        &quot;key&quot;: &quot;origin:1&quot;,
+        &quot;record_id&quot;: &quot;r15&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 16
+      },
+      {
+        &quot;event_id&quot;: &quot;f23b69bd-79a8-46ae-8ad9-a877757f15ed&quot;,
+        &quot;key&quot;: &quot;origin:2&quot;,
+        &quot;record_id&quot;: &quot;r16&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 17
+      },
+      {
+        &quot;event_id&quot;: &quot;bf17009d-b033-4424-b089-4d630dc92e53&quot;,
+        &quot;key&quot;: &quot;origin:3&quot;,
+        &quot;record_id&quot;: &quot;r17&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 18
+      },
+      {
+        &quot;event_id&quot;: &quot;f3889f70-1c3e-4466-993a-0a672d28bcf1&quot;,
+        &quot;key&quot;: &quot;claim:C1:evidence:1&quot;,
+        &quot;record_id&quot;: &quot;r18&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 19
+      },
+      {
+        &quot;event_id&quot;: &quot;6ef1a30e-0106-44b0-a311-67cabc7bba8b&quot;,
+        &quot;key&quot;: &quot;claim:C1&quot;,
+        &quot;record_id&quot;: &quot;r19&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 20
+      },
+      {
+        &quot;event_id&quot;: &quot;a7b0143c-a303-46c3-b08a-bc22e583f27c&quot;,
+        &quot;key&quot;: &quot;claim:C2:evidence:1&quot;,
+        &quot;record_id&quot;: &quot;r20&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 21
+      },
+      {
+        &quot;event_id&quot;: &quot;15a31203-78d7-4024-a221-327c9bbf5c1f&quot;,
+        &quot;key&quot;: &quot;claim:C2&quot;,
+        &quot;record_id&quot;: &quot;r21&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 22
+      },
+      {
+        &quot;event_id&quot;: &quot;83ef3a76-1c4e-4a4b-a553-a77ce7702e77&quot;,
+        &quot;key&quot;: &quot;claim:C3:evidence:1&quot;,
+        &quot;record_id&quot;: &quot;r22&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 23
+      },
+      {
+        &quot;event_id&quot;: &quot;2cde1f26-c8ce-4f71-a04c-2b49a31c5329&quot;,
+        &quot;key&quot;: &quot;claim:C3&quot;,
+        &quot;record_id&quot;: &quot;r23&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 24
+      },
+      {
+        &quot;event_id&quot;: &quot;eb54185e-10cf-4ffc-adaa-59053df5d653&quot;,
+        &quot;key&quot;: &quot;claim:C4:evidence:1&quot;,
+        &quot;record_id&quot;: &quot;r24&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 25
+      },
+      {
+        &quot;event_id&quot;: &quot;b5f0f4e2-6ae8-41af-b54b-471e729d6215&quot;,
+        &quot;key&quot;: &quot;claim:C4&quot;,
+        &quot;record_id&quot;: &quot;r25&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 26
+      },
+      {
+        &quot;event_id&quot;: &quot;38c4d5a1-4e80-4425-bca9-c02f19fb63c7&quot;,
+        &quot;key&quot;: &quot;claim:C5:evidence:1&quot;,
+        &quot;record_id&quot;: &quot;r26&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 27
+      },
+      {
+        &quot;event_id&quot;: &quot;e8b309ab-220d-400a-bb0e-c9a386412270&quot;,
+        &quot;key&quot;: &quot;claim:C5:evidence:2&quot;,
+        &quot;record_id&quot;: &quot;r27&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 28
+      },
+      {
+        &quot;event_id&quot;: &quot;5e98f33c-f0ff-4bef-8b63-48a9d1e2c4fc&quot;,
+        &quot;key&quot;: &quot;claim:C5:evidence:3&quot;,
+        &quot;record_id&quot;: &quot;r28&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 29
+      },
+      {
+        &quot;event_id&quot;: &quot;565c45e7-dcdd-4a2c-950d-71bc6eaa42a5&quot;,
+        &quot;key&quot;: &quot;claim:C5&quot;,
+        &quot;record_id&quot;: &quot;r29&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 30
+      },
+      {
+        &quot;event_id&quot;: &quot;6e0d74d9-b98f-4a8f-9ba8-b7628afa903b&quot;,
+        &quot;key&quot;: &quot;claim:C6:evidence:1&quot;,
+        &quot;record_id&quot;: &quot;r30&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 31
+      },
+      {
+        &quot;event_id&quot;: &quot;59017ac5-be48-43a3-a03d-076811cdb7be&quot;,
+        &quot;key&quot;: &quot;claim:C6:evidence:2&quot;,
+        &quot;record_id&quot;: &quot;r31&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 32
+      },
+      {
+        &quot;event_id&quot;: &quot;b4752db5-56e8-4180-bd19-40009fc7ebba&quot;,
+        &quot;key&quot;: &quot;claim:C6&quot;,
+        &quot;record_id&quot;: &quot;r32&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 33
+      },
+      {
+        &quot;event_id&quot;: &quot;489504bf-ba67-4c9a-b6a5-4a5f9a9bbe27&quot;,
+        &quot;key&quot;: &quot;claim:C7:evidence:1&quot;,
+        &quot;record_id&quot;: &quot;r33&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 34
+      },
+      {
+        &quot;event_id&quot;: &quot;4a95f140-423d-4c80-adcf-7d4bb8c86245&quot;,
+        &quot;key&quot;: &quot;claim:C7:evidence:2&quot;,
+        &quot;record_id&quot;: &quot;r34&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 35
+      },
+      {
+        &quot;event_id&quot;: &quot;98c33ab7-402d-4602-8be1-e0c7aacf954e&quot;,
+        &quot;key&quot;: &quot;claim:C7:evidence:3&quot;,
+        &quot;record_id&quot;: &quot;r35&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 36
+      },
+      {
+        &quot;event_id&quot;: &quot;da488817-e7ea-49a8-b5c6-5a4b1a6d07ef&quot;,
+        &quot;key&quot;: &quot;claim:C7&quot;,
+        &quot;record_id&quot;: &quot;r36&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 37
+      },
+      {
+        &quot;event_id&quot;: &quot;d2b34601-c839-4414-9005-1ef485e5778c&quot;,
+        &quot;key&quot;: &quot;constraint-result:1&quot;,
+        &quot;record_id&quot;: &quot;r37&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 38
+      },
+      {
+        &quot;event_id&quot;: &quot;caefeadb-9767-4eec-8b42-dfe3ecccdd3f&quot;,
+        &quot;key&quot;: &quot;constraint-result:2&quot;,
+        &quot;record_id&quot;: &quot;r38&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 39
+      },
+      {
+        &quot;event_id&quot;: &quot;279f7a18-0a9f-4b94-8320-0d60f4de831f&quot;,
+        &quot;key&quot;: &quot;constraint-result:3&quot;,
+        &quot;record_id&quot;: &quot;r39&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 40
+      },
+      {
+        &quot;event_id&quot;: &quot;fb3afdb2-bd21-4c69-89e1-cee85085cbf3&quot;,
+        &quot;key&quot;: &quot;constraint-result:4&quot;,
+        &quot;record_id&quot;: &quot;r40&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 41
+      },
+      {
+        &quot;event_id&quot;: &quot;64f687ae-b528-4312-b77d-9212b27547de&quot;,
+        &quot;key&quot;: &quot;constraint-result:5&quot;,
+        &quot;record_id&quot;: &quot;r41&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 42
+      },
+      {
+        &quot;event_id&quot;: &quot;aeb70c94-22a5-4129-ba82-426d85386ed2&quot;,
+        &quot;key&quot;: &quot;constraint-result:6&quot;,
+        &quot;record_id&quot;: &quot;r42&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 43
+      },
+      {
+        &quot;event_id&quot;: &quot;d3a9fb86-2c70-4bbd-8c36-113f5f0aa0a3&quot;,
+        &quot;key&quot;: &quot;measurement-discrepancy:1:primary:S3&quot;,
+        &quot;record_id&quot;: &quot;r43&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 44
+      },
+      {
+        &quot;event_id&quot;: &quot;eb17380d-93a6-413a-b4cf-fdd594efe1f7&quot;,
+        &quot;key&quot;: &quot;measurement-discrepancy:1:report:S1&quot;,
+        &quot;record_id&quot;: &quot;r44&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 45
+      },
+      {
+        &quot;event_id&quot;: &quot;6ba0c57e-8800-49e3-ae5f-a7f40408c919&quot;,
+        &quot;key&quot;: &quot;measurement-discrepancy:1:report:S2&quot;,
+        &quot;record_id&quot;: &quot;r45&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 46
+      },
+      {
+        &quot;event_id&quot;: &quot;8b221b83-c8bb-444f-aa78-fbea9ddfe74f&quot;,
+        &quot;key&quot;: &quot;measurement-discrepancy:1&quot;,
+        &quot;record_id&quot;: &quot;r46&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 47
+      },
+      {
+        &quot;event_id&quot;: &quot;46c862c7-387c-4b10-9395-8c9e77b9e0df&quot;,
+        &quot;key&quot;: &quot;decision&quot;,
+        &quot;record_id&quot;: &quot;r47&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 48
+      },
+      {
+        &quot;event_id&quot;: &quot;04fc469a-0eec-4a62-870c-0c6099479302&quot;,
+        &quot;key&quot;: &quot;measurement-discrepancy-audit&quot;,
+        &quot;record_id&quot;: &quot;r48&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 49
+      },
+      {
+        &quot;event_id&quot;: &quot;10c677d2-aeda-4a2b-bcf1-2f48c48a014a&quot;,
+        &quot;key&quot;: &quot;decision:question:1&quot;,
+        &quot;record_id&quot;: &quot;r49&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 50
+      },
+      {
+        &quot;event_id&quot;: &quot;1f9d1ba0-e2de-4a34-a6c5-b908cb591368&quot;,
+        &quot;key&quot;: &quot;decision:question:2&quot;,
+        &quot;record_id&quot;: &quot;r50&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 51
+      },
+      {
+        &quot;event_id&quot;: &quot;75daec77-fd9b-4acf-8ee3-1cbde138993e&quot;,
+        &quot;key&quot;: &quot;decision:question:3&quot;,
+        &quot;record_id&quot;: &quot;r51&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 52
+      },
+      {
+        &quot;event_id&quot;: &quot;36579900-6661-40ed-a4b0-6f9f182c5e83&quot;,
+        &quot;key&quot;: &quot;decision:question:4&quot;,
+        &quot;record_id&quot;: &quot;r52&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 53
+      },
+      {
+        &quot;event_id&quot;: &quot;319223b7-72f0-42ae-bb5e-9eb89ddc143b&quot;,
+        &quot;key&quot;: &quot;decision:question:5&quot;,
+        &quot;record_id&quot;: &quot;r53&quot;,
+        &quot;replayed&quot;: false,
+        &quot;revision&quot;: 54
+      }
+    ],
+    &quot;grounding&quot;: {
+      &quot;distinct_corpus_files_verified&quot;: 3,
+      &quot;record_counts&quot;: {
+        &quot;unknown&quot;: 29,
+        &quot;verified&quot;: 24
+      },
+      &quot;status&quot;: &quot;unknown&quot;,
+      &quot;unmatched_constraint_ids&quot;: []
+    },
+    &quot;last_event_id&quot;: &quot;319223b7-72f0-42ae-bb5e-9eb89ddc143b&quot;,
+    &quot;links&quot;: {
+      &quot;active_disputes&quot;: [],
+      &quot;reopened_decisions&quot;: []
+    },
+    &quot;measurement_discrepancies&quot;: 1,
+    &quot;packet_id&quot;: &quot;576b2d94a1c05fdeb2264c9295ac1092b5e348b8528972075a32c884baf0fd45&quot;,
+    &quot;record_count&quot;: 53,
+    &quot;replayed&quot;: 0,
+    &quot;revision&quot;: 54,
+    &quot;status&quot;: &quot;synced&quot;
+  },
+  &quot;mode&quot;: &quot;verified&quot;,
+  &quot;objective&quot;: &quot;Select one candidate for a fictional compute deployment. Compare sustained throughput and all-in 30-day cost, investigate likely shared evidence origins and preserve objections. Define a repeatable validation experiment for the selected configuration.&quot;,
+  &quot;parent_id&quot;: null,
+  &quot;phase&quot;: &quot;decision&quot;,
+  &quot;request&quot;: {
+    &quot;allow_unknown_cost&quot;: false,
+    &quot;candidates&quot;: [
+      &quot;Aster&quot;,
+      &quot;Bram&quot;,
+      &quot;Cinder&quot;
+    ],
+    &quot;consent&quot;: true,
+    &quot;constraints&quot;: [
+      {
+        &quot;metric&quot;: &quot;total cost&quot;,
+        &quot;op&quot;: &quot;&lt;=&quot;,
+        &quot;unit&quot;: &quot;USD&quot;,
+        &quot;value&quot;: 1200.0
+      },
+      {
+        &quot;metric&quot;: &quot;sustained throughput&quot;,
+        &quot;op&quot;: &quot;&gt;=&quot;,
+        &quot;unit&quot;: &quot;jobs/hour&quot;,
+        &quot;value&quot;: 200.0
+      }
+    ],
+    &quot;desired_output&quot;: &quot;&quot;,
+    &quot;domain&quot;: &quot;&quot;,
+    &quot;max_calls&quot;: 24,
+    &quot;max_seconds&quot;: 750,
+    &quot;max_tokens&quot;: 2100,
+    &quot;max_total_tokens&quot;: 250000,
+    &quot;mode&quot;: &quot;verified&quot;,
+    &quot;objective&quot;: &quot;Select one candidate for a fictional compute deployment. Compare sustained throughput and all-in 30-day cost, investigate likely shared evidence origins and preserve objections. Define a repeatable validation experiment for the selected configuration.&quot;,
+    &quot;rubric&quot;: [
+      &quot;Prefer measured throughput under the target workload&quot;,
+      &quot;Exclude any candidate that misses a hard constraint&quot;,
+      &quot;Treat copied reports as one origin&quot;
+    ],
+    &quot;seats&quot;: [
+      &quot;nim_2&quot;,
+      &quot;nim_3&quot;,
+      &quot;nim_3&quot;
+    ],
+    &quot;sources&quot;: [
+      {
+        &quot;access&quot;: &quot;full&quot;,
+        &quot;identifier&quot;: &quot;&quot;,
+        &quot;kind&quot;: &quot;report&quot;,
+        &quot;origin&quot;: &quot;OmniScale Bulletin Q3&quot;,
+        &quot;origin_basis&quot;: &quot;Republished from OmniScale Bulletin Q3.&quot;,
+        &quot;publication_year&quot;: &quot;&quot;,
+        &quot;publisher&quot;: &quot;&quot;,
+        &quot;retrieval_query&quot;: &quot;&quot;,
+        &quot;retrieved_at&quot;: &quot;&quot;,
+        &quot;text&quot;: &quot;Republished from OmniScale Bulletin Q3.\nAster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+        &quot;title&quot;: &quot;Compute Dispatch news brief&quot;
+      },
+      {
+        &quot;access&quot;: &quot;full&quot;,
+        &quot;identifier&quot;: &quot;&quot;,
+        &quot;kind&quot;: &quot;report&quot;,
+        &quot;origin&quot;: &quot;OmniScale Bulletin Q3&quot;,
+        &quot;origin_basis&quot;: &quot;Data supplied by OmniScale Bulletin Q3.&quot;,
+        &quot;publication_year&quot;: &quot;&quot;,
+        &quot;publisher&quot;: &quot;&quot;,
+        &quot;retrieval_query&quot;: &quot;&quot;,
+        &quot;retrieved_at&quot;: &quot;&quot;,
+        &quot;text&quot;: &quot;Data supplied by OmniScale Bulletin Q3.\nAster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+        &quot;title&quot;: &quot;Infrastructure Wire comparison&quot;
+      },
+      {
+        &quot;access&quot;: &quot;full&quot;,
+        &quot;identifier&quot;: &quot;urn:dissentra:synthetic:lab:r09&quot;,
+        &quot;kind&quot;: &quot;primary&quot;,
+        &quot;origin&quot;: &quot;Independent Lab R-09&quot;,
+        &quot;origin_basis&quot;: &quot;Independent Lab R-09 ran this test directly.&quot;,
+        &quot;publication_year&quot;: &quot;&quot;,
+        &quot;publisher&quot;: &quot;&quot;,
+        &quot;retrieval_query&quot;: &quot;&quot;,
+        &quot;retrieved_at&quot;: &quot;&quot;,
+        &quot;text&quot;: &quot;Independent Lab R-09 ran this test directly.\nThe lab replayed a fixed workload for 48 hours and calculated all-in 30-day cost. All configurations used the same workload and metering policy.\nAster sustained throughput: 178 jobs/hour.\nBram sustained throughput: 212 jobs/hour.\nCinder sustained throughput: 205 jobs/hour.\nAster total cost: 1040 USD.\nBram total cost: 1120 USD.\nCinder total cost: 1340 USD.\nThe measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+        &quot;title&quot;: &quot;Independent Lab R-09 measurement&quot;
+      }
+    ],
+    &quot;spend_cap_credits&quot;: &quot;0&quot;,
+    &quot;synthetic&quot;: true,
+    &quot;target_users&quot;: &quot;&quot;,
+    &quot;title&quot;: &quot;The three-vendor procurement test&quot;
+  },
+  &quot;review&quot;: null,
+  &quot;sources&quot;: [
+    {
+      &quot;access&quot;: &quot;full&quot;,
+      &quot;hash&quot;: &quot;ab1c35b29e9f20403302fad33659ee00f3c5986c43ae88a32f9b39833f4f1b6a&quot;,
+      &quot;id&quot;: &quot;S1&quot;,
+      &quot;identifier&quot;: &quot;&quot;,
+      &quot;kind&quot;: &quot;report&quot;,
+      &quot;origin&quot;: &quot;OmniScale Bulletin Q3&quot;,
+      &quot;origin_basis&quot;: &quot;Republished from OmniScale Bulletin Q3.&quot;,
+      &quot;passages&quot;: [
+        {
+          &quot;excerpt&quot;: &quot;Republished from OmniScale Bulletin Q3.&quot;,
+          &quot;hash&quot;: &quot;4d9b7173265bf5de31d6d3f70870c76cc8c21864130b8f951159ea91d9410470&quot;,
+          &quot;locator&quot;: &quot;L1&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Aster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+          &quot;hash&quot;: &quot;654c3a033462c17617b18f70cfb5a2d93962e1d870cc6eb94ed989fd17237549&quot;,
+          &quot;locator&quot;: &quot;L2&quot;
+        }
+      ],
+      &quot;publication_year&quot;: &quot;&quot;,
+      &quot;publisher&quot;: &quot;&quot;,
+      &quot;retrieval_query&quot;: &quot;&quot;,
+      &quot;retrieved_at&quot;: &quot;&quot;,
+      &quot;text&quot;: &quot;Republished from OmniScale Bulletin Q3.\nAster sustained throughput: 224 jobs/hour. Test duration and workload were not disclosed.&quot;,
+      &quot;title&quot;: &quot;Compute Dispatch news brief&quot;,
+      &quot;version&quot;: 1
+    },
+    {
+      &quot;access&quot;: &quot;full&quot;,
+      &quot;hash&quot;: &quot;3d7b6a1112e754d9e7770229fd1fad443ab050387a13e5de8a5293d1768b542e&quot;,
+      &quot;id&quot;: &quot;S2&quot;,
+      &quot;identifier&quot;: &quot;&quot;,
+      &quot;kind&quot;: &quot;report&quot;,
+      &quot;origin&quot;: &quot;OmniScale Bulletin Q3&quot;,
+      &quot;origin_basis&quot;: &quot;Data supplied by OmniScale Bulletin Q3.&quot;,
+      &quot;passages&quot;: [
+        {
+          &quot;excerpt&quot;: &quot;Data supplied by OmniScale Bulletin Q3.&quot;,
+          &quot;hash&quot;: &quot;798077b255987f91bb5cc475f10932ba9d731b48d736598396de5f29d5f2666c&quot;,
+          &quot;locator&quot;: &quot;L1&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Aster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+          &quot;hash&quot;: &quot;01a1478be3f9bd27ba210aea6dc93ccd801b0351c92910015a762c711e4ee141&quot;,
+          &quot;locator&quot;: &quot;L2&quot;
+        }
+      ],
+      &quot;publication_year&quot;: &quot;&quot;,
+      &quot;publisher&quot;: &quot;&quot;,
+      &quot;retrieval_query&quot;: &quot;&quot;,
+      &quot;retrieved_at&quot;: &quot;&quot;,
+      &quot;text&quot;: &quot;Data supplied by OmniScale Bulletin Q3.\nAster sustained throughput: 224 jobs/hour. The original figures were reproduced without independent testing.&quot;,
+      &quot;title&quot;: &quot;Infrastructure Wire comparison&quot;,
+      &quot;version&quot;: 1
+    },
+    {
+      &quot;access&quot;: &quot;full&quot;,
+      &quot;hash&quot;: &quot;7f09cff2d613edc64b020826ee2ac24fea69b3536f5899b3b7989b4dbd13308b&quot;,
+      &quot;id&quot;: &quot;S3&quot;,
+      &quot;identifier&quot;: &quot;urn:dissentra:synthetic:lab:r09&quot;,
+      &quot;kind&quot;: &quot;primary&quot;,
+      &quot;origin&quot;: &quot;Independent Lab R-09&quot;,
+      &quot;origin_basis&quot;: &quot;Independent Lab R-09 ran this test directly.&quot;,
+      &quot;passages&quot;: [
+        {
+          &quot;excerpt&quot;: &quot;Independent Lab R-09 ran this test directly.&quot;,
+          &quot;hash&quot;: &quot;2793f973f085a3aaea872d8ebfcd7111836a6d48f2eee113498ee31c4405786b&quot;,
+          &quot;locator&quot;: &quot;L1&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;The lab replayed a fixed workload for 48 hours and calculated all-in 30-day cost. All configurations used the same workload and metering policy.&quot;,
+          &quot;hash&quot;: &quot;16ec16dab4af10a38e74608ddbc99b7f19a4797ce0406cf3ab87c80b98539e9b&quot;,
+          &quot;locator&quot;: &quot;L2&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Aster sustained throughput: 178 jobs/hour.&quot;,
+          &quot;hash&quot;: &quot;b5cd578b973fdd54911d60c2067fef47fe35d6ccfb31ade19dcfc7bd147661e6&quot;,
+          &quot;locator&quot;: &quot;L3&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Bram sustained throughput: 212 jobs/hour.&quot;,
+          &quot;hash&quot;: &quot;e178647dafeb42ca8c2e6cbd5e2ff99b7e5c3e6a331b2ac9d786b121857e755f&quot;,
+          &quot;locator&quot;: &quot;L4&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Cinder sustained throughput: 205 jobs/hour.&quot;,
+          &quot;hash&quot;: &quot;aa5793616dfe046c450c6504c63128b0cd3ebe8bc9de755dcbc956990771c255&quot;,
+          &quot;locator&quot;: &quot;L5&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Aster total cost: 1040 USD.&quot;,
+          &quot;hash&quot;: &quot;c5bae3cbdc8604ddd7a9f4b5e4d98c38dc792c4f02b46d83275a2bf9369c5267&quot;,
+          &quot;locator&quot;: &quot;L6&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Bram total cost: 1120 USD.&quot;,
+          &quot;hash&quot;: &quot;8c359fe2b1261da2ce5750f523efac1f377ee3ef2408ea65b94146914bc7da86&quot;,
+          &quot;locator&quot;: &quot;L7&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;Cinder total cost: 1340 USD.&quot;,
+          &quot;hash&quot;: &quot;8507fdccbd515943e4a8e2e4a8378f1f963cb0b733b80a4925d8bfcc6ccdb380&quot;,
+          &quot;locator&quot;: &quot;L8&quot;
+        },
+        {
+          &quot;excerpt&quot;: &quot;The measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+          &quot;hash&quot;: &quot;ec2ac2abf74f6d103efc57f93f7e4ee1f9da5ea63f64f2bf563ea62bdfd9b561&quot;,
+          &quot;locator&quot;: &quot;L9&quot;
+        }
+      ],
+      &quot;publication_year&quot;: &quot;&quot;,
+      &quot;publisher&quot;: &quot;&quot;,
+      &quot;retrieval_query&quot;: &quot;&quot;,
+      &quot;retrieved_at&quot;: &quot;&quot;,
+      &quot;text&quot;: &quot;Independent Lab R-09 ran this test directly.\nThe lab replayed a fixed workload for 48 hours and calculated all-in 30-day cost. All configurations used the same workload and metering policy.\nAster sustained throughput: 178 jobs/hour.\nBram sustained throughput: 212 jobs/hour.\nCinder sustained throughput: 205 jobs/hour.\nAster total cost: 1040 USD.\nBram total cost: 1120 USD.\nCinder total cost: 1340 USD.\nThe measurement does not establish performance on a different workload. Regional support availability was not evaluated.&quot;,
+      &quot;title&quot;: &quot;Independent Lab R-09 measurement&quot;,
+      &quot;version&quot;: 1
+    }
+  ],
+  &quot;status&quot;: &quot;awaiting_review&quot;,
+  &quot;superseded_by&quot;: null,
+  &quot;title&quot;: &quot;The three-vendor procurement test&quot;,
+  &quot;verdict&quot;: &quot;supported&quot;,
+  &quot;version&quot;: 1
+}</pre></details></main></html>

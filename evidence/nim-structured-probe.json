@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "finish": "stop",
+  "structured": false,
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "usage": {
+    "prompt_tokens": 2450,
+    "completion_tokens": 847,
+    "total_tokens": 3297,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    }
+  }
+}

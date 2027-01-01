@@ -1,0 +1,43 @@
+﻿{
+  "status": "passed",
+  "kind": "live-api-browser",
+  "base_url": "http://127.0.0.1:8765",
+  "run_id": "3c35c90d99aa4ebc9575d6c5f536eed8",
+  "run_status": "awaiting_review",
+  "run_mode": "verified",
+  "run_phase": "decision",
+  "irys_status": "synced",
+  "checks": [
+    "workspace renders under deployed CSP",
+    "desktop and mobile width checks",
+    "keyboard skip link",
+    "synthetic dossier populates from real API",
+    "explicit consent prevents model dispatch",
+    "local text upload, safe preview and removal",
+    "live Crossref search and attach metadata",
+    "existing run checkpoint rail, event activity and model ledger",
+    "council view from real stored artifacts",
+    "real verified claims filter",
+    "verified measurement dispute disclosure",
+    "evidence desk and recorded source inspection",
+    "proposal rubric and grounded basis",
+    "decision evidence link opens its cited source",
+    "Blackboard report download",
+    "decision dossier and real JSON, Markdown and HTML export",
+    "browser reopen preserves run and selected view",
+    "comparison table displays all recorded benchmark strategies",
+    "live MCP tool discovery and evaluation screen",
+    "mobile menu and investigation reload",
+    "zero browser page errors"
+  ],
+  "fixture_action_checks": [
+    "cancel request",
+    "resume request",
+    "bounded recovery amendment",
+    "measurement dispute and lineage reconciliation disclosures",
+    "unresolved position separation",
+    "version-bound approval",
+    "consent-bound revision and prior-version link"
+  ],
+  "screenshots": "evidence/browser"
+}

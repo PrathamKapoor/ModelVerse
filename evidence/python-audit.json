@@ -1,0 +1,212 @@
+{
+  "queried_at": "2026-12-31T23:25:22.747597+00:00",
+  "source": "https://api.osv.dev/v1/querybatch",
+  "count": 34,
+  "affected": [],
+  "packages": [
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.9.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "anyio",
+      "version": "4.17.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "attrs",
+      "version": "26.2.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "cryptography",
+      "version": "51.0.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "fastapi",
+      "version": "0.170.9",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.4",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.4",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "mcp",
+      "version": "2.4.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.4.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.46.2",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.37",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "pywin32",
+      "version": "312",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.12.2",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "sse-starlette",
+      "version": "5.0.1",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "starlette",
+      "version": "1.11.2",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "advisories": [],
+      "truncated": false
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.58.0",
+      "advisories": [],
+      "truncated": false
+    }
+  ]
+}

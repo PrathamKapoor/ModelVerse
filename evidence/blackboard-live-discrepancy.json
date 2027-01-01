@@ -1,0 +1,25 @@
+{
+  "status": "pass",
+  "timestamp": "2026-12-31T23:21:23.588213+00:00",
+  "kind": "live-model-app-dossier, fresh MCP packet and actual export",
+  "run_id": "3c35c90d99aa4ebc9575d6c5f536eed8",
+  "app_status": "awaiting_review",
+  "verdict": "supported",
+  "recommendation": "Bram",
+  "model_attempts": 12,
+  "model_successes": 12,
+  "board_id": "dissentra-5c8a83a9e697244862372db129f4fa49",
+  "revision": 54,
+  "packet_id": "576b2d94a1c05fdeb2264c9295ac1092b5e348b8528972075a32c884baf0fd45",
+  "checkpoint_snapshot_export_match": true,
+  "scope_objection": {
+    "status": "scope_unresolved",
+    "linked_source_count": 3,
+    "link_kinds": [
+      "compares_primary",
+      "compares_report",
+      "compares_report"
+    ],
+    "recommendation_record_status": "active"
+  }
+}
