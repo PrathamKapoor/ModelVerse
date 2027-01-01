@@ -1,40 +1,47 @@
-# Portal draft
+# ModelVerse 1.0 RC5.1 — Portal Draft (Copy-Paste Ready)
 
-**Product name** ModelVerse
-
-**Proposed track** Engineering, subject to the participant dashboard.
+**Product name:** ModelVerse  
+**Tagline:** *Decisions that stay accountable when evidence changes.*  
+**Proposed track:** Challenge 02 — Open-Source Engineering & Building (confirm exact track in participant dashboard)
 
 ## Short pitch
 
-AI agents agreeing is not the same as evidence agreeing. ModelVerse turns independent model assessments into an inspectable decision dossier that people can challenge, approve, and reopen when stronger evidence arrives.
+AI agents agreeing is not the same as evidence agreeing. ModelVerse turns documents, exact constraints, and optional model deliberation into an inspectable, version-bound decision dossier that teams can challenge, approve, and reopen when stronger evidence arrives — backed by Irys Blackboard custody.
 
 ## Problem and users
 
-Engineers, analysts, and student researchers often choose between competing recommendations based on mixed-quality sources. Two reports citing one bulletin can look like independent confirmation. A persuasive majority can overlook a hard requirement or an incompatible measurement.
+Engineering and technical procurement teams regularly choose between competing options from mixed-quality vendor quotes, datasheets, and reports. Two trade briefs repeating one bulletin can look like independent corroboration. A persuasive model majority can overlook a hard requirement, lowercase currency conflict, or missing billing period.
 
 ## Solution
 
-ModelVerse freezes a brief and a consented corpus. MOSAIC organizes questions, sources, and alternatives. Council seats reason independently before reviewing anonymized positions. Quorum verifies quotes, examines source origins and support, and evaluates hard criteria. The recommendation retains dissent and uncertainty for a human to review.
+1. **Deterministic-first intake:** Ingest documents and server-derived `pdfplumber` tables into typed observations bound to exact page/table/row/cell locators and hashes.
+2. **Evidence & comparability gates:** Quorum checks exact `Decimal` SI/currency conversions (keeping SI prefixes case-sensitive), deduplicates shared origins (e.g. DOI URLs and bulletin citations), and blocks mixed or unknown material conditions (`tax_basis`, `period`, `test_scope`).
+3. **Adaptive routing & independent council:** Resolve clear cases deterministically with **0 LLM calls**. Only escalate on material ambiguity when consent, `>=3` seats, and budget are satisfied. Deduplicate ballots by effective model/family so clones cannot outvote an independent model.
+4. **Accountable custody & reopening:** Unify `verified`, `deep`, and `adaptive` routes under a single versioned manifest (`v2.0`) and Irys Blackboard 1.1.0 MCP custody check. When new primary evidence contradicts an approved version, the prior approval remains intact as history and stale approvals fail closed with **HTTP 409**.
 
-Irys Blackboard stores evidence, challenges and decisions as linked records. A recorded synthetic procurement example shows a new primary measurement reopening a previously approved decision, while preserving the prior approval and decision digest. This helps teams respond to changed evidence without losing the original basis for their decision. [Decision dossier](../evidence/candidate-procurement.json) · [Revision proof](../evidence/candidate-revision-proof.json)
+## Measured Evidence & Honest Limits
 
-## Evidence and limits
-
-In the historical comparison, all four strategies selected the expected candidate on one labelled synthetic case. Verified Council produced richer audit evidence on that case. Use the current candidate's test evidence for submission claims. [Benchmark](../evidence/benchmark.json) · [Qualification](../RELEASE.md)
+- **Engineering closure (`E-R5-01..14`):** All 7 P0 and 7 P1 independent audit findings closed and regression-tested (`132 passed, 0 failed, 0 skipped` with `MODELVERSE_LIVE_MCP=1`; remote CI run `53152407390` **3/3 green** on Ubuntu, Windows, and loopback container).
+- **96-case metamorphic matrix:** Moved from `36/96` (RC5 baseline) to **`96/96`** (`0` false advances, `0` unnecessary abstentions) — synthetic stress matrix, not field accuracy.
+- **Live 6-case free NVIDIA evaluation (`evidence/rc51-challenge-report.json`, `$0.00` spent, `human_annotated_count=0`):**
+  - `deterministic_quorum`: **6/6 exact**, `0` false advances, `0` calls.
+  - `single_live` (`nvidia/nemotron-3-ultra-550b-a55b`): **5/6 exact**, **`1` false advance** (`CH05-RES-DOI-DEDUP` selected `MethodP` despite duplicate DOI root and zero primary evidence), `6` calls.
+  - `adaptive_live`: **3/6 exact** (`0` calls / `31–47 ms` on `CH01`, `CH03`, `CH04`), **`0` false advances**, `3` escalated runs stopped honestly at `partial` (`15` calls).
+  - `council_live`: **0/6 completed** (`6` stopped honestly at `partial` on free endpoints, `23` calls, `0` false advances).
+- **Honest scope:** Public live site is a static read-only replay with zero API keys. Public multi-user live inference remains disabled (`G7 HOLD`). External human annotations are `0`. No fabricated customer traction or ROI claims.
 
 ## Go-to-market
 
-Start with engineering teams evaluating vendor and design options, analysts assessing competing evidence, and student research teams preparing decision dossiers. Ask volunteer reviewers to identify shared source origins, failed limits, and the new evidence that reopened a decision. [GTM plan](GTM.md)
+Start with technical procurement and engineering reliability teams comparing vendor quotes, hardware specs, and conflicting test reports. Run the local FastAPI loopback workspace with consenting pilot teams to measure review time, shared-origin catches, and conflict-block trust. See [GTM.md](GTM.md).
 
-## Portal field checklist
+## Portal Field Checklist
 
-| Field | Draft or confirmed source |
-| --- | --- |
-| Name, elevator pitch, problem and value | Text above |
-| Repository | [PrathamKapoor/ModelVerse](https://github.com/PrathamKapoor/ModelVerse). |
-| Demo | [Public static replay](https://prathamkapoor.github.io/ModelVerse/) and [judge guide](JUDGE-GUIDE.md). Live inference runs locally. |
-| Benchmark and evidence | [Release record](../RELEASE.md) and [test results](../TEST-RESULTS.json). |
-| Cutoff, timezone, exact track, submission format, field character limits, and team details | Confirm in dashboard. |
-| Video and download URL | Confirm required format and access rules, then verify owner-approved artifacts. |
-| Licensing and prior work | Confirm app licensing and portal reuse terms. [Upstream notices](../THIRD_PARTY.md) |
-| Final submission receipt | Record after an actual submission. |
+| Field | Value / Action |
+|---|---|
+| Repository | `https://github.com/PrathamKapoor/ModelVerse` (branch **`modelverse-rc5.1`**, commit **`bd31ebf1825b0435dd23af5e85d9369ce41af058`**) |
+| Live Public Replay | **`https://modelverse-rc51.vercel.app/`** (RC4 fallback preserved at `https://modelverse-rc4.vercel.app/`) |
+| Offline Replay ZIP | `submission/ModelVerse-RC5.1-Offline-Replay.zip` |
+| Walkthrough Video | `submission/ModelVerse-RC5.1-Demo-90s.mp4` (`Fallback-30s.mp4`) |
+| Pitch Deck | `submission/ModelVerse-RC5.1-Pitch.pptx` / `ModelVerse-RC5.1-Pitch.pdf` |
+| Qualification & Ledger | `RELEASE-RC51.md`, `docs/rc51-findings-ledger.md`, `evidence/rc51-challenge-report.json` |
+| **Owner action required** | Confirm official cutoff/terms on `https://hack2skill.com/event/irys_hackathon/dashboard/roadmap`, choose & apply root `LICENSE` if required, and submit final portal entry. |

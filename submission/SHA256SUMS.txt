@@ -1,8 +1,9 @@
-e29891ab65598a6ac13c2916d6bd20195748de5697666f4ddf22ca612e9e78c6      719134  submission/ModelVerse-RC4-Pitch.pptx
-7d568453047ab6a0c41c05dcb3f37c3626f5d56b69fa94fbe0c1b1c200f406d1      760081  submission/ModelVerse-RC4-Pitch.pdf
-8b38449f04e0da0ea69e7d1dcd161cf99013b3d9fcd911115109cd8a49b01eea     4501520  submission/ModelVerse-RC4-Offline-Replay.zip
-6ffe21251bf44d83e154d7d17544612582bd27e707c7ac1683c686ba56385027    11280442  submission/ModelVerse-RC4-Submission-Kit.zip
-ebcc9fa53327c4612829baf40bbfeff9ae8715e9485d40e6af4c58e7cb487ad0     2520427  submission/ModelVerse-RC4-Demo-90s.mp4
-34f1f199794681437070c780e04ac750f0db7575c00a2b357c88b2153cf3fb6b     1264521  submission/ModelVerse-RC4-Fallback-30s.mp4
-c6fe1b1287a46d54bbe8d75a911abe043db6e22e66bf4fe288b31d2402b415d3      103197  fixtures/modelverse-rc4-oracle-100.json
-727f8e5addfd7a85738f6d717d2c5344475da72d5ff00b852608ba85efffe0d2        1184  evidence/rc4-benchmark-100.json
+f380d49fc0ab0e7fb19a2df96a262e81455d3ec612cef501388f2894441e7ef8  ModelVerse-RC5.1-Pitch.pptx
+a7629cd264a080fc40ceea3200ea6b7c60017e298c5a68a756457a9343ada633  ModelVerse-RC5.1-Pitch.pdf
+b6c31c59856e9e4dfca91c0c333d2905db72fa433b093eceeac21c98842973bf  ModelVerse-RC5.1-Offline-Replay.zip
+470983079c4a68d78d36a76ec0d0d9a30774f121548cd6a6c5b053810e35075b  ModelVerse-RC5.1-Submission-Kit.zip
+e8d2be5d5da4969bcdf0cceafe98504ec26a7302ad3494b96b4967940a64d29f  ModelVerse-RC5.1-Demo-90s.mp4
+3c41d607dee438d058b08a904e76e1cc59231a12ceebd2cd1ad2ddee3c38bdfb  ModelVerse-RC5.1-Fallback-30s.mp4
+1cba653beda4c6328205182eb3e5e4c8c338d78ad3961214bbbe159dcf780045  ModelVerse-RC5.1-Thumbnail.png
+e82518da62ca37e3aee90530fb20ce9464a8c0a1ea73ddffcf738520065f45c2  PORTAL-DRAFT.md
+e2038b480e74a12287f30ed27d3a70aa991e8202b758c9aa17b306f62fb885b5  JUDGE-GUIDE.md
