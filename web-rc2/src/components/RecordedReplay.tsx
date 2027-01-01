@@ -130,6 +130,10 @@ export function RecordedReplay({
     }
   };
 
+  useEffect(() => {
+    setEventIdx((prev) => Math.min(prev, Math.max(0, current.events.length - 1)));
+  }, [activeVersion, current.events.length]);
+
   const activeEvent = current.events[Math.min(eventIdx, Math.max(0, current.events.length - 1))];
 
   const downloadBlob = (content: string, mime: string, filename: string) => {
@@ -541,14 +545,14 @@ export function RecordedReplay({
           <div>
             <div className="timeline-scrub">
               <label htmlFor="event-slider" style={{ fontWeight: 600, fontSize: "0.88rem" }}>
-                Event {eventIdx + 1} / {current.events.length}
+                Event {Math.min(eventIdx, Math.max(0, current.events.length - 1)) + 1} / {current.events.length}
               </label>
               <input
                 id="event-slider"
                 type="range"
                 min={0}
                 max={Math.max(0, current.events.length - 1)}
-                value={eventIdx}
+                value={Math.min(eventIdx, Math.max(0, current.events.length - 1))}
                 onChange={(e) => setEventIdx(Number(e.target.value))}
               />
             </div>
@@ -562,7 +566,7 @@ export function RecordedReplay({
             )}
             <ol className="event-list">
               {current.events.map((ev, idx) => (
-                <li key={ev.seq} className={idx === eventIdx ? "is-active" : undefined}>
+                <li key={ev.seq} className={idx === Math.min(eventIdx, Math.max(0, current.events.length - 1)) ? "is-active" : undefined}>
                   <span className="mono-sm">{ev.time.slice(11, 19)}</span> [{ev.phase}] {ev.message}
                 </li>
               ))}

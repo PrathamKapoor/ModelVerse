@@ -90,7 +90,7 @@ Install Python 3.12, Node.js 18 or later, and Git. The recorded setup used Windo
 ```powershell
 git clone https://github.com/PrathamKapoor/ModelVerse.git
 cd ModelVerse
-git checkout modelverse-rc4
+git checkout modelverse-rc5.3
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 .\.venv\Scripts\python.exe scripts\install_blackboard.py

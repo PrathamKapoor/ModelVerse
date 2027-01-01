@@ -285,44 +285,81 @@ def _extract_table_measurements(source, candidate, constraint) -> list[dict]:
     is_currency = target_unit in CURRENCY_UNITS
     rows_out: list[dict] = []
 
-    def _emit_from_cells(locator: str, cells: list[str], header_map: dict[str, int], quote: str, method: str, bbox=None):
-        def _col(names):
+    def _emit_from_cells(locator: str, cells: list[str], header_cols: dict[str, list[int]], quote: str, method: str, bbox=None):
+        def _cols(names):
+            out = []
             for n in names:
-                if n in header_map:
-                    return header_map[n]
-            return None
+                out.extend(header_cols.get(n, []))
+            return sorted(set(out))
 
-        c_idx = _col(("vendor", "candidate", "option", "item", "product", "name", "unit name"))
-        if c_idx is None or c_idx >= len(cells):
+        c_cols = _cols(("vendor", "candidate", "option", "item", "product", "name", "unit name"))
+        if not c_cols or c_cols[0] >= len(cells):
             return
-        row_cand = normalized(cells[c_idx])
+        row_cand = normalized(cells[c_cols[0]])
         row_cand_stripped = re.sub(r"^vendor\s+", "", row_cand)
         if row_cand != cand_norm and row_cand_stripped != cand_norm:
             return
-        m_idx = _col(("metric", "parameter", "measure", "attribute", "property"))
-        v_idx = _col(("value", "amount", "price", "cost", "score", "reading"))
-        u_idx = _col(("currency", "unit", "units"))
+        m_cols = _cols(("metric", "parameter", "measure", "attribute", "property"))
+        v_cols = _cols(("value", "amount", "price", "cost", "score", "reading"))
+        u_cols = _cols(("currency", "unit", "units"))
+        any_curr_alt = "|".join(f"(?i:{re.escape(c)})" for c in sorted(CURRENCY_UNITS))
         raw_val_str = None
-        raw_unit_str = None
-        if m_idx is not None and v_idx is not None and m_idx < len(cells) and v_idx < len(cells):
-            if normalized(cells[m_idx]) != metric_norm:
+        raw_unit_str = ""
+        if m_cols and v_cols and m_cols[0] < len(cells) and v_cols[0] < len(cells):
+            if normalized(cells[m_cols[0]]) != metric_norm:
                 return
-            raw_val_str = cells[v_idx].strip()
-            raw_unit_str = cells[u_idx].strip() if u_idx is not None and u_idx < len(cells) else ""
+            # N02: Duplicate value columns on long-format table -> explicit ambiguity regardless of column order!
+            if len(v_cols) > 1:
+                vals = [cells[i].strip() for i in v_cols if i < len(cells) and cells[i].strip()]
+                if len(set(vals)) > 1:
+                    rows_out.append({
+                        "source": source["id"], "locator": locator, "quote": quote,
+                        "value": "/".join(vals), "raw_unit": cells[u_cols[0]].strip() if u_cols and u_cols[0] < len(cells) else "",
+                        "out_of_range": True, "conflict_reason": "duplicate_metric_columns", "extraction_method": method, "bbox": bbox,
+                    })
+                    return
+            raw_val_str = cells[v_cols[0]].strip()
+            raw_unit_str = cells[u_cols[0]].strip() if u_cols and u_cols[0] < len(cells) else ""
         else:
-            # Wide table format: Vendor | Cost | Currency  (header column matches metric name!)
-            direct_idx = header_map.get(metric_norm)
-            if direct_idx is None or direct_idx >= len(cells):
+            # Wide table format: Vendor | Cost | Currency  (check ALL columns matching metric name!)
+            direct_cols = header_cols.get(metric_norm, [])
+            if not direct_cols:
                 return
-            raw_val_str = cells[direct_idx].strip()
-            raw_unit_str = cells[u_idx].strip() if u_idx is not None and u_idx < len(cells) else ""
+            # N02: Duplicate metric headers (e.g. Vendor | Cost | Cost | Currency) -> NEVER let order pick a winner!
+            if len(direct_cols) > 1:
+                vals = [cells[i].strip() for i in direct_cols if i < len(cells) and cells[i].strip()]
+                rows_out.append({
+                    "source": source["id"], "locator": locator, "quote": quote,
+                    "value": "/".join(vals) or "ambiguous",
+                    "raw_unit": cells[u_cols[0]].strip() if u_cols and u_cols[0] < len(cells) else "",
+                    "out_of_range": True, "conflict_reason": "duplicate_metric_columns", "extraction_method": method, "bbox": bbox,
+                })
+                return
+            d_idx = direct_cols[0]
+            if d_idx >= len(cells):
+                return
+            raw_val_str = cells[d_idx].strip()
+            raw_unit_str = cells[u_cols[0]].strip() if u_cols and u_cols[0] < len(cells) else ""
         if not raw_val_str:
             return
-        # Handle combined value+unit inside the value cell (e.g., "1120 USD" or "42 mW")
-        m_comb = re.fullmatch(rf"({_NUM_RE})\s*({unit_alt})?", raw_val_str)
+        # Handle combined value+unit inside the value cell, including detecting FOREIGN currency mismatch (N03)!
+        m_comb = re.fullmatch(rf"({_NUM_RE})\s*({unit_alt}|{any_curr_alt})?", raw_val_str)
         if m_comb:
             num_part = m_comb.group(1)
-            unit_part = m_comb.group(2) or raw_unit_str
+            inline_unit = (m_comb.group(2) or "").strip()
+            # N03: Inline unit/currency vs Currency column mismatch -> explicit conflict (never silently drop!)
+            if inline_unit and raw_unit_str:
+                in_canon = CURRENCY_CANON.get(inline_unit.casefold(), inline_unit)
+                col_canon = CURRENCY_CANON.get(raw_unit_str.casefold(), raw_unit_str)
+                if in_canon != col_canon:
+                    rows_out.append({
+                        "source": source["id"], "locator": locator, "quote": quote,
+                        "value": f"{num_part} {inline_unit} vs {col_canon}", "raw_unit": col_canon,
+                        "out_of_range": True, "conflict_reason": "currency_annotation_mismatch",
+                        "extraction_method": method, "bbox": bbox,
+                    })
+                    return
+            unit_part = inline_unit or raw_unit_str
         else:
             m_bad = re.fullmatch(rf"({_BAD_SCI_RE})\s*({unit_alt})?", raw_val_str)
             if m_bad:
@@ -334,7 +371,16 @@ def _extract_table_measurements(source, candidate, constraint) -> list[dict]:
             return
         if not unit_part:
             return
-        canon_unit = CURRENCY_CANON.get(unit_part.casefold(), unit_part) if is_currency else unit_part
+        canon_unit = CURRENCY_CANON.get(unit_part.casefold(), unit_part) if (is_currency or unit_part.casefold() in CURRENCY_CANON) else unit_part
+        # N03: Foreign currency on a currency constraint -> explicit incompatible conflict, NOT silently ignored!
+        if is_currency and canon_unit in CURRENCY_UNITS and canon_unit != target_unit:
+            rows_out.append({
+                "source": source["id"], "locator": locator, "quote": quote,
+                "value": num_part, "raw_unit": canon_unit,
+                "out_of_range": True, "conflict_reason": "incompatible_currency",
+                "extraction_method": method, "bbox": bbox,
+            })
+            return
         if canon_unit not in allowed_units:
             return
         raw_val, oor = _parse_bounded_decimal(num_part)
@@ -360,14 +406,22 @@ def _extract_table_measurements(source, candidate, constraint) -> list[dict]:
             "out_of_range": False, "extraction_method": method, "bbox": bbox,
         })
 
+    def _build_header_cols(cells: list[str]) -> dict[str, list[int]]:
+        hc: dict[str, list[int]] = {}
+        for idx, h in enumerate(cells):
+            nh = _norm_header(h)
+            if nh:
+                hc.setdefault(nh, []).append(idx)
+        return hc
+
     # 1. Server-extracted pdfplumber tables (first-class evidence!)
     for tbl in source.get("pdf_tables") or []:
         trows = tbl.get("rows") or []
         if len(trows) < 2:
             continue
         header_cells = trows[0].get("cells") or []
-        header_map = {_norm_header(h): idx for idx, h in enumerate(header_cells) if _norm_header(h)}
-        if not header_map:
+        header_cols = _build_header_cols(header_cells)
+        if not header_cols:
             continue
         page_num = tbl.get("page", 1)
         t_idx = int(tbl.get("table_index", 0)) + 1
@@ -377,25 +431,25 @@ def _extract_table_measurements(source, candidate, constraint) -> list[dict]:
             r_idx = int(trow.get("row_index", 0)) + 1
             loc = f"P{page_num}:T{t_idx}:R{r_idx}"
             quote = " | ".join(cells)
-            _emit_from_cells(loc, cells, header_map, quote, "pdf_table", bbox=bbox)
+            _emit_from_cells(loc, cells, header_cols, quote, "pdf_table", bbox=bbox)
 
     # 2. Plaintext pipe-separated tables inside passages
     passages = source.get("passages") or []
-    header_map: dict[str, int] | None = None
+    header_cols: dict[str, list[int]] | None = None
     for passage in passages:
         line = passage["excerpt"].strip()
         if "|" not in line:
-            header_map = None
+            header_cols = None
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
         if len(cells) < 2 or all(re.fullmatch(r"[-:\s]+", c) for c in cells):
             continue
         norm_cells = [_norm_header(c) for c in cells]
-        if header_map is None and any(h in {"vendor", "candidate", "option", "item", "name"} for h in norm_cells):
-            header_map = {h: idx for idx, h in enumerate(norm_cells) if h}
+        if header_cols is None and any(h in {"vendor", "candidate", "option", "item", "name"} for h in norm_cells):
+            header_cols = _build_header_cols(cells)
             continue
-        if header_map is not None:
-            _emit_from_cells(passage["locator"], cells, header_map, passage["excerpt"], "text_table")
+        if header_cols is not None:
+            _emit_from_cells(passage["locator"], cells, header_cols, passage["excerpt"], "text_table")
     return rows_out
 
 
@@ -419,6 +473,14 @@ def measurement_rows(sources, candidate, constraint, kind="primary"):
     bad_sci_re = re.compile(
         rf"^\s*(?i:(?:vendor\s+)?{cand_tokens}(?:'s|\u2019s)?\s+{metric_tokens}\s*(?:[:=]|is|was)\s*)(?P<value>{_BAD_SCI_RE})\s*(?P<unit>{unit_alt}){end}"
     )
+    # 4. N03: Detect foreign currency on same candidate+metric (e.g. primary 80 USD + primary 150 EUR)!
+    other_currencies = sorted(c for c in CURRENCY_UNITS if c != target_unit)
+    foreign_curr_re = (
+        re.compile(
+            rf"^\s*(?i:(?:vendor\s+)?{cand_tokens}(?:'s|\u2019s)?\s+{metric_tokens}\s*(?:[:=]|is|was)\s*)(?P<value>{_NUM_RE})\s*(?P<unit>(?i:{'|'.join(other_currencies)})){end}"
+        )
+        if is_currency and other_currencies else None
+    )
     rows = []
     for source in sources:
         if source["access"] != "full" or source.get("kind") != kind:
@@ -432,6 +494,17 @@ def measurement_rows(sources, candidate, constraint, kind="primary"):
                         "source": source["id"], "locator": passage["locator"], "quote": passage["excerpt"],
                         "value": bad_match.group("value"), "raw_unit": bad_match.group("unit"), "out_of_range": True,
                     })
+                    continue
+                if foreign_curr_re:
+                    fm = foreign_curr_re.match(passage["excerpt"])
+                    if fm:
+                        rows.append({
+                            "source": source["id"], "locator": passage["locator"], "quote": passage["excerpt"],
+                            "value": fm.group("value"),
+                            "raw_unit": CURRENCY_CANON.get(fm.group("unit").casefold(), fm.group("unit")),
+                            "out_of_range": True,
+                            "conflict_reason": "incompatible_currency",
+                        })
                 continue
             raw_val_str = match.group("value")
             raw_unit_raw = match.group("unit")
@@ -522,13 +595,28 @@ def audit_comparability(structured_evidence, sources=(), constraints=()):
                         "reason": f"Material {field} is unknown on one or more rows compared against '{known[0]}'.",
                         "row_ids": [r.get("row_id") for r in rows if r.get("row_id")],
                     })
-    # E-R5-08: Also detect explicit conflicting billing-period wording inside primary sources (e.g. monthly vs annual)
-    period_tokens = ("monthly", "annual", "yearly", "hourly", "one-time", "one time")
-    all_primary_text = "\n".join(s.get("text") or "" for s in (sources or ()) if s.get("access") == "full" and s.get("kind") == "primary").casefold()
-    if all_primary_text:
+    # N06: Normalize billing period abbreviations (/mo, /yr, /hr) and scope prose detection to metric/price lines ONLY!
+    _period_patterns = (
+        ("monthly", r"(?:\bmonthly\b|\bper\s+month\b|/mo\b)"),
+        ("annual", r"(?:\bannual(?:ly)?\b|\byearly\b|\bper\s+year\b|/yr\b)"),
+        ("hourly", r"(?:\bhourly\b|\bper\s+hour\b|/hr\b)"),
+        ("one_time", r"(?:\bone[- ]time\b)"),
+    )
+    scoped_lines = []
+    metric_terms = {normalized(c.get("metric") or "") for c in (constraints or ()) if c.get("metric")}
+    price_terms = metric_terms | {"price", "cost", "fee", "rate", "cap", "budget", "billing", "subscription"}
+    for s in (sources or ()):
+        if s.get("access") != "full" or s.get("kind") != "primary":
+            continue
+        for line in (s.get("text") or "").splitlines():
+            low = line.casefold()
+            # Ignore unrelated prose (e.g. "Annual staff training is included.")!
+            if any(term in low for term in price_terms):
+                scoped_lines.append(low)
+    scoped_text = "\n".join(scoped_lines)
+    if scoped_text:
         found_periods = sorted({
-            ("annual" if p == "yearly" else "one_time" if p in {"one-time", "one time"} else p)
-            for p in period_tokens if re.search(rf"\b{re.escape(p)}\b", all_primary_text)
+            label for label, pat in _period_patterns if re.search(pat, scoped_text)
         })
         if len(found_periods) > 1:
             for c_spec in (constraints or ()):
@@ -541,7 +629,7 @@ def audit_comparability(structured_evidence, sources=(), constraints=()):
                             "field": "period",
                             "values": found_periods,
                             "status": "incomplete_basis",
-                            "reason": "Source text mixes multiple billing periods without typed constraint basis.",
+                            "reason": "Scoped price/metric text mixes multiple billing periods without typed constraint basis.",
                             "row_ids": [],
                         })
     return issues
@@ -623,11 +711,15 @@ def reconcile_structured_rows(sources, structured_evidence, candidates, constrai
             errors.append("unknown_unit")
         elif unit and unit.casefold() in CURRENCY_CANON and unit != unit.upper():
             errors.append("noncanonical_currency_case")
-        # Check semantic binding: if quote exists and carries a number, ensure raw_value matches unless edited
+        # N05: Semantic binding — quote must actually mention candidate, metric, unit/currency, AND numeric value!
         quote_value_matches = True
-        if quote_verified and parsed_dec is not None and not edited and matched_text:
+        if quote_verified and not edited and matched_text:
+            low_match = matched_text.casefold()
             nums_in_quote = re.findall(_NUM_RE, matched_text)
-            if nums_in_quote:
+            if not nums_in_quote:
+                quote_value_matches = False
+                errors.append("quote_missing_value")
+            elif parsed_dec is not None:
                 parsed_quote_nums = []
                 for nstr in nums_in_quote:
                     d_q, bad_q = _parse_bounded_decimal(nstr)
@@ -636,6 +728,21 @@ def reconcile_structured_rows(sources, structured_evidence, candidates, constrai
                 if parsed_quote_nums and all(d_q != parsed_dec for d_q in parsed_quote_nums):
                     quote_value_matches = False
                     errors.append("quote_value_mismatch")
+            if cand_norm and cand_norm.casefold() not in low_match:
+                quote_value_matches = False
+                errors.append("quote_candidate_mismatch")
+            row_metric_low = normalized(row.get("metric") or "")
+            if row_metric_low and row_metric_low not in normalized(matched_text):
+                quote_value_matches = False
+                errors.append("quote_metric_mismatch")
+            if unit:
+                if unit.casefold() in CURRENCY_CANON:
+                    if unit.casefold() not in low_match:
+                        quote_value_matches = False
+                        errors.append("quote_unit_mismatch")
+                elif unit not in matched_text:
+                    quote_value_matches = False
+                    errors.append("quote_unit_mismatch")
         # A forged/unlinked/unconfirmed-invalid row is quarantined so it cannot masquerade as proof OR DoS valid primary text
         quarantined = bool(
             "unknown_source" in errors
@@ -712,8 +819,14 @@ def audit(sources, candidates, constraints, claims, assessments, measurements=()
     ledger = verify_claims(sources, claims, assessments, origins)
     matrix = [constraint_result(sources, candidate, constraint)
               for candidate in candidates for constraint in constraints]
-    comparability_issues = audit_comparability(structured_evidence, sources=sources, constraints=constraints)
     structured_ledger, structured_conflicts = reconcile_structured_rows(sources, structured_evidence, candidates, constraints)
+    # N07: Exclude quarantined rows (e.g. unknown source S9, duplicate ID, malformed) from comparability checks!
+    quarantined_ids = {r["row_id"] for r in structured_ledger if r.get("quarantined")}
+    admitted_structured = [
+        r for r in (structured_evidence or ())
+        if str(r.get("row_id") or "").strip() not in quarantined_ids
+    ]
+    comparability_issues = audit_comparability(admitted_structured, sources=sources, constraints=constraints)
     # Detect unresolved disputes BEFORE building final eligibility so conflicts NEVER pass silently (E-R5-04)!
     disputes = []
     for row in matrix:

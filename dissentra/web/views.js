@@ -550,10 +550,27 @@ export function runView(run, pane, actions) {
     h("aside", {class: "run-aside stack", "aria-label": "Run activity and persistence"}, timeline(run), irysCard(run)))];
 }
 
-export function connectionsView(response, actions) {
+export function connectionsView(response, actions, runtime = null) {
   const routes = list(response.routes);
+  const runtimeRoutes = list(runtime?.routes);
   return [pageHead("Connections", "Provider readiness, cost policy and Blackboard status."),
     h("div", {class: "stack"},
+      runtime ? panel(h("h2", {}, "Free product runtime routes (RC5.3)"),
+        h("p", {class: "small-text muted"},
+          "Isolated zero-cost plane reading only MODELVERSE_RUNTIME_* environment variables. Development keys and paid fallback are excluded."),
+        runtimeRoutes.length ? h("div", {class: "table-scroll", tabindex: 0, role: "region", "aria-label": "Free runtime route matrix"},
+          h("table", {class: "benchmark-table"},
+            h("thead", {}, h("tr", {}, ["Route", "Provider", "Family", "Model", "Status", "Pricing"]
+              .map((label) => h("th", {scope: "col"}, label)))),
+            h("tbody", {}, runtimeRoutes.map((route) =>
+              h("tr", {},
+                h("th", {scope: "row"}, route.id || "route"),
+                h("td", {}, words(route.provider)),
+                h("td", {}, words(route.family)),
+                h("td", {}, words(route.model)),
+                h("td", {}, pill(route.status || "missing")),
+                h("td", {}, keyName(route.pricing_tier || "free_only")))))))
+          : empty("No free product runtime routes are declared.")) : null,
       panel(h("h2", {}, "Inference routes"), routes.length ? h("div", {class: "status-grid"}, routes.map((route) =>
         h("article", {class: "route-row stack"},
           h("div", {class: "section-head"}, h("h3", {}, route.id || "Model route"), pill(route.status)),

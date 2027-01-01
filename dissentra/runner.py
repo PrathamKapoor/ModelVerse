@@ -547,8 +547,12 @@ class Runner:
                         "task": "Independently review unresolved claims. Use exact evidence and scope."
                     })
                     if extra:
-                        verified = audit(run["sources"], candidates, spec["constraints"], claims,
-                                         [*assessments, *extra["assessments"]])
+                        # N01: Preserve immutable structured_evidence snapshot across deep mode second pass!
+                        verified = audit(
+                            run["sources"], candidates, spec["constraints"], claims,
+                            [*assessments, *extra["assessments"]],
+                            structured_evidence=spec.get("structured_evidence") or [],
+                        )
                     verified["second_pass"] = {"resource": second, "status": "completed" if extra else "unavailable",
                                                "claims": [claim["id"] for claim in unresolved]}
                 else:
@@ -614,7 +618,17 @@ class Runner:
             raise Pause("irys_pending", "Dossier is saved locally. Blackboard acknowledgement is pending.", "partial") from None
         if run["irys"].get("status") != "synced":
             raise Pause("irys_pending", "Blackboard did not acknowledge the dossier.", "partial")
-        # E-R5-10: Mark ALL pending outbox ops for this run synced atomically when resume/sync succeeds!
-        for op in pending_ops:
-            self.store.update_outbox(op["op_id"], "synced", None)
+        # N08: Atomically commit run state AND outbox 'synced' acknowledgement in ONE SQLite transaction!
+        if pending_ops:
+            run_copy = {**run}
+            if run_copy.get("review"):
+                run_copy.update(status="completed", phase="decision", error=None, persistence_only=False)
+            elif (run_copy.get("decision") or {}).get("verdict") == "blocked":
+                run_copy.update(status="blocked", phase="decision", error=None)
+            else:
+                run_copy.update(status="awaiting_review", phase="decision", error=None)
+            _, gen = self.store.get_with_generation(run["id"])
+            for op in pending_ops:
+                gen = self.store.ack_outbox_and_save_if_generation(run_copy, gen, op["op_id"], "synced", None)
+            run.update(run_copy)
         event(run, "irys", f"Blackboard revision {run['irys'].get('revision')} acknowledged.")

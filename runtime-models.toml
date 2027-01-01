@@ -1,0 +1,118 @@
+# ModelVerse Product Runtime Model Catalog (RC5.3)
+# FREE, ZERO-COST RUNTIME ROUTES ONLY.
+# Separate from development worker slots in models.toml.
+# Never put Adaption, Cerebras, or paid fallback routes here.
+# All credentials use the isolated MODELVERSE_RUNTIME_* namespace.
+
+profile = "free_runtime"
+zero_cost_enforced = true
+allow_paid_fallback = false
+min_independent_families_verified = 3
+max_seats = 6
+
+[routes.gemini_helium]
+enabled = true
+provider = "gemini"
+model = "gemini-helium"
+family = "gemini"
+credential_env = "MODELVERSE_RUNTIME_GEMINI_API_KEY"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+pricing_tier = "free_unconfirmed"
+supports_json_mode = true
+supports_vision = true
+supports_chat_template_kwargs = false
+max_context_tokens = 128000
+rpm_limit = 15
+daily_request_limit = 200
+
+[routes.nim_super]
+enabled = true
+provider = "nvidia"
+model = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+family = "nemotron"
+credential_env = "MODELVERSE_RUNTIME_NVIDIA_API_KEY"
+base_url = "https://integrate.api.nvidia.com/v1/chat/completions"
+pricing_tier = "free_unconfirmed"
+supports_json_mode = true
+supports_vision = true
+supports_chat_template_kwargs = true
+max_context_tokens = 128000
+rpm_limit = 20
+daily_request_limit = 250
+
+[routes.nim_ultra]
+enabled = true
+provider = "nvidia"
+model = "nvidia/nemotron-3-ultra-550b-a55b"
+family = "nemotron"
+credential_env = "MODELVERSE_RUNTIME_NVIDIA_API_KEY"
+base_url = "https://integrate.api.nvidia.com/v1/chat/completions"
+pricing_tier = "free_unconfirmed"
+supports_json_mode = true
+supports_vision = false
+supports_chat_template_kwargs = true
+max_context_tokens = 128000
+rpm_limit = 20
+daily_request_limit = 250
+
+[routes.groq_gptoss]
+enabled = true
+provider = "groq"
+model = "openai/gpt-oss-120b"
+family = "gpt-oss"
+credential_env = "MODELVERSE_RUNTIME_GROQ_API_KEY"
+base_url = "https://api.groq.com/openai/v1/chat/completions"
+pricing_tier = "free_unconfirmed"
+supports_json_mode = true
+supports_vision = false
+supports_chat_template_kwargs = false
+max_context_tokens = 65536
+rpm_limit = 20
+daily_request_limit = 250
+
+[routes.groq_qwen]
+enabled = true
+provider = "groq"
+model = "qwen/qwen3.8-27b"
+family = "qwen"
+credential_env = "MODELVERSE_RUNTIME_GROQ_API_KEY"
+base_url = "https://api.groq.com/openai/v1/chat/completions"
+pricing_tier = "free_unconfirmed"
+supports_json_mode = true
+supports_vision = false
+supports_chat_template_kwargs = false
+max_context_tokens = 65536
+rpm_limit = 20
+daily_request_limit = 250
+
+# Disabled by default until account entitlement and zero-price metadata are confirmed.
+[routes.openrouter_free]
+enabled = false
+provider = "openrouter"
+model = "meta-llama/llama-3.3-70b-instruct:free"
+family = "llama"
+credential_env = "MODELVERSE_RUNTIME_OPENROUTER_API_KEY"
+base_url = "https://openrouter.ai/api/v1/chat/completions"
+pricing_tier = "disabled_unconfirmed"
+supports_json_mode = false
+supports_vision = false
+supports_chat_template_kwargs = false
+max_context_tokens = 32768
+rpm_limit = 10
+daily_request_limit = 50
+
+[routes.cloudflare_free]
+enabled = false
+provider = "cloudflare"
+model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+family = "llama"
+credential_env = "MODELVERSE_RUNTIME_CLOUDFLARE_API_TOKEN"
+account_id_env = "MODELVERSE_RUNTIME_CLOUDFLARE_ACCOUNT_ID"
+base_url = "https://api.cloudflare.com/client/v4"
+pricing_tier = "disabled_unconfirmed"
+supports_json_mode = false
+supports_vision = false
+supports_chat_template_kwargs = false
+max_context_tokens = 32768
+rpm_limit = 10
+daily_request_limit = 50

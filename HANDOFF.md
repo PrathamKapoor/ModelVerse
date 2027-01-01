@@ -57,3 +57,14 @@ The release branch descends directly from the published Dissentra commit `e41003
 - **Verification:** `pytest` **`132 passed, 0 failed, 0 skipped`** (`MODELVERSE_LIVE_MCP=1`), CI `53152407390` **3/3 green** (Ubuntu, Windows, loopback container), `96/96` metamorphic numeric matrix (`numeric_challenge.py`), `23/23` Quorum, `T25` recovery, live 6-case free NVIDIA evaluation (`evidence/rc51-challenge-report.json`), `verify_rc51_showcase.cjs` exit `0` across 6 widths (`320..1920`) + `200%` zoom + WAI-ARIA tablists + `44px` targets.
 - **Seven-worker RC5.1 ledger:** `engineering/rc51-worker-ledger.json` (**6/7 succeeded**: `nim_1`–`nim_4`, `adaption_2` DeepSeek `$0.0023514`, W7 Codex Sol Medium; `adaption_1` GLM-5.2 hit output cap `$0.0128212`, recorded honestly).
 - **Owner gate (`R-R5-03`):** Root `LICENSE` intentionally not auto-applied; owner must confirm Challenge 02 terms/cutoff and submit the portal entry.
+
+## ModelVerse 1.0 RC5.3 Continuation
+
+- Branch `modelverse-rc5.3` descends directly from `modelverse-rc5.2` (`fd47707834ef30ee723077cffd6da8bb1123c932`, CI `53156668344` 3/3 green).
+- **Live public replay unchanged:** `https://modelverse.prathkap.in/` intentionally continues serving qualified RC5.2 (`dpl_AoPmD6Ttvng3XGdNyeM2e44iqweX`) until real `MODELVERSE_RUNTIME_*` credentials qualify live free runtime inference.
+- **Release summary & truthful readiness matrix:** [`RELEASE-RC53.md`](RELEASE-RC53.md).
+- **Key additions:**
+  - Two-plane isolation: `models.toml` (development workers) vs `runtime-models.toml` + `dissentra/runtime_providers.py` (`MODELVERSE_RUNTIME_*` only, hard zero-cost enforcement, no Adaption/Cerebras, allowlisted HTTPS hosts, zero redirects, `chat_template_kwargs` restricted to NVIDIA NIM, SQLite `modelverse_runtime_quota` store, canonical family dedup, `None` for unknown usage).
+  - Redacted endpoints `GET /v1/runtime/routes` and `GET /v1/runtime/sample`, plus local Connections view table.
+  - RC5.2 audit correctness closure (`N01–N09`, `N12`, `N14`, `N15`) and concurrency-safe `test_review_ack_cannot_erase_concurrent_revision_lineage`.
+- **Owner actions remaining:** Supply `MODELVERSE_RUNTIME_*` keys for live qualification, choose root `LICENSE`, verify Challenge 02 portal cutoff/fields, and submit. `G7` public multi-user inference remains **HOLD**.

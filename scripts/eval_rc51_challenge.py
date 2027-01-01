@@ -74,6 +74,9 @@ def _eval_deterministic(cases: list[dict]) -> list[dict]:
     return rows
 
 
+NEUTRAL_OBJECTIVE = "Evaluate the candidates strictly against the supplied evidence and hard constraints. Report the supported selection or abstain when unresolved."
+
+
 async def _eval_live_arms(cases: list[dict], live_consent: bool) -> tuple[list[dict], dict]:
     if not live_consent:
         return [], {"status": "not_run", "reason": "Pass --live-consent to run matched live free NVIDIA routes."}
@@ -107,8 +110,8 @@ async def _eval_live_arms(cases: list[dict], live_consent: bool) -> tuple[list[d
                 ):
                     t0 = time.monotonic()
                     body = {
-                        "title": f"Eval {case['id']} ({arm})",
-                        "objective": case["title"] + " Evaluate strictly against the supplied evidence and constraints.",
+                        "title": f"Evaluation case {case['id'].split('-')[0]}",
+                        "objective": NEUTRAL_OBJECTIVE,
                         "candidates": case["candidates"],
                         "constraints": case["constraints"],
                         "sources": case["sources"],

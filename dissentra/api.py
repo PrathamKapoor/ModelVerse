@@ -666,13 +666,41 @@ def create_app(data_dir=None, providers=None, blackboard=None):
                 )
             return present(run)
 
+    @app.get("/v1/runtime/routes")
+    async def runtime_routes():
+        """RC5.3: Redacted status matrix for the isolated free product runtime plane."""
+        from .runtime_providers import FreeRuntimeRegistry, RuntimeQuotaStore
+        reg = FreeRuntimeRegistry(ROOT, quota_store=RuntimeQuotaStore(store))
+        return {
+            "profile": "free_runtime",
+            "zero_cost_enforced": True,
+            "allow_paid_fallback": False,
+            "routes": reg.status_matrix(),
+        }
+
+    @app.get("/v1/runtime/sample")
+    async def runtime_sample():
+        """RC5.3: Curated bounded synthetic dossier schema for live-sample mode."""
+        return {
+            "id": "sample-procurement-v1",
+            "title": "Curated 3-vendor procurement sample",
+            "synthetic": True,
+            "note": "Fixed server-side synthetic corpus for safe free-runtime demonstration.",
+            "constraints": [
+                {"metric": "cost", "op": "<=", "value": 100, "unit": "USD"},
+            ],
+            "candidates": ["VendorA", "VendorB"],
+        }
+
     @app.post("/v1/runs/{run_id}/revise", status_code=202)
     async def revise(run_id: str, spec: RevisionInput):
-        # F04: serialize with review on the same run lock!
+        # F04 / N04: serialize with review AND block revision while parent has pending Irys sync!
         async with get_run_lock(run_id):
             parent = find(run_id)
             if parent["version"] != spec.version or parent["status"] in ACTIVE or run_id in review_jobs:
                 raise HTTPException(409, "Wait for the current execution checkpoint before revising.")
+            if (parent.get("irys") or {}).get("status") == "pending" or store.list_outbox(run_id=run_id, state="pending"):
+                raise HTTPException(409, "Complete pending Blackboard acknowledgement for the parent version before revising.")
             try:
                 body = RunInput.model_validate({**parent["request"], "objective": spec.objective or parent["objective"],
                                   "sources": [*parent["request"]["sources"], *[item.model_dump() for item in spec.additional_sources]],

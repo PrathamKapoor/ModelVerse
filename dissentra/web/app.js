@@ -255,14 +255,17 @@ function testResult(result) {
 }
 
 async function renderConnections(token) {
-  const data = await api("/v1/connections");
+  const [data, runtime] = await Promise.all([
+    api("/v1/connections"),
+    api("/v1/runtime/routes").catch(() => null),
+  ]);
   if (marker !== token) return;
   main.replaceChildren(...connectionsView(data, {test: (id, request, control) => busy(control, async () => {
     const result = await api(`/v1/connections/${encodeURIComponent(id)}/test`, {data: request});
     if (marker !== token) return;
     await renderConnections(token);
     feedback(testResult(result), ["failed", "blocked", "unavailable", "error"].includes(result?.status));
-  })}));
+  })}, runtime));
 }
 
 async function dispatchRoute(focus = false) {

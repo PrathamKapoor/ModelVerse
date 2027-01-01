@@ -139,19 +139,24 @@ def test_review_ack_cannot_erase_concurrent_revision_lineage(tmp_path):
             return await super().sync(run)
 
     board = SlowReview()
-    with make_client(tmp_path, board=board) as client, ThreadPoolExecutor(max_workers=1) as pool:
+    with make_client(tmp_path, board=board) as client, ThreadPoolExecutor(max_workers=2) as pool:
         created = client.post("/v1/runs", json=payload(consent=True)).json()
         run = terminal(client, created["id"])
         approve = pool.submit(client.post, f"/v1/runs/{run['id']}/review", json={
             "version": 1, "decision": "approve", "reason": "Concurrent fixture review."
         })
         request = {"version": 1, "objective": "Evaluate the vendors after new operational constraints.", "consent": False}
+        revise = None
         try:
             assert board.in_flight.wait(2)
-            revision = client.post(f"/v1/runs/{run['id']}/revise", json=request)
+            revise = pool.submit(client.post, f"/v1/runs/{run['id']}/revise", json=request)
+            assert not revise.done()
         finally:
             board.release.set()
-        assert approve.result(timeout=5).status_code == 200
+        approve_resp = approve.result(timeout=5)
+        assert approve_resp.status_code == 200
+        assert approve_resp.json()["irys"]["status"] == "synced"
+        revision = revise.result(timeout=5)
         if revision.status_code == 409:
             revision = client.post(f"/v1/runs/{run['id']}/revise", json=request)
         assert revision.status_code == 202
