@@ -74,7 +74,7 @@ const pagesHtml = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#E2E2E2">
 <meta name="description" content="ModelVerse transforms independent AI perspectives and evidence into accountable decisions you can inspect, challenge, and reopen.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self'">
 <title>ModelVerse — Think Together</title>
 <link rel="icon" type="image/svg+xml" href="./mark.svg">
 <link rel="stylesheet" href="./assets/app.css">
