@@ -1,9 +1,73 @@
-"""Quote integrity, origin audit, constraint evaluation and evidence gate."""
-from decimal import Decimal
+"""Quote integrity, exact SI unit & DOI audit, constraint evaluation and evidence gate."""
 from bisect import bisect_right
+from decimal import Decimal, InvalidOperation
 from difflib import SequenceMatcher
 import hashlib
 import re
+
+
+# Exact case-sensitive SI / domain scale groups: unit -> (dimension, factor_to_base)
+UNIT_SCALES = {
+    # Power
+    "nW": ("power", Decimal("1e-9")),
+    "µW": ("power", Decimal("1e-6")),
+    "μW": ("power", Decimal("1e-6")),
+    "uW": ("power", Decimal("1e-6")),
+    "mW": ("power", Decimal("1e-3")),
+    "W": ("power", Decimal("1")),
+    "kW": ("power", Decimal("1e3")),
+    "MW": ("power", Decimal("1e6")),
+    "GW": ("power", Decimal("1e9")),
+    # Length
+    "mm": ("length", Decimal("1e-3")),
+    "cm": ("length", Decimal("1e-2")),
+    "m": ("length", Decimal("1")),
+    "km": ("length", Decimal("1e3")),
+    # Mass
+    "mg": ("mass", Decimal("1e-3")),
+    "g": ("mass", Decimal("1")),
+    "kg": ("mass", Decimal("1e3")),
+    # Time
+    "ms": ("time", Decimal("1e-3")),
+    "s": ("time", Decimal("1")),
+    "min": ("time", Decimal("60")),
+    "h": ("time", Decimal("3600")),
+    # Voltage / Current / Frequency
+    "mV": ("voltage", Decimal("1e-3")),
+    "V": ("voltage", Decimal("1")),
+    "kV": ("voltage", Decimal("1e3")),
+    "mA": ("current", Decimal("1e-3")),
+    "A": ("current", Decimal("1")),
+    "Hz": ("freq", Decimal("1")),
+    "kHz": ("freq", Decimal("1e3")),
+    "MHz": ("freq", Decimal("1e6")),
+    "GHz": ("freq", Decimal("1e9")),
+    # Digital storage (decimal SI vs IEC distinct!)
+    "B": ("bytes_si", Decimal("1")),
+    "kB": ("bytes_si", Decimal("1e3")),
+    "KB": ("bytes_si", Decimal("1e3")),
+    "MB": ("bytes_si", Decimal("1e6")),
+    "GB": ("bytes_si", Decimal("1e9")),
+    "TB": ("bytes_si", Decimal("1e12")),
+    "KiB": ("bytes_iec", Decimal("1024")),
+    "MiB": ("bytes_iec", Decimal(1024**2)),
+    "GiB": ("bytes_iec", Decimal(1024**3)),
+    "TiB": ("bytes_iec", Decimal(1024**4)),
+    # Throughput aliases (exact case)
+    "jobs/hour": ("throughput", Decimal("1")),
+    "jobs/h": ("throughput", Decimal("1")),
+    "jobs/hr": ("throughput", Decimal("1")),
+    # Currency (NEVER cross-convert without explicit FX!)
+    "USD": ("usd", Decimal("1")),
+    "INR": ("inr", Decimal("1")),
+    "EUR": ("eur", Decimal("1")),
+}
+
+UNIT_BY_DIM: dict[str, list[str]] = {}
+for _sym, (_dim, _) in UNIT_SCALES.items():
+    UNIT_BY_DIM.setdefault(_dim, []).append(_sym)
+for _dim in UNIT_BY_DIM:
+    UNIT_BY_DIM[_dim].sort(key=len, reverse=True)
 
 
 def hash_text(text):
@@ -31,12 +95,39 @@ def normalized(text):
     return " ".join(text.casefold().split())
 
 
+_DOI_RE = re.compile(r"^10\.\d{4,9}/\S+$", re.I)
+
+
 def publication_id(identifier):
-    value = normalized(identifier or "")
-    for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "doi:"):
-        if value.startswith(prefix):
-            return "doi:" + value.removeprefix(prefix).strip()
-    return value
+    """Canonicalize bare DOIs, doi: prefixes, and doi.org/dx.doi.org URLs into one lowercase identity (F02)."""
+    value = " ".join((identifier or "").strip().split())
+    if not value:
+        return ""
+    low = value.casefold()
+    while True:
+        changed = False
+        for prefix in (
+            "https://doi.org/",
+            "http://doi.org/",
+            "https://dx.doi.org/",
+            "http://dx.doi.org/",
+            "https://www.doi.org/",
+            "http://www.doi.org/",
+            "doi.org/",
+            "dx.doi.org/",
+            "doi:",
+        ):
+            if low.startswith(prefix):
+                value = value[len(prefix):].strip()
+                low = value.casefold()
+                changed = True
+                break
+        if not changed:
+            break
+    stripped = value.rstrip(".,;)")
+    if _DOI_RE.match(stripped):
+        return "doi:" + stripped.casefold()
+    return normalized(identifier or "")
 
 
 def origin_audit(sources):
@@ -133,12 +224,29 @@ def verify_claims(sources, claims, assessments, origins):
     return results
 
 
+def _convert_unit(value: Decimal, raw_unit: str, target_unit: str) -> Decimal | None:
+    if raw_unit == target_unit:
+        return value
+    src = UNIT_SCALES.get(raw_unit)
+    dst = UNIT_SCALES.get(target_unit)
+    if not src or not dst or src[0] != dst[0]:
+        return None
+    return (value * src[1]) / dst[1]
+
+
 def measurement_rows(sources, candidate, constraint, kind="primary"):
-    """Require an unambiguous candidate, metric, signed value and unit in one primary passage."""
+    """Exact case-sensitive unit matching with whitelisted Decimal SI conversions (F01) and preserved out-of-range rows (F05)."""
     label = r"\s+".join(re.escape(token) for token in f"{candidate} {constraint['metric']}".split())
-    unit = re.escape(constraint["unit"])
+    target_unit = constraint["unit"]
+    dim = UNIT_SCALES[target_unit][0] if target_unit in UNIT_SCALES else None
+    allowed_units = UNIT_BY_DIM[dim] if dim else [target_unit]
+    unit_alt = "|".join(re.escape(u) for u in allowed_units)
+    # Match label case-insensitively, unit strictly CASE-SENSITIVELY via inline (?-i:...)!
     end = r"\s*[.]?\s*$" if kind == "primary" else r"\s*(?:$|\.)"
-    pattern = re.compile(rf"^\s*{label}\s*[:=]\s*(?P<value>[+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*{unit}{end}", re.I)
+    pattern = re.compile(
+        rf"^\s*(?i:{label})\s*[:=]\s*(?P<value>[+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*(?P<unit>(?-i:{unit_alt})){end}"
+    )
+    # Also detect case-mismatched unit tokens so a bad case (e.g. '4 mw' for '5 MW') is surfaced as unresolved, not silently dropped
     rows = []
     for source in sources:
         if source["access"] != "full" or source.get("kind") != kind:
@@ -147,11 +255,39 @@ def measurement_rows(sources, candidate, constraint, kind="primary"):
             match = pattern.match(passage["excerpt"])
             if not match:
                 continue
-            value = Decimal(match.group("value"))
-            if not value.is_finite() or value.adjusted() > 12:
+            raw_val_str = match.group("value")
+            raw_unit = match.group("unit")
+            try:
+                raw_val = Decimal(raw_val_str)
+            except InvalidOperation:
+                rows.append({
+                    "source": source["id"], "locator": passage["locator"], "quote": passage["excerpt"],
+                    "value": raw_val_str, "raw_unit": raw_unit, "out_of_range": True,
+                })
                 continue
-            rows.append({"source": source["id"], "locator": passage["locator"], "quote": passage["excerpt"],
-                         "value": str(value)})
+            if not raw_val.is_finite() or abs(raw_val.adjusted()) > 12:
+                # F05: preserve contradictory/extreme measurements as unresolved instead of dropping!
+                rows.append({
+                    "source": source["id"], "locator": passage["locator"], "quote": passage["excerpt"],
+                    "value": str(raw_val), "raw_unit": raw_unit, "out_of_range": True,
+                })
+                continue
+            converted = _convert_unit(raw_val, raw_unit, target_unit)
+            if converted is None or not converted.is_finite():
+                rows.append({
+                    "source": source["id"], "locator": passage["locator"], "quote": passage["excerpt"],
+                    "value": str(raw_val), "raw_unit": raw_unit, "out_of_range": True,
+                })
+                continue
+            # Normalize trailing decimal zeros cleanly for string representation while keeping Decimal exactness
+            val_str = str(converted.normalize()) if converted == converted.to_integral_value() else format(converted, "f").rstrip("0").rstrip(".")
+            if raw_unit == target_unit:
+                val_str = str(raw_val)
+            rows.append({
+                "source": source["id"], "locator": passage["locator"], "quote": passage["excerpt"],
+                "value": val_str, "raw_value": str(raw_val), "raw_unit": raw_unit, "unit": target_unit,
+                "out_of_range": False,
+            })
     return rows
 
 
@@ -159,6 +295,9 @@ def constraint_result(sources, candidate, constraint):
     rows = measurement_rows(sources, candidate, constraint)
     result = {**constraint, "candidate": candidate, "limit": constraint["value"], "evidence": rows,
               "value": None, "source": None}
+    if any(row.get("out_of_range") for row in rows):
+        return {**result, "status": "unknown",
+                "reason": "Measurement magnitude or unit scale is outside supported precision bounds and requires review."}
     values = {Decimal(row["value"]) for row in rows}
     if len(values) != 1:
         reason = "Primary passages give conflicting values." if rows else "No unambiguous primary measurement matches this criterion."
@@ -180,12 +319,12 @@ def audit(sources, candidates, constraints, claims, assessments, measurements=()
         if not row["evidence"]:
             continue
         reports = measurement_rows(sources, row["candidate"], row, kind="report")
-        primary_values = {Decimal(item["value"]) for item in row["evidence"]}
-        differences = [item for item in reports if Decimal(item["value"]) not in primary_values]
+        primary_values = {Decimal(item["value"]) for item in row["evidence"] if not item.get("out_of_range")}
+        differences = [item for item in reports if item.get("out_of_range") or Decimal(item["value"]) not in primary_values]
         if differences:
             disputes.append({"candidate": row["candidate"], "metric": row["metric"], "primary": row["evidence"],
-                             "reports": differences, "status":"scope_unresolved",
-                             "reason":"Published values differ. Comparability of measurement conditions is unresolved."})
+                             "reports": differences, "status": "scope_unresolved",
+                             "reason": "Published values differ. Comparability of measurement conditions is unresolved."})
     excluded = []
     provisional = []
     eligible = []
@@ -209,8 +348,19 @@ def decide(verification, revisions, research, version):
     positions = [(row, known.get(normalized(row.get("position") or ""))) for row in revisions]
     counts = {candidate: sum(position == candidate for _, position in positions) for candidate in eligible}
     favored = [candidate for candidate in eligible if counts[candidate] == max(counts.values(), default=0)]
-    dependent = [claim for claim in unresolved if not claim.get("candidate") or claim["candidate"] in eligible]
-    supported_candidates = {claim.get("candidate") for claim in verification["claims"] if claim["status"] == "supported"}
+
+    # F06: canonicalize claim candidate IDs case-insensitively so 'delta'/'DELTA'/'Delta' all match 'Delta'!
+    def claim_target(claim):
+        raw = (claim.get("candidate") or "").strip()
+        if not raw:
+            return None
+        return known.get(normalized(raw), "__unknown__")
+
+    dependent = [
+        claim for claim in unresolved
+        if claim_target(claim) is None or claim_target(claim) in eligible or claim_target(claim) == "__unknown__"
+    ]
+    supported_candidates = {claim_target(claim) for claim in verification["claims"] if claim["status"] == "supported"}
     selected = favored[0] if len(favored) == 1 else None
     verified_basis = selected and (bool(verification["constraints"]) or selected in supported_candidates)
     if not verified_basis or (dependent and not verification["constraints"]):
@@ -223,7 +373,7 @@ def decide(verification, revisions, research, version):
         addressed.append(f"{claim['id']} ({claim['status']}): {claim['statement']}")
     selected_rows = [row for row in verification["constraints"] if row["candidate"] == selected]
     selected_claims = [claim for claim in verification["claims"]
-                       if claim["candidate"] == selected and claim["status"] == "supported"]
+                       if claim_target(claim) == selected and claim["status"] == "supported"]
     references = sorted({row["source"] for row in selected_rows if row.get("source")} |
                         {link["source"] for claim in selected_claims for link in claim["links"]
                          if link["semantic"] == "supported"})

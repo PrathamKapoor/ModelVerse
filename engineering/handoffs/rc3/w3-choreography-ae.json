@@ -1,0 +1,22 @@
+{
+  "task_id": "RC3-W3-CHOREOGRAPHY-AE",
+  "packet": "w3-choreography-ae",
+  "slot": "adaption_2",
+  "account_ref": "ADAPTION_2_API_KEY",
+  "requested_model": "deepseek-v4.1-flash-1017",
+  "effective_model": "deepseek-v4.1-flash-1017",
+  "started_at": "2027-01-01T09:23:00.393623+00:00",
+  "completed_at": "2027-01-01T09:23:06.194081+00:00",
+  "latency_seconds": 5.81,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 389,
+  "output_tokens": 1447,
+  "provider_reported_usd": "0.001426887",
+  "estimated_tariff_usd": "0.0018531",
+  "context_sha256": "3da99972f6248e9a2ffb35c38cc927f98dafbd72ed4264f571ecbd84208d8e59",
+  "output_sha256": "7e4712226317129bc96de4dca04b4b6514a7126637aae49c078f75194f120c18",
+  "image_count": 0,
+  "output": "{\"clip_a_beats\":[{\"f\":0,\"beat\":\"supported dock entry starts; ease-in\"},{\"f\":36,\"beat\":\"notice/anticipation lean; hold 24f\"},{\"f\":84,\"beat\":\"belt stop at center; hold 24f\"},{\"f\":112,\"beat\":\"inspection nod/blink; hold 20f\"},{\"f\":144,\"beat\":\"supported exit dock; hold 24f\"}],\"clip_e_beats\":[{\"f\":0,\"beat\":\"v1 intact; hold 24f\"},{\"f\":32,\"beat\":\"new contradicting tile rolls in; hold 24f\"},{\"f\":64,\"beat\":\"mascot surprise hop; hold 24f\"},{\"f\":96,\"beat\":\"mechanical lift pillar elevates v2 slab above v1; hold 24f\"},{\"f\":128,\"beat\":\"hold v2 above v1; hold 64f\"}]}"
+}

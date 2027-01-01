@@ -122,8 +122,12 @@ class Runner:
                     return result
                 instruction += "\nThe previous response did not validate. Keep prose brief (one sentence per string) and use only the exact JSON types required."
             except ProviderError as error:
-                prior = run["invocations"][-1] if run["invocations"] else {}
-                if prior.get("key") == key and prior.get("reservation_id") and prior["status"] == "unknown":
+                # F03: inspect ONLY attempts belonging to THIS key (never a free sibling!)
+                own = [item for item in run["invocations"] if item.get("key") == key]
+                latest = own[-1] if own else {}
+                route = self.providers.routes.get(slot) if hasattr(self.providers, "routes") else None
+                is_metered = bool(latest.get("reservation_id")) or (route is not None and getattr(route, "cost_status", "free") != "free")
+                if is_metered and latest.get("status") in {"pending", "unknown", "failed"}:
                     return None
                 if error.code not in {"rate_limit", "provider_unavailable"} or retry:
                     return None
@@ -258,11 +262,18 @@ class Runner:
             raise Pause("corpus_required", "Add sources before running evidence verification.")
         if mode == "vote" and not spec["candidates"]:
             raise Pause("candidates_required", "Supply finite candidates before running a majority vote.")
-        try:
-            for slot in spec["seats"]:
-                self.providers.admit(slot, spec["allow_unknown_cost"])
-        except ProviderError as exc:
-            raise Pause(exc.code, str(exc)) from None
+        # F07: Persistence-only recovery (e.g. pending Blackboard approval sync) must NOT require provider credentials!
+        persistence_only = (
+            bool(run.get("persistence_only"))
+            or bool(run.get("error") and run["error"].get("code") == "irys_pending")
+            or (run.get("decision") is not None and (mode not in VERIFIED_MODES or "verification" in artifacts))
+        )
+        if not persistence_only:
+            try:
+                for slot in spec["seats"]:
+                    self.providers.admit(slot, spec["allow_unknown_cost"])
+            except ProviderError as exc:
+                raise Pause(exc.code, str(exc)) from None
 
         self.phase(run, "research", "Framing the investigation and indexing supplied sources.")
         brief = run["brief"]
@@ -406,7 +417,7 @@ class Runner:
                 raise Pause("irys_pending", "Blackboard did not acknowledge the dossier.", "partial")
             event(run, "irys", f"Blackboard revision {run['irys'].get('revision')} acknowledged.")
         if run["review"]:
-            run.update(status="completed", phase="decision", error=None)
+            run.update(status="completed", phase="decision", error=None, persistence_only=False)
         elif run["decision"]["verdict"] == "blocked":
             run.update(status="blocked", phase="decision")
         else:

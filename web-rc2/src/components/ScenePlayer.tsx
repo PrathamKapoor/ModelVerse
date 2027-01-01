@@ -5,9 +5,10 @@ import type { SceneManifestItem } from "../types/modelverse";
 interface ScenePlayerProps {
   scene: SceneManifestItem;
   priority?: boolean;
+  className?: string;
 }
 
-export function ScenePlayer({ scene, priority = false }: ScenePlayerProps) {
+export function ScenePlayer({ scene, priority = false, className = "" }: ScenePlayerProps) {
   const containerRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean>(() => {
@@ -90,7 +91,7 @@ export function ScenePlayer({ scene, priority = false }: ScenePlayerProps) {
   };
 
   return (
-    <figure className="scene-frame" ref={containerRef} aria-label={scene.altDescription}>
+    <figure className={`scene-frame ${className}`.trim()} ref={containerRef} aria-label={scene.altDescription}>
       <div className="scene-media">
         {!mediaFailed ? (
           <video
@@ -135,7 +136,7 @@ export function ScenePlayer({ scene, priority = false }: ScenePlayerProps) {
             aria-pressed={playing}
             aria-label={playing ? `Pause ${scene.title} animation` : `Play ${scene.title} animation`}
           >
-            {playing ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
+            {playing ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
             <span>{playing ? "Pause" : "Play"}</span>
           </button>
         )}

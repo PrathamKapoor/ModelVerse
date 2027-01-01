@@ -3,7 +3,7 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const {chromium} = require("playwright");
 
-const base = process.env.MODELVERSE_URL || "http://127.0.0.1:8767";
+const base = process.env.MODELVERSE_URL || "http://127.0.0.1:8765";
 const output = process.env.MODELVERSE_BROWSER_EVIDENCE || "evidence/modelverse-browser";
 const checks = [];
 const pageErrors = [];

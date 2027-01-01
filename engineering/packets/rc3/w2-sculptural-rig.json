@@ -1,0 +1,18 @@
+{
+  "task_id": "RC3-W2-SCULPTURAL-RIG",
+  "assigned_worker": "nim_2",
+  "base_sha": "67f5d0eeb09666416128db767fc8173ae22faffc",
+  "dependency": [],
+  "goal": "Specify exact upgraded sculptural toy proportions for V04/V05/V08: plump rounded vinyl mascot with expressive brows/cheeks/lilac hat nub, lilac-belt porcelain toy conveyor with entry/exit docks, seamless #E2E2E2 background.",
+  "constraints": [
+    "Blender 4.5.18 LTS EEVEE Next, AgX or Standard color management matched to #E2E2E2 sRGB.",
+    "NO floor grid, NO dark striped industrial belt, NO floating unsupported tiles.",
+    "Compact JSON only, max 400 words."
+  ],
+  "allowed_files": ["blender/geometry.py", "blender/materials.py"],
+  "read_only_files": [],
+  "output_schema": "JSON with mascot_proportions, conveyor_lilac_belt_spec, entry_exit_dock_spec, backdrop_exact_hex_calibration.",
+  "inference_budget": 1800,
+  "time_budget": 90,
+  "acceptance_gate": "Zero floor grid clash; grounded entry/exit docks."
+}

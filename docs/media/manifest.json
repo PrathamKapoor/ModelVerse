@@ -3,9 +3,9 @@
     "clip": "intake",
     "label": "clip-a-intake",
     "fps": 24,
-    "mp4_bytes": 218066,
-    "webm_bytes": 168789,
-    "poster_bytes": 16816,
+    "mp4_bytes": 364055,
+    "webm_bytes": 281394,
+    "poster_bytes": 14234,
     "within_budget": true,
     "mp4_stream": {
       "codec_name": "h264",
@@ -14,7 +14,7 @@
       "height": 720,
       "pix_fmt": "yuv420p",
       "r_frame_rate": "24/1",
-      "nb_frames": "120"
+      "nb_frames": "168"
     },
     "webm_stream": {
       "codec_name": "vp9",
@@ -29,9 +29,9 @@
     "clip": "independent",
     "label": "clip-b-independent",
     "fps": 24,
-    "mp4_bytes": 215705,
-    "webm_bytes": 149410,
-    "poster_bytes": 20998,
+    "mp4_bytes": 339074,
+    "webm_bytes": 227318,
+    "poster_bytes": 17912,
     "within_budget": true,
     "mp4_stream": {
       "codec_name": "h264",
@@ -40,7 +40,7 @@
       "height": 720,
       "pix_fmt": "yuv420p",
       "r_frame_rate": "24/1",
-      "nb_frames": "120"
+      "nb_frames": "168"
     },
     "webm_stream": {
       "codec_name": "vp9",
@@ -55,9 +55,9 @@
     "clip": "challenge",
     "label": "clip-c-challenge",
     "fps": 24,
-    "mp4_bytes": 266791,
-    "webm_bytes": 220823,
-    "poster_bytes": 19512,
+    "mp4_bytes": 410429,
+    "webm_bytes": 323192,
+    "poster_bytes": 16504,
     "within_budget": true,
     "mp4_stream": {
       "codec_name": "h264",
@@ -66,7 +66,7 @@
       "height": 720,
       "pix_fmt": "yuv420p",
       "r_frame_rate": "24/1",
-      "nb_frames": "120"
+      "nb_frames": "168"
     },
     "webm_stream": {
       "codec_name": "vp9",
@@ -81,9 +81,9 @@
     "clip": "assemble",
     "label": "clip-d-assemble",
     "fps": 24,
-    "mp4_bytes": 211516,
-    "webm_bytes": 159422,
-    "poster_bytes": 18400,
+    "mp4_bytes": 366707,
+    "webm_bytes": 260499,
+    "poster_bytes": 15742,
     "within_budget": true,
     "mp4_stream": {
       "codec_name": "h264",
@@ -92,7 +92,7 @@
       "height": 720,
       "pix_fmt": "yuv420p",
       "r_frame_rate": "24/1",
-      "nb_frames": "120"
+      "nb_frames": "168"
     },
     "webm_stream": {
       "codec_name": "vp9",
@@ -107,9 +107,9 @@
     "clip": "reopen",
     "label": "clip-e-reopen",
     "fps": 24,
-    "mp4_bytes": 278510,
-    "webm_bytes": 198391,
-    "poster_bytes": 17586,
+    "mp4_bytes": 344879,
+    "webm_bytes": 219756,
+    "poster_bytes": 14974,
     "within_budget": true,
     "mp4_stream": {
       "codec_name": "h264",
@@ -118,7 +118,7 @@
       "height": 720,
       "pix_fmt": "yuv420p",
       "r_frame_rate": "24/1",
-      "nb_frames": "144"
+      "nb_frames": "192"
     },
     "webm_stream": {
       "codec_name": "vp9",

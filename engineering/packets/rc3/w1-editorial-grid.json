@@ -1,0 +1,18 @@
+{
+  "task_id": "RC3-W1-EDITORIAL-GRID",
+  "assigned_worker": "adaption_1",
+  "base_sha": "67f5d0eeb09666416128db767fc8173ae22faffc",
+  "dependency": [],
+  "goal": "Specify CSS Grid rules for ModelVerse RC3 asymmetric modular architectural layout (V01, V02, V03): zero repeating wallpaper grid, joined unequal cells, frameless #E2E2E2 hero art plane, mobile 390px reflow.",
+  "constraints": [
+    "Locked palette: canvas #E2E2E2, surface #F5F5F5, ink #171717, grid #B4B4B4, muted #55555B, lavender #DCD0FF, lilac #B8A2F0, violet #8E6BD8, deep-violet #7350C2.",
+    "No rounded black hero video card box; video background dissolves seamlessly into #E2E2E2 grid cell with discreet floating pause/caption.",
+    "Keep answer under 450 words; no preamble."
+  ],
+  "allowed_files": ["web-rc2/src/styles/app.css"],
+  "read_only_files": [],
+  "output_schema": "Compact JSON: desktop_grid_template, hero_cell_spans, mobile_grid_template, outline_rules, contrast_pairs_to_verify.",
+  "inference_budget": 4200,
+  "time_budget": 120,
+  "acceptance_gate": "Eliminates wallpaper grid and black player card."
+}

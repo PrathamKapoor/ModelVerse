@@ -8,11 +8,13 @@ import { ScenePlayer } from "./components/ScenePlayer";
 import { RecordedReplay } from "./components/RecordedReplay";
 
 const replayData = rawReplay as unknown as ReplayDataset;
+// V07: Stage A lives ONLY in the Hero! Story unfolds B -> C -> D -> E cleanly below.
+const STORY_SCENES = SCENE_MANIFEST.filter((s) => s.id !== "intake");
 
 export function App() {
-  const [selectedSceneId, setSelectedSceneId] = useState(SCENE_MANIFEST[0].id);
+  const [selectedSceneId, setSelectedSceneId] = useState(STORY_SCENES[0].id);
   const heroScene = SCENE_MANIFEST[0];
-  const activeScene = SCENE_MANIFEST.find((s) => s.id === selectedSceneId) ?? SCENE_MANIFEST[0];
+  const activeScene = STORY_SCENES.find((s) => s.id === selectedSceneId) ?? STORY_SCENES[0];
 
   const v1 = replayData.versions[0];
   const dispute = v1.disputes[0];
@@ -27,224 +29,204 @@ export function App() {
 
       <SiteNav />
 
-      <main id="main" tabIndex={-1}>
-        {/* Hero Stage */}
-        <section className="hero-band" aria-labelledby="hero-title">
-          <div className="shell hero-grid">
-            <div className="hero-copy">
-              <span className="hero-tag">
-                <span className="hero-tag-dot" aria-hidden="true" />
-                <span>ModelVerse 1.0 RC2 · The Decision Factory</span>
-              </span>
-
-              <h1 className="hero-headline" id="hero-title">
-                THINK
-                <br />
-                TOGETHER.
+      <main id="main" tabIndex={-1} className="arch-frame">
+        {/* V01 / V02 / V03: Frameless Editorial Hero Grid — unified judge hook */}
+        <section className="hero-grid" aria-labelledby="hero-title">
+          <div className="hero-copy-cell">
+            <div>
+              <p className="proof-label" style={{ margin: "0 0 12px", color: "var(--mv-deep-violet)" }}>
+                Recorded synthetic case · THINK TOGETHER
+              </p>
+              <h1 className="hero-headline" id="hero-title" style={{ fontSize: "clamp(2.55rem, 4.9vw, 4.35rem)" }}>
+                Why did this approval reopen?
               </h1>
-
-              <p className="hero-sub">
-                Six configured model seats. One accountable decision.
+              <p className="hero-value">
+                Bram passed at <strong>212 jobs/hr</strong> (200 min) — then a second lab measured <strong>192</strong>.
               </p>
+            </div>
 
-              <p className="hero-desc">
-                ModelVerse turns independent AI perspectives and cited primary evidence into decisions
-                you can inspect, challenge, and reopen. This public showcase replays a captured
-                synthetic investigation (3 recorded seats across 2 model families) — no API key needed.
+            <div className="hero-actions">
+              <a className="btn btn-primary" href="#replay-constraints">
+                <span>Compare the measurements</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+              <a className="btn-link" href="#setup">
+                Local setup
+              </a>
+            </div>
+          </div>
+
+          <div className="hero-stage-cell">
+            <ScenePlayer scene={heroScene} priority />
+          </div>
+        </section>
+
+        {/* Joined Architectural Proof Metadata Strip */}
+        <section className="proof-strip" aria-label="Recorded investigation metadata">
+          <div className="proof-cell proof-span-4">
+            <span className="proof-label">Workspace / replay</span>
+            <span className="proof-val">6 configured seats · 3 recorded (2 families)</span>
+          </div>
+          <div className="proof-cell proof-span-3">
+            <span className="proof-label">Living decision</span>
+            <span className="proof-val">v1 Approved → v2 Blocked</span>
+          </div>
+          <div className="proof-cell proof-span-3">
+            <span className="proof-label">Deterministic Quorum</span>
+            <span className="proof-val">
+              {replayData.quorumSuite.passed}/{replayData.quorumSuite.total} ({replayData.quorumSuite.holdoutPassed}/{replayData.quorumSuite.holdoutTotal} holdout)
+            </span>
+          </div>
+          <div className="proof-cell proof-span-2">
+            <span className="proof-label">Public mode</span>
+            <span className="proof-val">Read-only · No key</span>
+          </div>
+        </section>
+
+        {/* V07: Continuous Unfolding Narrative (B -> C -> D -> E, no duplicated Hero Clip A!) */}
+        <section className="story-band" id="factory" aria-labelledby="factory-heading">
+          <div className="story-intro-cell">
+            <div className="story-intro-left">
+              <h2 className="section-title" id="factory-heading">
+                How a decision gets assembled
+              </h2>
+              <p className="section-lead">
+                Stage A sits at intake above. Continue along the line to inspect independent openings,
+                origin deduplication, hard-constraint fit, and immutable reopening on Irys Blackboard.
               </p>
-
-              <div className="hero-actions">
-                <a className="btn btn-primary" href="#replay">
-                  <span>Explore the council</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </a>
-                <a className="btn" href="#setup">
-                  Local setup &amp; GitHub
-                </a>
-              </div>
             </div>
+            <div className="story-intro-right">
+              <span className="proof-label" style={{ color: "#362f4b" }}>Design principle</span>
+              <p style={{ margin: "6px 0 0", fontWeight: 600, fontSize: "0.95rem", color: "var(--mv-ink)" }}>
+                Agreement is never enough on its own. Primary evidence and hard limits govern every verdict.
+              </p>
+            </div>
+          </div>
 
-            <div className="hero-stage-wrap">
-              <ScenePlayer scene={heroScene} priority />
+          <div className="story-rails-cell" role="tablist" aria-label="Decision Factory chapters">
+            {STORY_SCENES.map((scene) => {
+              const selected = scene.id === activeScene.id;
+              return (
+                <button
+                  key={scene.id}
+                  type="button"
+                  role="tab"
+                  className="story-step-btn"
+                  aria-selected={selected}
+                  onClick={() => setSelectedSceneId(scene.id)}
+                >
+                  <span className="step-code">{scene.code}</span>
+                  <span>
+                    <span className="step-title">{scene.title}</span>
+                    <span className="step-meaning">{scene.meaning}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="story-stage-cell">
+            <ScenePlayer scene={activeScene} className="story-stage" />
+            <div className="story-action-bar">
+              <p>
+                <strong>Stage {activeScene.code}:</strong> {activeScene.meaning}
+              </p>
+              <a className="btn btn-sm" href={activeScene.evidenceHref}>
+                {activeScene.evidenceLabel}
+              </a>
             </div>
           </div>
         </section>
 
-        {/* Decision Factory Storyboard */}
-        <section className="band" id="factory" aria-labelledby="factory-heading">
-          <div className="shell">
-            <div className="section-header">
-              <div>
-                <h2 className="section-title" id="factory-heading">
-                  How a decision gets built
-                </h2>
-                <p className="section-lead">
-                  A factory assembling accountable decisions — not manufacturing robots. Step through
-                  each illustrative stage, then inspect the real recorded evidence underneath.
-                </p>
-              </div>
+        {/* Evidence Comparison (Joined Asymmetric Architectural Cells) */}
+        <section className="evidence-band" id="evidence" aria-labelledby="evidence-heading">
+          <div className="ev-head-cell">
+            <h2 className="section-title" id="evidence-heading" style={{ fontSize: "clamp(1.65rem, 2.8vw, 2.35rem)" }}>
+              Two reports. One origin.
+            </h2>
+            <p className="section-lead">
+              Two secondary briefs republished the same claim for Aster. Quorum deduplicated their root
+              before comparing against independent lab testing.
+            </p>
+          </div>
+          <div className="ev-dup-cell">
+            <span className="metric-kicker">S1 + S2 · 2 reports, 1 origin</span>
+            <div className="metric-value">
+              {reportVal}
+              <span className="metric-unit">jobs/hr</span>
             </div>
-
-            <div className="story-layout">
-              <div className="story-stepper" role="tablist" aria-label="Decision Factory scenes">
-                {SCENE_MANIFEST.map((scene) => {
-                  const selected = scene.id === activeScene.id;
-                  return (
-                    <button
-                      key={scene.id}
-                      type="button"
-                      role="tab"
-                      className="step-btn"
-                      aria-selected={selected}
-                      onClick={() => setSelectedSceneId(scene.id)}
-                    >
-                      <span className="step-code">{scene.code}</span>
-                      <span>
-                        <span className="step-title">
-                          {scene.title}
-                        </span>
-                        <span className="step-meaning">{scene.meaning}</span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div>
-                <ScenePlayer scene={activeScene} />
-                <div className="story-detail-bar">
-                  <p>
-                    <strong>Stage {activeScene.code}:</strong> {activeScene.meaning}
-                  </p>
-                  <a className="btn btn-sm" href={activeScene.evidenceHref}>
-                    {activeScene.evidenceLabel}
-                  </a>
-                </div>
-              </div>
+            <p style={{ margin: 0, fontSize: "0.9rem" }}>
+              Both cited <strong>OmniScale Bulletin Q3</strong>. Counted once toward corroboration.
+            </p>
+          </div>
+          <div className="ev-prim-cell">
+            <span className="metric-kicker">S3 · Independent Lab R-09 (primary)</span>
+            <div className="metric-value">
+              {primaryVal}
+              <span className="metric-unit">jobs/hr</span>
             </div>
+            <p style={{ margin: 0, fontSize: "0.9rem" }}>
+              Measured directly below the 200 floor, excluding Aster. Later, S4 measured Bram at 192 and reopened v1.
+            </p>
           </div>
         </section>
 
-        {/* Agreement vs Corroboration */}
-        <section className="band" id="evidence" aria-labelledby="evidence-heading">
-          <div className="shell">
-            <div className="section-header">
-              <div>
-                <h2 className="section-title" id="evidence-heading">
-                  Agreement is not corroboration
-                </h2>
-                <p className="section-lead">
-                  Two separate reports echoed the same bulletin for Aster. Quorum deduplicated their
-                  origin so one repeated claim could not outweigh an independent lab measurement.
-                </p>
-              </div>
-            </div>
-
-            <div className="evidence-pair">
-              <article className="metric-panel lavender-panel">
-                <span className="metric-kicker">S1 + S2 · 2 reports, 1 shared origin</span>
-                <div className="metric-value">
-                  {reportVal}
-                  <span className="metric-unit">jobs/hour</span>
-                </div>
-                <p style={{ margin: 0, fontSize: "0.92rem" }}>
-                  Both secondary briefs republished <strong>OmniScale Bulletin Q3</strong>.
-                  Counted once for corroboration.
-                </p>
-              </article>
-
-              <article className="metric-panel accent-panel">
-                <span className="metric-kicker">S3 · Independent Lab R-09 (primary)</span>
-                <div className="metric-value">
-                  {primaryVal}
-                  <span className="metric-unit">jobs/hour</span>
-                </div>
-                <p style={{ margin: 0, fontSize: "0.92rem" }}>
-                  Measured directly under a 48-hour fixed workload — below the 200 jobs/hour floor,
-                  so Aster was excluded. Later, S4 measured Bram at 192 jobs/hour and reopened v1.
-                </p>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        {/* Recorded Replay Workbench */}
+        {/* Real Read-Only Replay Workbench */}
         <RecordedReplay data={replayData} />
 
         {/* Verification & Local Setup */}
-        <section className="band" id="setup" aria-labelledby="setup-heading">
-          <div className="shell">
-            <div className="section-header">
-              <div>
-                <h2 className="section-title" id="setup-heading">
-                  Verification scope &amp; local setup
-                </h2>
-                <p className="section-lead">
-                  Public hosting remains read-only (G7 multi-user live inference stays on hold).
-                  Run the full FastAPI + SQLite + Irys Blackboard workspace locally on loopback.
-                </p>
-              </div>
+        <section className="verify-band" id="setup" aria-labelledby="setup-heading">
+          <div className="verify-left">
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <ShieldCheck size={18} aria-hidden="true" color="var(--mv-deep-violet)" />
+              <span className="proof-label" style={{ color: "var(--mv-ink)" }}>Qualification &amp; limits</span>
             </div>
+            <h2 className="section-title" id="setup-heading" style={{ fontSize: "clamp(1.6rem, 2.6vw, 2.25rem)" }}>
+              Read-only publicly. Full council locally.
+            </h2>
+            <p className="section-lead">
+              G7 multi-user hosted inference remains HOLD. All four strategies in the recorded one-case
+              comparison selected Bram; the {replayData.quorumSuite.passed}/{replayData.quorumSuite.total} deterministic suite is separate and covers {replayData.quorumSuite.holdoutTotal} holdout cases with {replayData.quorumSuite.hardConstraintViolations} hard-constraint violations.
+            </p>
+          </div>
 
-            <div className="verify-grid">
-              <article className="metric-panel">
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <ShieldCheck size={18} aria-hidden="true" color="var(--mv-deep-violet)" />
-                  <h3 style={{ margin: 0, fontFamily: "var(--mv-font-display)" }}>
-                    Deterministic Quorum Suite
-                  </h3>
-                </div>
-                <div className="metric-value">
-                  {replayData.quorumSuite.passed}/{replayData.quorumSuite.total}
-                  <span className="metric-unit">
-                    ({replayData.quorumSuite.holdoutPassed}/{replayData.quorumSuite.holdoutTotal} holdout)
-                  </span>
-                </div>
-                <p style={{ margin: 0, fontSize: "0.9rem", color: "var(--mv-muted)" }}>
-                  Hard-constraint violations: {replayData.quorumSuite.hardConstraintViolations}.
-                  Separate from live model runs: the recorded one-case comparison selected Bram across
-                  all four modes and does not establish statistical accuracy superiority.
-                </p>
-              </article>
-
-              <article className="metric-panel">
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <Layers size={18} aria-hidden="true" color="var(--mv-deep-violet)" />
-                  <h3 style={{ margin: 0, fontFamily: "var(--mv-font-display)" }}>
-                    Run locally (no public keys)
-                  </h3>
-                </div>
-                <pre className="code-block">
+          <div className="verify-right">
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Layers size={18} aria-hidden="true" color="var(--mv-deep-violet)" />
+              <h3 style={{ margin: 0, fontFamily: "var(--mv-font-display)", fontSize: "1.15rem" }}>
+                Run the local loopback workspace
+              </h3>
+            </div>
+            <pre className="code-block">
 {`git clone https://github.com/PrathamKapoor/ModelVerse.git
 cd ModelVerse
+git checkout modelverse-rc3
 python -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pip install -r requirements.lock.txt
 .\\.venv\\Scripts\\python.exe scripts\\install_blackboard.py
-.\\.venv\\Scripts\\python.exe -m modelverse`}
-                </pre>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                  <a
-                    className="btn btn-sm"
-                    href="https://github.com/PrathamKapoor/ModelVerse"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>Open repository</span>
-                    <ExternalLink size={13} aria-hidden="true" />
-                  </a>
-                </div>
-              </article>
+.\\.venv\\Scripts\\python.exe -m modelverse   # http://127.0.0.1:8765`}
+            </pre>
+            <div>
+              <a
+                className="btn btn-sm"
+                href="https://github.com/PrathamKapoor/ModelVerse"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>Open GitHub repository</span>
+                <ExternalLink size={13} aria-hidden="true" />
+              </a>
             </div>
           </div>
         </section>
-      </main>
 
-      <footer className="site-footer">
-        <div className="shell footer-row">
-          <span>ModelVerse 1.0 RC2 · Recorded synthetic procurement · Read-only public replay</span>
-          <a href="#top">Back to top</a>
-        </div>
-      </footer>
+        <footer className="site-footer">
+          <div className="footer-row">
+            <span>ModelVerse 1.0 RC3 · Recorded synthetic procurement · Read-only public replay</span>
+            <a href="#top">Back to top</a>
+          </div>
+        </footer>
+      </main>
     </>
   );
 }

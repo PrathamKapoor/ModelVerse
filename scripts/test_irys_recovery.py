@@ -66,15 +66,26 @@ def serve(root: Path, cutoff: str, ready_file: Path):
 def seed(root: Path) -> str:
     fixture = synthetic_run()
     spec = json.loads((ROOT / "fixtures" / "procurement.json").read_text(encoding="utf-8"))
+    # F08: Align seeded request sources with stored synthetic_run sources & populate decision artifact + digests
+    spec["sources"] = [
+        {
+            k: src[k]
+            for k in ("title", "text", "kind", "identifier", "origin", "origin_basis")
+            if k in src and src[k] is not None
+        }
+        for src in fixture["sources"]
+    ]
     spec.update(consent=True, max_seconds=120, max_total_tokens=250_000, spend_cap_credits="0")
     store = Store(root)
     run, inserted = store.create(spec, fixture["sources"])
     assert inserted
     for opening in fixture["artifacts"]["openings"]:
         opening.update(reason="Synthetic completed opening.", assumptions=[], claims=[])
-    run["artifacts"] = fixture["artifacts"]
     decision = {**fixture["decision"], "approval_required": True}
     decision["digest"] = digest(decision)
+    artifacts = {**fixture["artifacts"], "decision": decision}
+    run["artifacts"] = artifacts
+    run["artifact_digests"] = {name: digest(value) for name, value in artifacts.items()}
     run.update(decision=decision, verdict=decision["verdict"])
     store.save(run)
     return run["id"]

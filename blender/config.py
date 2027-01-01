@@ -1,13 +1,13 @@
-"""Shared configuration, locked palette, and hardware-aware presets for ModelVerse RC2."""
+"""Shared configuration, locked palette, and RC3 quality presets for ModelVerse Decision Factory."""
 from __future__ import annotations
 
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BLENDER_DIR = Path(__file__).resolve().parent
-CACHE_DIR = ROOT / ".dissentra" / "blender_cache"
+CACHE_DIR = ROOT / ".dissentra" / "blender_cache_rc3"
 OUTPUT_MEDIA_DIR = ROOT / "web-rc2" / "public" / "media"
-BLEND_FILE = BLENDER_DIR / "modelverse_factory.blend"
+BLEND_FILE = BLENDER_DIR / "modelverse_factory_rc3.blend"
 
 FPS = 24
 
@@ -22,9 +22,13 @@ PALETTE_HEX = {
     "lilac": "#B8A2F0",
     "violet": "#8E6BD8",
     "deep_violet": "#7350C2",
+    # Soft toy belt tones (replaces dark industrial charcoal slab!)
+    "belt_a": "#CFC4EC",
+    "belt_b": "#DFD7F4",
     # Semantic accents strictly for geometric evidence markers (NO orange)
     "semantic_ok": "#2E7D55",
-    "semantic_bad": "#9B2C3E",
+    "semantic_bad": "#A32D42",
+    "cheek": "#E5C9F2",
 }
 
 
@@ -41,26 +45,24 @@ def srgb_hex_to_linear(hex_color: str, alpha: float = 1.0) -> tuple[float, float
 
 PALETTE_LIN = {k: srgb_hex_to_linear(v) for k, v in PALETTE_HEX.items()}
 
-# Straight conveyor physical constants (meters, Y=depth, X=flow L->R, Z=up)
-CONVEYOR_LEN = 3.20       # center-to-center between rollers
-CONVEYOR_DEPTH = 0.92     # belt width along Y
-ROLLER_RADIUS = 0.21      # roller radius
-FOOT_HEIGHT = 0.14        # feet lift housing slightly off Z=0
-ROLLER_Z = FOOT_HEIGHT + ROLLER_RADIUS  # 0.35m center axis
-BELT_TOP_Z = ROLLER_Z + ROLLER_RADIUS + 0.025  # 0.585m top riding surface
+# Compact, chunky toy-engineered straight conveyor constants (meters)
+CONVEYOR_LEN = 2.60       # center-to-center between rollers (compact, sculptural!)
+CONVEYOR_DEPTH = 0.96     # generous belt depth along Y
+ROLLER_RADIUS = 0.23      # prominent chunky visible rollers
+FOOT_HEIGHT = 0.24        # visible sturdy pillar legs grounded at Z=0
+ROLLER_Z = FOOT_HEIGHT + ROLLER_RADIUS  # 0.47m center axis
+BELT_TOP_Z = ROLLER_Z + ROLLER_RADIUS + 0.028  # 0.728m riding surface
 
-# Clip frame counts (24fps, crisp 5-6s loops = 120-144 frames for smooth, fast, snappy loops)
+# Narrative pacing upgraded to 7.0s-8.0s @ 24fps (V11)
 CLIPS = {
-    "intake": {"code": "A", "frames": 120, "label": "clip-a-intake"},
-    "independent": {"code": "B", "frames": 120, "label": "clip-b-independent"},
-    "challenge": {"code": "C", "frames": 120, "label": "clip-c-challenge"},
-    "assemble": {"code": "D", "frames": 120, "label": "clip-d-assemble"},
-    "reopen": {"code": "E", "frames": 144, "label": "clip-e-reopen"},
+    "intake": {"code": "A", "frames": 168, "label": "clip-a-intake"},
+    "independent": {"code": "B", "frames": 168, "label": "clip-b-independent"},
+    "challenge": {"code": "C", "frames": 168, "label": "clip-c-challenge"},
+    "assemble": {"code": "D", "frames": 168, "label": "clip-d-assemble"},
+    "reopen": {"code": "E", "frames": 192, "label": "clip-e-reopen"},
 }
 
-# Quality presets calibrated for Windows ARM64 EEVEE Next
 QUALITY = {
     "animatic": {"width": 960, "height": 540, "samples": 16},
     "desktop": {"width": 1280, "height": 720, "samples": 24},
-    "hero": {"width": 1280, "height": 720, "samples": 48},
 }

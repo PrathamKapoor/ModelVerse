@@ -25,17 +25,17 @@ Brief + sources → Independent council → Anonymous objections
 
 ## Screenshot Gallery
 
-### RC2 Showcase — The Decision Factory (Desktop 1366×768)
+### RC3 Showcase — The Decision Factory (Desktop 1366×768)
 
-![ModelVerse 1.0 RC2 hero showing the animated porcelain Decision Factory mascot and straight conveyor](evidence/rc2-browser/hero-1366x768.png)
+![ModelVerse 1.0 RC3 hero showing the plump porcelain Decision Factory mascot, lavender-lilac toy belt, seamless cyclorama, and editorial headline](evidence/rc3-browser/hero-1366x768.png)
 
-### RC2 Showcase — Mobile (390×844)
+### RC3 Showcase — Mobile (390×844)
 
-![ModelVerse 1.0 RC2 mobile layout with responsive video stage](evidence/rc2-browser/hero-390x844.png)
+![ModelVerse 1.0 RC3 mobile layout with responsive video stage](evidence/rc3-browser/hero-390x844.png)
 
-### Local Evidence Desk (Historical RC1)
+### Local FastAPI Workspace — Unified Theme (Desktop)
 
-![ModelVerse evidence desk showing published and measured throughput](evidence/modelverse-browser/measurement-dispute.png)
+![ModelVerse local FastAPI workspace styled in the unified porcelain, lilac, violet, and ink theme](evidence/rc3-local-browser/research-studio.png)
 
 ### Local Decision Dossier (Historical RC1)
 
@@ -69,13 +69,21 @@ Python 3.12 and FastAPI serve the API and browser interface from one process. SQ
 
 ## Quickstart
 
-### 1. Clone and install
+ModelVerse provides four distinct paths — pick the one you need:
 
-Install Python 3.12, Node.js 18 or later, and Git. The recorded setup used Windows and Node.js 24.
+- **Public static replay (read-only, zero keys):** [https://prathamkapoor.github.io/ModelVerse/](https://prathamkapoor.github.io/ModelVerse/) *(currently serves RC1 `0c98401a` until owner switches Pages to RC3)*
+- **Offline single-file replay (zero network/keys):** open [`submission/replay/index.html`](submission/replay/index.html) directly in a browser.
+- **Local interactive workspace (FastAPI + SQLite + Irys Blackboard):** follow steps 1–3 below (`http://127.0.0.1:8765`).
+- **Showcase & 3D animation rebuild (developers):** see step 4 below.
+
+### 1. Clone and install (pinned RC3 revision)
+
+Install Python 3.12, Node.js 18 or later, and Git. The recorded setup used Windows 11 ARM64 and Node.js 24.
 
 ```powershell
 git clone https://github.com/PrathamKapoor/ModelVerse.git
 cd ModelVerse
+git checkout modelverse-rc3
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 .\.venv\Scripts\python.exe scripts\install_blackboard.py
@@ -101,19 +109,19 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The same service serves the
 
 Select **Explore recorded case** for a read-only view of the captured synthetic investigation and subsequent reopening. Replay requires no API key. [Open the public static replay](https://prathamkapoor.github.io/ModelVerse/) or use the [offline copy](submission/replay/index.html).
 
-### Rebuild the RC2 showcase & 3D animations
+### 4. Rebuild the RC3 showcase & 3D animations
 
 ```powershell
 # Rebuild React 19 + TypeScript showcase from validated captures (uses native esbuild)
 .\.venv\Scripts\python.exe scripts\build_static_replay.py
-.\.venv\Scripts\python.exe scripts\build_static_replay.py --check
+.\.venv\Scripts\python.exe scripts\build_static_replay.py --check --mount
 
-# Re-render Blender 4.5.18 LTS animations (resumable PNG chunks) & encode silent WebM/MP4/WebP
+# Re-render Blender 4.5.18 LTS animations (resumable 50-frame PNG chunks) & encode silent WebM/MP4/WebP
 blender-launcher.exe --background --factory-startup --python-exit-code 1 --python blender/render_pipeline.py -- --mode render --clip intake --quality desktop --max-frames 50
 .\.venv\Scripts\python.exe blender\encode_media.py --clip all
 ```
 
-All 3D assets are original procedural Blender scripts under `blender/`. Design rationale and asset provenance live in [docs/design-reference.md](docs/design-reference.md). Public replay media is silent (zero audio streams) and lazy-loaded with `prefers-reduced-motion` and offscreen pause support.
+All 3D assets are original procedural Blender scripts under `blender/`. Design rationale and asset provenance live in [docs/design-reference.md](docs/design-reference.md). Independent audit tracking (F01–F15 & V01–V12) lives in [docs/rc3-findings-ledger.md](docs/rc3-findings-ledger.md). Public replay media is silent (zero audio streams) and lazy-loaded with `prefers-reduced-motion` and offscreen pause support.
 
 ## Demo Flow
 
@@ -138,7 +146,7 @@ $env:MODELVERSE_BROWSER_INGESTION = '1'
 node scripts/browser-modelverse.cjs
 ```
 
-The browser assets are served directly and require no frontend build. The [current test ledger](TEST-RESULTS.json) separates deterministic checks from real provider, browser and Irys evidence. The [live benchmark](evidence/modelverse-live/comparison.json) covers one synthetic case. All four strategies selected Bram.
+The browser assets are served directly and require no frontend build. The [current test ledger](TEST-RESULTS.json) and [RC3 findings ledger](docs/rc3-findings-ledger.md) separate deterministic checks from real provider, browser and Irys evidence. The [live benchmark](evidence/modelverse-live/comparison.json) covers one synthetic case where all four strategies selected Bram (a simple rules baseline also selects Bram). Expanded 100-case independent human-labeled evaluation (**F12**) remains open future work; public multi-user live inference (**G7**) remains on HOLD. `scripts/browser-modelverse.cjs` defaults to `http://127.0.0.1:8765` (matching `python -m modelverse`).
 
 ## Documentation
 

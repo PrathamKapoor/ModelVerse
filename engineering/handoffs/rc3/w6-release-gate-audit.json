@@ -1,0 +1,22 @@
+{
+  "task_id": "RC3-W6-RELEASE-GATE-AUDIT",
+  "packet": "w6-release-gate-audit",
+  "slot": "nim_1",
+  "account_ref": "NIM_1_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T09:23:00.397025+00:00",
+  "completed_at": "2027-01-01T09:23:09.441139+00:00",
+  "latency_seconds": 9.03,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 310,
+  "output_tokens": 819,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "e64d8188f672e4cda201616a6c0f17b99531e5fe8a933574211e6dc01be8e26a",
+  "output_sha256": "54c8b18a9dd9ed04bb97d1ab66ca5fe7b99d3ff7c3920f3144458d9418963119",
+  "image_count": 0,
+  "output": "[\n  {\n    \"id\": \"V01\",\n    \"metric\": \"LCP\",\n    \"pass_threshold\": \"<= 2500 ms\",\n    \"measurement_command\": \"lighthouse --preset=desktop --output=json --output-path=v01.json --chrome-flags='--headless' https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V02\",\n    \"metric\": \"CLS\",\n    \"pass_threshold\": \"<= 0.1\",\n    \"measurement_command\": \"lighthouse --preset=desktop --output=json --output-path=v02.json --chrome-flags='--headless' https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V03\",\n    \"metric\": \"INP\",\n    \"pass_threshold\": \"<= 200 ms\",\n    \"measurement_command\": \"lighthouse --preset=desktop --output=json --output-path=v03.json --chrome-flags='--headless' https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V04\",\n    \"metric\": \"Dropped frames\",\n    \"pass_threshold\": \"0 frames dropped\",\n    \"measurement_command\": \"chrome --headless --dump-dom --record-whole-document --enable-features=PaintTiming https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V05\",\n    \"metric\": \"Dropped frames\",\n    \"pass_threshold\": \"0 frames dropped\",\n    \"measurement_command\": \"chrome --headless --dump-dom --record-whole-document --enable-features=PaintTiming https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V06\",\n    \"metric\": \"Contrast ratio\",\n    \"pass_threshold\": \">= 4.5:1\",\n    \"measurement_command\": \"axe --include=all --tags=color-contrast https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V07\",\n    \"metric\": \"Contrast ratio\",\n    \"pass_threshold\": \">= 4.5:1\",\n    \"measurement_command\": \"axe --include=all --tags=color-contrast https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V08\",\n    \"metric\": \"Contrast ratio\",\n    \"pass_threshold\": \">= 3:1\",\n    \"measurement_command\": \"axe --include=all --tags=color-contrast https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V09\",\n    \"metric\": \"WCAG audit\",\n    \"pass_threshold\": \"0 critical violations\",\n    \"measurement_command\": \"axe --include=all https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V10\",\n    \"metric\": \"Commit SHA match\",\n    \"pass_threshold\": \"sha == 67f5d0eeb09666416128db767fc8173ae22faffc\",\n    \"measurement_command\": \"git rev-parse HEAD\"\n  },\n  {\n    \"id\": \"V11\",\n    \"metric\": \"Screenshot capture\",\n    \"pass_threshold\": \"visual_proof.png exists\",\n    \"measurement_command\": \"chrome --headless --screenshot --window-size=1920,1080 https://app.modelverse.rc3\"\n  },\n  {\n    \"id\": \"V12\",\n    \"metric\": \"Browser media compatibility\",\n    \"pass_threshold\": \"codec support confirmed\",\n    \"measurement_command\": \"playwright test --browser=chromium --project=media-proof.spec.ts\"\n  }\n]"
+}

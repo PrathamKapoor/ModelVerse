@@ -81,7 +81,8 @@ def score(run, elapsed, observed):
         "status": run["status"], "verdict": decision.get("verdict"), "selected": candidate,
         "error": run.get("error"),
         "correctness": counts(int(candidate == CASE["expected_candidate"]), 1) if decision else counts(0, 0),
-        "constraint_compliance": counts(int(candidate == CASE["expected_candidate"]), 1) if candidate else counts(0, 0),
+        # F12: independent feasibility check requires a real candidate with no known constraint failure.
+        "constraint_compliance": counts(int(candidate in labels and candidate not in CASE["failures"]), 1) if candidate else counts(0, 0),
         "incorrect_unanimous_openings": counts(int(unanimous and CASE["expected_candidate"] not in tally), int(unanimous)),
         "opening_votes": dict(tally), "opening_count": opening_count,
         "unresolved_positions": unresolved,

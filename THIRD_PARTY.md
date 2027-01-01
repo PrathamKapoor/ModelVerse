@@ -31,7 +31,9 @@ ModelVerse adds pypdf 7.4.2 under BSD-3-Clause for bounded text-layer extraction
 | React / ReactDOM | 19.x (`web-rc2/package.json`) | MIT. Interactive read-only showcase and recorded replay explorer. |
 | lucide-react | 0.475.x | ISC. Crisp outline UI icons (paired with text labels). |
 | esbuild | 0.25.12 | MIT. ARM64-compatible bundler producing modular `docs/` and offline `submission/replay/`. |
-| Space Grotesk | `@fontsource/space-grotesk` | SIL OFL 1.1. Self-hosted geometric display typeface. |
+| Space Grotesk | `@fontsource/space-grotesk` | SIL OFL 1.1. Self-hosted geometric display typeface (RC2). |
+| Bricolage Grotesque | `@fontsource/bricolage-grotesque` | SIL OFL 1.1. Self-hosted expressive display typeface (RC3). |
+| Outfit | `@fontsource/outfit` | SIL OFL 1.1. Self-hosted clean sans-serif body/UI typeface (RC3). |
 | Inter | `@fontsource/inter` | SIL OFL 1.1. Self-hosted UI sans-serif typeface. |
 | JetBrains Mono | `@fontsource/jetbrains-mono` | SIL OFL 1.1. Self-hosted monospace typeface for IDs, locators, and hashes. |
 | Blender | 4.5.18 LTS (Microsoft Store ARM64) | GPL (build-time tool only). Renders original procedural 3D animations under `blender/`. |

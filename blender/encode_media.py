@@ -44,21 +44,21 @@ def encode_clip(clip_id: str, step: int = 1) -> dict:
     webm_path = OUTPUT_MEDIA_DIR / f"{label}.webm"
     poster_path = OUTPUT_MEDIA_DIR / f"{label}-poster.webp"
 
-    # Silent H.264 MP4 (faststart, yuv420p, crisp edges for soft toy silhouettes)
+    # High-clarity H.264 MP4 (CRF 18 for crisp vinyl contours & seamless #E2E2E2 background)
     run([
         "ffmpeg", "-y", "-framerate", str(eff_fps), "-i", pattern,
-        "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "20",
+        "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
         "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0",
         "-movflags", "+faststart",
         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
         str(mp4_path),
     ])
 
-    # Silent VP9 WebM (smaller, crisp gradients)
+    # Crisp VP9 WebM (CRF 24, smooth matte gradients)
     run([
         "ffmpeg", "-y", "-framerate", str(eff_fps), "-i", pattern,
-        "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "28",
-        "-deadline", "good", "-cpu-used", "3", "-row-mt", "1",
+        "-an", "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "24",
+        "-deadline", "good", "-cpu-used", "2", "-row-mt", "1",
         "-pix_fmt", "yuv420p",
         str(webm_path),
     ])

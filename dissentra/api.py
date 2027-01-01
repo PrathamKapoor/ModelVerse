@@ -160,7 +160,15 @@ def create_app(data_dir=None, providers=None, blackboard=None):
     discovery = asyncio.Lock()
     pdf_parser = asyncio.Lock()
     review_jobs = set()
+    run_locks: dict[str, asyncio.Lock] = {}
     discovery_enabled = os.environ.get("MODELVERSE_DISCOVERY", "true").lower() in {"true", "1", "yes"}
+
+    def get_run_lock(run_id: str) -> asyncio.Lock:
+        lock = run_locks.get(run_id)
+        if lock is None:
+            lock = asyncio.Lock()
+            run_locks[run_id] = lock
+        return lock
 
     @asynccontextmanager
     async def lifespan(_):
@@ -356,6 +364,7 @@ def create_app(data_dir=None, providers=None, blackboard=None):
             raise HTTPException(409, "The original execution deadline is exhausted. Create a new revision.")
         if run["error"] and run["error"]["code"] == "irys_pending":
             run["deadline"] = timestamp() + 90
+            run["persistence_only"] = True
         if not verify_artifact_integrity(run):
             raise HTTPException(409, "A saved artifact checkpoint no longer matches its recorded digest.")
         run.update(status="queued", error=None, cancel_requested=False)
@@ -368,70 +377,81 @@ def create_app(data_dir=None, providers=None, blackboard=None):
 
     @app.post("/v1/runs/{run_id}/review")
     async def review(run_id: str, spec: ReviewInput):
-        run = find(run_id)
-        existing = run["review"]
-        if existing and all(existing[key] == value for key, value in spec.model_dump().items()):
-            return present(run)
-        if existing or run["version"] != spec.version or run["superseded_by"] or not run["decision"]:
-            raise HTTPException(409, "Review needs the current, unreviewed dossier version.")
-        if run["status"] not in {"blocked", "awaiting_review"}:
-            raise HTTPException(409, "The dossier is awaiting an execution or persistence checkpoint.")
-        if spec.decision == "approve" and run["status"] != "awaiting_review":
-            raise HTTPException(409, "A blocked dossier cannot be approved.")
-        if spec.decision == "approve" and run["mode"] in VERIFIED_MODES:
-            if not verify_record_consistency(run):
-                raise HTTPException(409, "Verified dossier records are inconsistent and cannot be approved.")
-            if hasattr(blackboard, "snapshot"):
+        # F04: serialize concurrent review & revision per run BEFORE any await!
+        async with get_run_lock(run_id):
+            run = find(run_id)
+            existing = run["review"]
+            if existing and all(existing[key] == value for key, value in spec.model_dump().items()):
+                return present(run)
+            if existing or run["version"] != spec.version or run["superseded_by"] or not run["decision"]:
+                raise HTTPException(409, "Review needs the current, unreviewed dossier version.")
+            if run["status"] not in {"blocked", "awaiting_review"}:
+                raise HTTPException(409, "The dossier is awaiting an execution or persistence checkpoint.")
+            if spec.decision == "approve" and run["status"] != "awaiting_review":
+                raise HTTPException(409, "A blocked dossier cannot be approved.")
+            if spec.decision == "approve" and run["mode"] in VERIFIED_MODES:
+                if not verify_record_consistency(run):
+                    raise HTTPException(409, "Verified dossier records are inconsistent and cannot be approved.")
+                if hasattr(blackboard, "snapshot"):
+                    try:
+                        live_snap = await blackboard.snapshot(run_id)
+                    except Exception:
+                        raise HTTPException(409, "Unable to verify live Blackboard custody before approval.") from None
+                    if not live_snap:
+                        raise HTTPException(409, "Live Blackboard custody snapshot unavailable.")
+                    if live_snap.get("blackboard_id") != run["irys"].get("board_id"):
+                        raise HTTPException(409, "Blackboard identity mismatch.")
+                    records = (live_snap.get("snapshot") or {}).get("records") or []
+                    decision_records = [r for r in records if r.get("type") == "decision"]
+                    if decision_records and any(r.get("status") != "active" for r in decision_records):
+                        raise HTTPException(409, "Decision custody has been reopened or changed on Blackboard.")
+            # Re-verify current stored state right before commit (zero lost successor!)
+            fresh = find(run_id)
+            if fresh["version"] != spec.version or fresh["superseded_by"] or fresh["review"]:
+                raise HTTPException(409, "The dossier changed while verifying custody.")
+            if fresh["decision"]["digest"] != run["decision"]["digest"]:
+                raise HTTPException(409, "The decision digest changed during verification.")
+            run = fresh
+            run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": run["decision"]["digest"]}
+            run["status"] = "completed"
+            event(run, "decision", f"Recorded advisory review: {spec.decision}.")
+            if run["mode"] in VERIFIED_MODES:
+                run["irys"]["status"] = "pending"
+                run["irys"]["outbox_key"] = digest(run["review"])
+                run["status"] = "partial"
+                run["error"] = {"code": "irys_pending", "message": "Advisory review saved. Blackboard acknowledgement pending."}
+                store.save(run)
+                review_jobs.add(run_id)
                 try:
-                    live_snap = await blackboard.snapshot(run_id)
-                except Exception:
-                    raise HTTPException(409, "Unable to verify live Blackboard custody before approval.") from None
-                if not live_snap:
-                    raise HTTPException(409, "Live Blackboard custody snapshot unavailable.")
-                if live_snap.get("blackboard_id") != run["irys"].get("board_id"):
-                    raise HTTPException(409, "Blackboard identity mismatch.")
-                records = (live_snap.get("snapshot") or {}).get("records") or []
-                decision_records = [r for r in records if r.get("type") == "decision"]
-                if decision_records and any(r.get("status") != "active" for r in decision_records):
-                    raise HTTPException(409, "Decision custody has been reopened or changed on Blackboard.")
-        run["review"] = {**spec.model_dump(), "time": now(), "dossier_digest": run["decision"]["digest"]}
-        run["status"] = "completed"
-        event(run, "decision", f"Recorded advisory review: {spec.decision}.")
-        if run["mode"] in VERIFIED_MODES:
-            run["irys"]["status"] = "pending"
-            run["irys"]["outbox_key"] = digest(run["review"])
-            run["status"] = "partial"
-            run["error"] = {"code": "irys_pending", "message": "Advisory review saved. Blackboard acknowledgement pending."}
+                    async with asyncio.timeout(90):
+                        receipt = await blackboard.sync(run)
+                        if "parent_reconciliation" in run["irys"]:
+                            receipt["parent_reconciliation"] = run["irys"]["parent_reconciliation"]
+                        run["irys"] = receipt
+                except Exception as exc:
+                    run["irys"]["error"] = getattr(exc, "code", type(exc).__name__)
+                finally:
+                    review_jobs.discard(run_id)
+                if run["irys"]["status"] == "synced":
+                    run.update(status="completed", error=None)
             store.save(run)
-            review_jobs.add(run_id)
-            try:
-                async with asyncio.timeout(90):
-                    receipt = await blackboard.sync(run)
-                    if "parent_reconciliation" in run["irys"]:
-                        receipt["parent_reconciliation"] = run["irys"]["parent_reconciliation"]
-                    run["irys"] = receipt
-            except Exception as exc:
-                run["irys"]["error"] = getattr(exc, "code", type(exc).__name__)
-            finally:
-                review_jobs.discard(run_id)
-            if run["irys"]["status"] == "synced":
-                run.update(status="completed", error=None)
-        store.save(run)
-        return present(run)
+            return present(run)
 
     @app.post("/v1/runs/{run_id}/revise", status_code=202)
     async def revise(run_id: str, spec: RevisionInput):
-        parent = find(run_id)
-        if parent["version"] != spec.version or parent["status"] in ACTIVE or run_id in review_jobs:
-            raise HTTPException(409, "Wait for the current execution checkpoint before revising.")
-        try:
-            body = RunInput.model_validate({**parent["request"], "objective": spec.objective or parent["objective"],
-                              "sources": [*parent["request"]["sources"], *[item.model_dump() for item in spec.additional_sources]],
-                              "constraints": parent["request"]["constraints"] if spec.constraints is None else
-                              [item.model_dump() for item in spec.constraints], "consent": spec.consent})
-        except ValueError:
-            raise HTTPException(422, "Revised inputs exceed a corpus or run policy limit.") from None
-        return create(body, parent=parent)
+        # F04: serialize with review on the same run lock!
+        async with get_run_lock(run_id):
+            parent = find(run_id)
+            if parent["version"] != spec.version or parent["status"] in ACTIVE or run_id in review_jobs:
+                raise HTTPException(409, "Wait for the current execution checkpoint before revising.")
+            try:
+                body = RunInput.model_validate({**parent["request"], "objective": spec.objective or parent["objective"],
+                                  "sources": [*parent["request"]["sources"], *[item.model_dump() for item in spec.additional_sources]],
+                                  "constraints": parent["request"]["constraints"] if spec.constraints is None else
+                                  [item.model_dump() for item in spec.constraints], "consent": spec.consent})
+            except ValueError:
+                raise HTTPException(422, "Revised inputs exceed a corpus or run policy limit.") from None
+            return create(body, parent=parent)
 
     @app.get("/v1/demo")
     async def demo():

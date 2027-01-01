@@ -24,3 +24,11 @@ The release branch descends directly from the published Dissentra commit `e41003
 - Worker dispatch ledger (`engineering/rc2-worker-ledger.json`) records all six configured development slots (`nim_1`–`nim_4`, `adaption_1`, `adaption_2`) using strictly numbered keys (no shared `ADAPTION_API_KEY`).
 - Showcase artifacts: `blender/` (4.5.18 LTS procedural source + `modelverse_factory.blend`), `web-rc2/` (React 19 + TS + self-hosted OFL fonts + native `esbuild`), `docs/` (GitHub Pages output), `submission/replay/` (offline single-file JS/CSS + relative media).
 - Rollback: check out `v1-rc1` (`0c98401a150a8af683a9b1207106ac7fd3cf9d9f`) or restore `.dissentra/backup-*` into a fresh `MODELVERSE_DATA_DIR`. G7 public multi-user live inference remains HOLD.
+
+## ModelVerse 1.0 RC3 Continuation
+
+- Branch `modelverse-rc3` descends directly from qualified RC2 commit `67f5d0eeb09666416128db767fc8173ae22faffc` (`origin/modelverse-rc2` CI run `53118159877` green; `v1-rc1` `0c98401a` untouched).
+- Full engineering + creative findings tracking (`F01–F15`, `V01–V12`): [`docs/rc3-findings-ledger.md`](docs/rc3-findings-ledger.md).
+- Regression suite: `106 passed, 1 skipped` (`pytest`: 78 RC1 + 14 RC2 guardrails + 14 RC3 audit regressions), `23/23` deterministic Quorum (`10/10` holdout, `0` hard-constraint violations), `9/9` live-local Blackboard 1.1.0 MCP checks, `2/2` live `T25` crash recovery checks, `18/18` WCAG 2.2 AA contrast audit, `6/6` `browser-modelverse.cjs` checks on `127.0.0.1:8765`, `build_static_replay.py --check --mount` pass, `ci_browser_smoke.cjs` pass, `verify_rc3_showcase.cjs` pass (`LCP 1060ms`, `CLS 0.0568`, `0` overflow across 320–1920px + 200% zoom, `consoleErrors: []`, `externalRequests: []`).
+- Six-worker RC3 dispatch ledger: `engineering/rc3-worker-ledger.json` (`6/6` succeeded in `35s`, `$0.00685` provider-reported USD, strictly numbered keys).
+- Deployment gate: **do NOT** push/merge/switch GitHub Pages until owner approves. Public replay URL stays RC1 (`0c98401a`) until owner switches Pages. **G7** remains **HOLD**.

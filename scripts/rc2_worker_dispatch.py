@@ -267,8 +267,15 @@ def update_ledger(records: list[dict]) -> None:
 
 
 def main(argv: list[str]) -> int:
+    global PACKETS_DIR, HANDOFFS_DIR, LEDGER_PATH
+    if argv[:1] == ["--campaign"] and len(argv) >= 2:
+        camp = argv[1]
+        PACKETS_DIR = ROOT / "engineering" / "packets" / camp
+        HANDOFFS_DIR = ROOT / "engineering" / "handoffs" / camp
+        LEDGER_PATH = ROOT / "engineering" / f"{camp}-worker-ledger.json"
+        argv = argv[2:]
     if not argv:
-        print("Usage: python scripts/rc2_worker_dispatch.py <packet1> [packet2 ...]")
+        print("Usage: python scripts/rc2_worker_dispatch.py [--campaign rc3] <packet1> [packet2 ...]")
         return 2
     models, _ = irys.load_models()
     keys = irys.load_keys()

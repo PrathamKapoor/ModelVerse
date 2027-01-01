@@ -1,0 +1,22 @@
+{
+  "task_id": "RC3-W4-MOTION-TOKENS",
+  "packet": "w4-motion-tokens",
+  "slot": "nim_4",
+  "account_ref": "NIM_4_API_KEY",
+  "requested_model": "thinkingmachines/inkling-2-small",
+  "effective_model": "thinkingmachines/inkling-2-small",
+  "started_at": "2027-01-01T09:23:00.394424+00:00",
+  "completed_at": "2027-01-01T09:23:14.417585+00:00",
+  "latency_seconds": 14.03,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 334,
+  "output_tokens": 945,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "be0301af9ec1d28d5731f8c04091271725a77661fcd896461ade7644610ca8cb",
+  "output_sha256": "7fe374a57163a33b575c253c5cf2c00d788761bbde62319f840fdd955b897a36",
+  "image_count": 0,
+  "output": "{\n  \"observer_thresholds\": \"Single owner in ScenePlayer.tsx: one root IntersectionObserver, rootMargin '0px 0px -20% 0px', thresholds [0,0.35,0.65]. Clip A: separate one-shot Hero observer, unobserve after play/exit, never remixed below. B-E activate at >=0.65, hold 0.35-0.65, demote <0.35; visibility only, no scroll gating/locking.\",\n  \"preload_strategy\": \"A: eager poster + metadata/first frame. B-E: metadata only initially; warm next scene when within ~1 viewport; keep one-clip decode lead; cap concurrent decoders at 1; abort stale fetches/src on demotion; avoid offscreen full-res decode and decoder thrash.\",\n  \"reduced_motion_rule\": \"If prefers-reduced-motion matches: show static posters, disable autoplay/parallax/looping; scene changes occur only by explicit user activation; re-check media query live and fall back safely.\",\n  \"pause_triggers\": \"Pause/release decoder when <0.1 visible, document.visibilityState hidden, scene ends, prior Hero re-enters, viewport/resize makes layout stale, save-data/slow network hints, or reduced-motion changes; resume only on re-intersection plus clear intent.\",\n  \"a11y_keyboard\": \"No focus trap and no wheel/touch hijack; Tab moves through controls to next section; buttons/links provide Play/Pause/Replay; aria-current/aria-label on active scene; Escape pauses; visible focus ring; captions/transcript; zero scroll trapping.\"\n}"
+}

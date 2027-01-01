@@ -1,0 +1,22 @@
+{
+  "task_id": "RC3-W5-WORKSPACE-WRAPPING",
+  "packet": "w5-workspace-wrapping",
+  "slot": "nim_3",
+  "account_ref": "NIM_3_API_KEY",
+  "requested_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "effective_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "started_at": "2027-01-01T09:23:00.396521+00:00",
+  "completed_at": "2027-01-01T09:23:05.165900+00:00",
+  "latency_seconds": 4.77,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 378,
+  "output_tokens": 609,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "dc7a8c47c17f4d4643b586c04e7bdac59d48ac822e0d263aa21da714b036c215",
+  "output_sha256": "c57b1f35ab217a9a0d7e8e21d8976ba0209c5476d1795f94e7a16bc8428dc018",
+  "image_count": 0,
+  "output": "{\n  \"stale_rules_to_replace\": [\n    {\n      \"selector\": \"[data-theme='teal']\",\n      \"action\": \"replace palette entries with #E2E2E2/#F5F5F5/#171717/#B4B4B4/#55555B\",\n      \"property\": \"--surface\"\n    },\n    {\n      \"selector\": \"[data-theme='green']\",\n      \"action\": \"replace palette entries with #E2E2E2/#F5F5F5/#171717/#B4B4B4/#55555B\",\n      \"property\": \"--surface\"\n    },\n    {\n      \"selector\": \"[data-theme='brown']\",\n      \"action\": \"replace palette entries with #E2E2E2/#F5F5F5/#171717/#B4B4B4/#55555B\",\n      \"property\": \"--surface\"\n    },\n    {\n      \"selector\": \".focus-ring-teal\",\n      \"action\": \"replace border color with #7350C2\",\n      \"property\": \"border-color\"\n    },\n    {\n      \"selector\": \".focus-ring-green\",\n      \"action\": \"replace border color with #7350C2\",\n      \"property\": \"border-color\"\n    },\n    {\n      \"selector\": \".focus-ring-brown\",\n      \"action\": \"replace border color with #7350C2\",\n      \"property\": \"border-color\"\n    },\n    {\n      \"selector\": \":focus-visible\",\n      \"action\": \"replace outline color with #8E6BD8\",\n      \"property\": \"outline-color\"\n    }\n  ],\n  \"aside_metadata_css\": {\n    \"selector\": \"aside.irys-metadata\",\n    \"properties\": {\n      \"word-break\": \"break-all\",\n      \"overflow-wrap\": \"break-word\",\n      \"white-space\": \"pre-wrap\",\n      \"max-width\": \"100%\"\n    }\n  },\n  \"copyable_id_pattern\": {\n    \"selector\": \".irys-id-abbr\",\n    \"properties\": {\n      \"user-select\": \"all\",\n      \"cursor\": \"copy\",\n      \"word-break\": \"keep-all\",\n      \"font-family\": \"monospace\",\n      \"font-size\": \"0.85rem\",\n      \"color\": \"#DCD0FF\"\n    },\n    \"abbreviation_rule\": \"first 8 chars + '…' + last 4 chars\"\n  },\n  \"mobile_switcher_css\": {\n    \"selector\": \".mobile-switcher\",\n    \"properties\": {\n      \"display\": \"flex\",\n      \"gap\": \"0.5rem\",\n      \"justify-content\": \"center\",\n      \"flex-wrap\": \"wrap\",\n      \"word-break\": \"normal\"\n    }\n  }\n}"
+}

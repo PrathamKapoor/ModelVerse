@@ -1,0 +1,22 @@
+{
+  "task_id": "RC3-W1-EDITORIAL-GRID",
+  "packet": "w1-editorial-grid",
+  "slot": "adaption_1",
+  "account_ref": "ADAPTION_1_API_KEY",
+  "requested_model": "glm-5.2",
+  "effective_model": "glm-5.2",
+  "started_at": "2027-01-01T09:23:00.330576+00:00",
+  "completed_at": "2027-01-01T09:23:34.503983+00:00",
+  "latency_seconds": 34.17,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "completed",
+  "input_tokens": 403,
+  "output_tokens": 1105,
+  "provider_reported_usd": "0.0054262",
+  "estimated_tariff_usd": "0.0054262",
+  "context_sha256": "da61d23ca90c7e56776d12710c49eb8d912a283f21f6809b94a6f286737d0af0",
+  "output_sha256": "d6175721fa67a33ce8de8ce5446e4ecbe4ee46ffbb812944f92285ddc6dd50af",
+  "image_count": 0,
+  "output": "```json\n{\n  \"desktop_grid_template\": \"display:grid; grid-template-columns:1.1fr 2.4fr 1.7fr 1fr; grid-template-rows:0.6fr 1.4fr 1fr 0.8fr; grid-template-areas:'a hero hero b' 'c hero hero d' 'e f g d' 'h h i i'; gap:0;\",\n  \"hero_cell_spans\": \"grid-area:hero; background:#E2E2E2; border:none; box-shadow:none; video{width:100%;height:100%;object-fit:cover;opacity:0.92;mix-blend-mode:multiply;} .pause-fab,.caption{position:absolute;background:rgba(245,245,245,0.86);color:#171717;border:none;padding:6px 10px;} .pause-fab{top:1rem;right:1rem;} .caption{bottom:1rem;left:1rem;color:#55555B;}\",\n  \"mobile_grid_template\": \"@media(max-width:390px){grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:'hero' 'a' 'b' 'c' 'd' 'e' 'f' 'g' 'h' 'i';gap:0;}\",\n  \"outline_rules\": \"1px solid #B4B4B4 only on outer frame and seams between unequal areas; no internal grid lines; joined cells share edge (gap:0); no double borders (use border-collapse analogue: border-right on left cell only, never both); no repeating track pattern—vary row heights 0.6/1.4/1/0.8fr; lavender #DCD0FF used as 8px accent strip on area 'a' and 'i' only; lilac #B8A2F0 for active module tag; violet #8E6BD8 for CTA; deep-violet #7350C2 for hover; surfaces #F5F5F5 fill non-hero cells; no box-shadow on hero; no border-radius on hero cell; video container padding:0; cells flush.\",\n  \"contrast_pairs_to_verify\": [\n    {\"fg\":\"#171717\",\"bg\":\"#E2E2E2\",\"expected_ratio\":\">=7:1\"},\n    {\"fg\":\"#171717\",\"bg\":\"#F5F5F5\",\"expected_ratio\":\">=7:1\"},\n    {\"fg\":\"#55555B\",\"bg\":\"#F5F5F5\",\"expected_ratio\":\">=4.5:1\"},\n    {\"fg\":\"#F5F5F5\",\"bg\":\"#8E6BD8\",\"expected_ratio\":\">=4.5:1\"},\n    {\"fg\":\"#F5F5F5\",\"bg\":\"#7350C2\",\"expected_ratio\":\">=7:1\"},\n    {\"fg\":\"#171717\",\"bg\":\"#DCD0FF\",\"expected_ratio\":\">=7:1\"},\n    {\"fg\":\"#171717\",\"bg\":\"#B8A2F0\",\"expected_ratio\":\">=4.5:1\"}\n  ]\n}\n```"
+}

@@ -145,7 +145,7 @@ async function main() {
     try {
       const page = await staticContext.newPage();
       await page.goto(pathToFileURL(join(root, "submission/replay/index.html")).href);
-      await page.getByRole("heading", {name: /THINK\s*TOGETHER/i}).waitFor();
+      await page.getByRole("heading", {name: /Why did this approval reopen/i}).waitFor();
       await page.getByRole("heading", {name: /procurement test/i}).waitFor();
       await page.getByRole("button", {name: /Inspect v2/i}).click();
       await page.getByRole("heading", {name: /Version 2.*Blocked/i}).waitFor();

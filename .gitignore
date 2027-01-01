@@ -25,6 +25,7 @@ build/
 coverage/
 .coverage
 *.pyc
+*.blend1
 .DS_Store
 Thumbs.db
 engineering/OWNER-CAMPAIGN.md

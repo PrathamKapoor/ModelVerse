@@ -45,6 +45,11 @@ def judge(case):
         "measurement_disputes": [f"{row['candidate']}|{row['metric']}"
                                  for row in verification["measurement_disputes"]],
         "hard_constraint_violation": decision["selected"] in verification["excluded"],
+        "independent_feasible_selected": (
+            decision["selected"] is not None
+            and decision["selected"] not in verification["excluded"]
+            and decision["selected"] in verification["eligible"]
+        ),
     }
 
 

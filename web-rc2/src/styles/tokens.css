@@ -1,4 +1,4 @@
-/* ModelVerse 1.0 RC2 — Locked Palette: Porcelain, Lilac, Violet, Ink */
+/* ModelVerse 1.0 RC3 — Editorial Architectural Grid & Frameless Decision Factory Stage */
 :root {
   color-scheme: light;
 
@@ -8,53 +8,44 @@
   --mv-surface-pure: #fafafa;
   --mv-ink: #171717;
   --mv-grid: #b4b4b4;
-  --mv-grid-soft: #cfcfcf;
-  --mv-muted: #55555b;
+  --mv-muted: #505056;
   --mv-lavender: #dcd0ff;
   --mv-lilac: #b8a2f0;
   --mv-violet: #8e6bd8;
   --mv-deep-violet: #7350c2;
-  --mv-deep-violet-hover: #5e3eaa;
+  --mv-deep-violet-hover: #5c3da6;
 
   /* Strict semantic status tokens (always paired with icon + text) */
-  --mv-ok: #1f6b41;
+  --mv-ok: #1b633b;
   --mv-ok-bg: #e1f3e9;
-  --mv-warn: #7c4f00;
+  --mv-warn: #734900;
   --mv-warn-bg: #fdf0d8;
   --mv-bad: #991b1b;
   --mv-bad-bg: #fce7e7;
   --mv-unknown: #4a4a52;
   --mv-unknown-bg: #e9e9ec;
 
-  /* Typography — self-hosted open-license OFL fonts */
-  --mv-font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  /* Self-hosted OFL typography: distinctive rounded editorial display + crisp sans + compact mono */
+  --mv-font-display: "Bricolage Grotesque", "Outfit", system-ui, sans-serif;
   --mv-font-body: "Inter", system-ui, -apple-system, sans-serif;
   --mv-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  /* Outline hierarchy */
-  --mv-line-grid: 1px solid var(--mv-grid);
+  /* Architectural outline hierarchy */
+  --mv-rule: 1px solid var(--mv-grid);
+  --mv-rule-ink: 2px solid var(--mv-ink);
   --mv-line-control: 1.5px solid var(--mv-ink);
   --mv-line-control-soft: 1.5px solid var(--mv-grid);
-  --mv-line-symbol: 2.5px solid var(--mv-ink);
-  --mv-line-emphasis: 3px solid var(--mv-ink);
 
-  /* Radii (intentional, controlled) */
+  /* Intentional radii (never indiscriminate boxes) */
   --mv-r-xs: 6px;
   --mv-r-sm: 10px;
   --mv-r-md: 16px;
-  --mv-r-lg: 24px;
   --mv-r-pill: 999px;
-
-  /* Soft flat shadows (no gloss, no neon glow) */
-  --mv-shadow-card: 0 2px 0 rgba(23, 23, 23, 0.06);
-  --mv-shadow-stage: 0 18px 40px -24px rgba(23, 23, 23, 0.22);
 
   /* Motion */
   --mv-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mv-dur-fast: 140ms;
   --mv-dur-med: 240ms;
 
-  /* Layout */
-  --mv-max-w: 1360px;
-  --mv-pad-x: clamp(16px, 3vw, 40px);
+  --mv-max-w: 1440px;
 }

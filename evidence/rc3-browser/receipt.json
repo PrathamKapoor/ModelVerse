@@ -1,0 +1,39 @@
+{
+  "url": "http://127.0.0.1:51235",
+  "checks": [
+    "Hero headline + primary CTA fit inside 1366x768",
+    "Story selector unfolds B-E with zero duplicate Hero Clip A",
+    "Zero horizontal overflow at 320, 390, 768, 1366, 1440, 1920px",
+    "200% zoom reflow passes",
+    "F09/F10/F14 verified: hash tabs survive reload, version filter resets, native dialog Escape restores",
+    "Reduced-motion keeps hero video paused on load"
+  ],
+  "overflow": {
+    "320": 0,
+    "390": 0,
+    "768": 0,
+    "1366": 0,
+    "1440": 0,
+    "1920": 0
+  },
+  "perf": {
+    "lcp": 1120,
+    "cls": 0.0568,
+    "longTasks": 5
+  },
+  "videoQuality": {
+    "present": true,
+    "paused": false,
+    "readyState": 4,
+    "duration": 7,
+    "videoWidth": 1280,
+    "videoHeight": 720,
+    "timeStart": 3.191,
+    "timeEnd": 4.014,
+    "advanced": true,
+    "totalVideoFrames": 436,
+    "droppedVideoFrames": 4
+  },
+  "consoleErrors": [],
+  "externalRequests": []
+}

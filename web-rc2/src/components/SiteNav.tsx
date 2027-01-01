@@ -14,17 +14,19 @@ export function SiteNav() {
 
   return (
     <header className="site-header" id="top">
-      <div className="shell site-nav">
+      <div className="arch-frame site-nav">
         <a className="brand-link" href="#top" aria-label="ModelVerse home">
-          <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
-            <rect width="48" height="48" rx="13" fill="#DCD0FF" stroke="#171717" strokeWidth="2.5" />
-            <rect x="11" y="18" width="12" height="12" rx="4" fill="#F5F5F5" stroke="#171717" strokeWidth="2.2" />
-            <rect x="25" y="14" width="12" height="16" rx="4" fill="#8E6BD8" stroke="#171717" strokeWidth="2.2" />
-            <circle cx="17" cy="24" r="1.8" fill="#171717" />
-            <circle cx="31" cy="20" r="1.8" fill="#F5F5F5" />
+          <svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+            <rect width="48" height="48" rx="13" fill="#DCD0FF" stroke="#171717" strokeWidth="2.6" />
+            <rect x="11" y="18" width="12" height="12" rx="4" fill="#F5F5F5" stroke="#171717" strokeWidth="2.4" />
+            <rect x="25" y="14" width="12" height="16" rx="4" fill="#8E6BD8" stroke="#171717" strokeWidth="2.4" />
+            <circle cx="17" cy="24" r="1.9" fill="#171717" />
+            <circle cx="31" cy="20" r="1.9" fill="#F5F5F5" />
           </svg>
           <span>ModelVerse</span>
         </a>
+
+        <div className="nav-spacer" aria-hidden="true" />
 
         <button
           type="button"

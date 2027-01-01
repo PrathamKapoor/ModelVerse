@@ -14,8 +14,10 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@fontsource/bricolage-grotesque": "^6.0.3",
     "@fontsource/inter": "^5.2.5",
     "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/outfit": "^6.0.1",
     "@fontsource/space-grotesk": "^5.2.5",
     "@rollup/wasm-node": "^4.35.0",
     "@types/react": "^19.0.0",

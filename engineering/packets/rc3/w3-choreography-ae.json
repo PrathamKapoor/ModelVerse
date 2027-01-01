@@ -1,0 +1,18 @@
+{
+  "task_id": "RC3-W3-CHOREOGRAPHY-AE",
+  "assigned_worker": "adaption_2",
+  "base_sha": "67f5d0eeb09666416128db767fc8173ae22faffc",
+  "dependency": [],
+  "goal": "Return a concise 24fps beat sheet for Clip A (intake, 168f = 7s) and Clip E (living decision reopen, 192f = 8s) addressing V06/V11. Max 10 bullets total, no reasoning prose.",
+  "constraints": [
+    "Clip A must have supported dock entry, notice/anticipation lean, belt stop at center, inspection nod/blink, supported exit dock.",
+    "Clip E must keep v1 intact, roll new contradicting tile in, mascot surprise hop, mechanical lift pillar elevates v2 slab above v1, hold.",
+    "Output JSON ONLY, ultra concise."
+  ],
+  "allowed_files": ["blender/scenes.py"],
+  "read_only_files": [],
+  "output_schema": "JSON with clip_a_beats (array of {f, beat}) and clip_e_beats (array of {f, beat}).",
+  "inference_budget": 8000,
+  "time_budget": 120,
+  "acceptance_gate": "Exact 24fps frame numbers with dwell holds >= 20f."
+}

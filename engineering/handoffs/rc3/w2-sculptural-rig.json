@@ -1,0 +1,22 @@
+{
+  "task_id": "RC3-W2-SCULPTURAL-RIG",
+  "packet": "w2-sculptural-rig",
+  "slot": "nim_2",
+  "account_ref": "NIM_2_API_KEY",
+  "requested_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "effective_model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "started_at": "2027-01-01T09:23:00.332158+00:00",
+  "completed_at": "2027-01-01T09:23:08.498848+00:00",
+  "latency_seconds": 8.17,
+  "http_status": 200,
+  "status": "candidate",
+  "finish": "stop",
+  "input_tokens": 392,
+  "output_tokens": 904,
+  "provider_reported_usd": null,
+  "estimated_tariff_usd": null,
+  "context_sha256": "f2348db24a80af5260dff7f8c213ad661ca7629dd9d2c2fd57ae3b6168d990b4",
+  "output_sha256": "164bbe223f7d642020bd2fc88f5d73303cc72a166d9215b2ede8383a9288bed6",
+  "image_count": 0,
+  "output": "{\n  \"mascot_proportions\": {\n    \"head\": { \"width\": 1.0, \"height\": 0.95, \"depth\": 1.0, \"corner_radius\": 0.18 },\n    \"body\": { \"width\": 0.88, \"height\": 1.1, \"depth\": 0.85, \"corner_radius\": 0.15 },\n    \"brows\": { \"height\": 0.06, \"width\": 0.38, \"thickness\": 0.04, \"offset_y\": 0.28, \"offset_z\": 0.51, \"corner_radius\": 0.02 },\n    \"cheeks\": { \"radius\": 0.14, \"offset_x\": 0.36, \"offset_y\": 0.08, \"offset_z\": 0.52 },\n    \"hat_nub\": { \"base_radius\": 0.07, \"tip_radius\": 0.03, \"height\": 0.18, \"segments\": 12, \"color\": \"#C8A2C8\" },\n    \"material\": \"vinyl\", \"subsurf_levels\": 2, \"shade_smooth\": true\n  },\n  \"conveyor_lilac_belt_spec\": {\n    \"width\": 0.6, \"thickness\": 0.025, \"length\": 4.0,\n    \"color\": \"#C8A2C8\", \"roughness\": 0.35, \"specular\": 0.4, \"ior\": 1.5,\n    \"porcelain_glaze\": true, \"subtle_noise_scale\": 0.02,\n    \"loop_cycle_frames\": 120, \"speed\": 0.033\n  },\n  \"entry_exit_dock_spec\": {\n    \"entry\": {\n      \"position\": [-2.0, 0.0, 0.0125], \"rotation\": [0, 0, 0],\n      \"ramp_length\": 0.5, \"ramp_angle_deg\": 5.0,\n      \"dock_plate\": { \"width\": 0.6, \"depth\": 0.4, \"thickness\": 0.02, \"color\": \"#E2E2E2\", \"bevel\": 0.01 },\n      \"guide_rails\": { \"height\": 0.08, \"thickness\": 0.015, \"inset\": 0.02, \"color\": \"#C8A2C8\" }\n    },\n    \"exit\": {\n      \"position\": [2.0, 0.0, 0.0125], \"rotation\": [0, 0, 0],\n      \"ramp_length\": 0.5, \"ramp_angle_deg\": -5.0,\n      \"dock_plate\": { \"width\": 0.6, \"depth\": 0.4, \"thickness\": 0.02, \"color\": \"#E2E2E2\", \"bevel\": 0.01 },\n      \"guide_rails\": { \"height\": 0.08, \"thickness\": 0.015, \"inset\": 0.02, \"color\": \"#C8A2C8\" }\n    },\n    \"grounded\": true, \"contact_tolerance\": 0.001\n  },\n  \"backdrop_exact_hex_calibration\": {\n    \"hex\": \"#E2E2E2\", \"srgb_linear\": [0.886, 0.886, 0.886],\n    \"color_management\": \"AgX\", \"view_transform\": \"Standard\",\n    \"exposure\": 0.0, \"gamma\": 1.0,\n    \"world_shader\": \"emission\", \"strength\": 1.0,\n    \"shadow_catcher\": false, \"floor_grid\": false\n  }\n}"
+}
